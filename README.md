@@ -30,11 +30,13 @@ Modes: Freedive, Chill, Hardcore, Real Breath, Night.
 ## Files
 - `index.html` - the whole game (classic script, no build step)
 - `assets/three.min.js` - three.js classic build (global `THREE`)
-- `assets/sand_*.jpg`, `assets/rock_*.jpg` - photographic CC0 PBR texture
-  sets from Poly Haven (`coast_sand_01`, `coast_sand_rocks_02`: diffuse +
   OpenGL normal + roughness), resized for Quest performance. CC0 1.0,
   no attribution required.
 
 Dynamic resolution and a Best/Balanced quality switch keep Quest 3
 standalone frame rate up; comfort options include snap/smooth turn,
 vignette, seated offset and reduced bobbing.
+
+## Graphics
+- Photographic CC0 PBR textures from Poly Haven: `coast_sand_01` (seabed), `coral_ground_02` (reef rock), `teak_veneer` (speargun stock) — 2K diffuse, 1K normal/roughness, in `assets/`.
+- Best quality is the default; dynamic resolution protects Quest 3 frame rate. Photo views for checking the scene up close: `?view=reef|fish|gun|surface|kelp|wreck|night`.
