@@ -2991,7 +2991,10 @@ function updatePlayer(dt){
   }else{
     var drain=(0.011+state.depth*0.00055+player.exertion*0.014+(shot.state==="fight"?0.008:0))*state.mode.drain;
     if(state.hyper)drain*=1.12;
-    state.breath-=drain*dt*3.1;
+    /* 1.55 ≈ half the old 3.1: breath-holds last ~2x longer in every mode
+       (good breathe-up at rest: Freedive ~50s, Chill ~100s, Hardcore ~36s);
+       thresholds are fractions, so contractions/fade/blackout scale with it */
+    state.breath-=drain*dt*1.55;
     state.divetime+=dt;
     bubbleT-=dt;
     if(bubbleT<=0){bubbleT=rand(1.6,3.2);
