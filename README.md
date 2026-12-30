@@ -30,8 +30,8 @@ Modes: Freedive, Chill, Hardcore, Real Breath, Night.
 ## Files
 - `index.html` - the whole game (classic script, no build step)
 - `assets/three.min.js` - three.js classic build (global `THREE`)
-  OpenGL normal + roughness), resized for Quest performance. CC0 1.0,
-  no attribution required.
+- `assets/*.jpg` - photographic CC0 PBR texture sets from Poly Haven
+  (diffuse + OpenGL normal + roughness). CC0 1.0, no attribution required.
 
 Dynamic resolution and a Best/Balanced quality switch keep Quest 3
 standalone frame rate up; comfort options include snap/smooth turn,
