@@ -108,9 +108,9 @@
   .cta small{flex-basis:100%;color:#a9d6de;font-size:12.5px;line-height:1.45}
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media(max-width:640px){.cols{grid-template-columns:1fr}}
-  table{border-collapse:collapse;width:100%;font-size:13.5px}
-  td{padding:5px 4px;border-bottom:1px solid rgba(140,220,235,.14);vertical-align:top}
-  td:first-child{color:#5eead4;font-weight:800;white-space:nowrap;padding-right:12px}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;table-layout:fixed}
+  td{padding:5px 4px;border-bottom:1px solid rgba(140,220,235,.14);vertical-align:top;overflow-wrap:anywhere}
+  td:first-child{color:#5eead4;font-weight:800;padding-right:12px;width:34%}
   .note{font-size:13px;color:#bfe3ea;line-height:1.55;margin:0}
   .note code{background:rgba(255,255,255,.1);padding:1px 6px;border-radius:5px;font-size:12px}
   .dlrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -118,6 +118,10 @@
   #err{position:fixed;left:10px;right:10px;bottom:10px;z-index:50;background:#7f1d1d;color:#fff;border-radius:10px;
     padding:10px 14px;font-size:13px;display:none;white-space:pre-wrap}
   #summaryList{font-size:15px;line-height:1.7}
+  #weightReadout{margin-top:10px}
+  #weightReadout .warn{color:#fda4af;font-weight:800}
+  #weightReadout .good{color:#5eead4;font-weight:800}
+  #weightReadout b{color:#fff}
 </style>
 </head>
 <body>
@@ -151,6 +155,7 @@
     <div class="tcol">
       <div class="trow"><button class="tbtn" id="tUp">▲<br>UP</button><button class="tbtn" id="tFwd">▲<br>SWIM</button></div>
       <div class="trow"><button class="tbtn" id="tLeft">◀</button><button class="tbtn" id="tDown">▼<br>DOWN</button><button class="tbtn" id="tRight">▶</button></div>
+      <div class="trow"><button class="tbtn" id="tPush">PUSH<br>OFF</button></div>
     </div>
     <div class="tcol" style="align-items:flex-end">
       <div class="trow"><button class="tbtn" id="tBreathe">BREATHE</button><button class="tbtn" id="tDive">DIVE /<br>SURFACE</button></div>
@@ -173,6 +178,28 @@
     <div class="card"><h2>Dive spot</h2><div class="pills" id="spots"></div></div>
     <div class="card"><h2>Mode</h2><div class="pills" id="modes"></div></div>
     <div class="card"><h2>Gear — you start with $5,000</h2><div class="pills" id="gears"></div></div>
+
+    <div class="card"><h2>Weighting &amp; buoyancy — body, lead, wetsuit</h2>
+      <div class="sliders">
+        <label>Your body weight <output id="oBody">75 kg</output>
+          <input type="range" id="rBody" min="50" max="110" step="1" value="75"></label>
+        <label>Lead on your belt <output id="oLead">4.5 kg</output>
+          <input type="range" id="rLead" min="0" max="14" step="0.5" value="4.5"></label>
+        <label>Camo wetsuit <output id="oSuit">5 mm</output>
+          <input type="range" id="rSuit" min="0" max="3" step="1" value="2"></label>
+        <label>Total (body + lead) <output id="oTotal">79.5 kg</output>
+          <input type="range" id="rTotal" min="50" max="124" step="0.5" value="79.5" disabled></label>
+      </div>
+      <p class="note" id="weightReadout"></p>
+      <div class="dlrow"><button class="dl" id="autoWeight">Auto-weight me neutral at ~10 m</button></div>
+      <p class="note" style="margin-top:8px">Gravity works underwater too: full lungs + neoprene make you
+        <b>float at the surface and in the shallows</b>, pressure compresses both as you descend, you pass
+        <b>neutral buoyancy</b>, then you <b>sink in freefall</b> deeper. Too much lead moves neutral dangerously
+        shallow (hard to stay up, hard to surface); too little and you fight to get down and stay down.
+        In shallow water that positive buoyancy is exactly why you <b>hold solid rock / coral / structure</b>
+        for aspetto — <b>sand and seagrass will not hold you</b>. In VR you can also re-weight at the surface
+        menu (B / Y): left stick ↑↓ lead, right stick ↑↓ body weight, left grip cycles the wetsuit.</p>
+    </div>
 
     <div class="card"><h2>Ocean &amp; comfort</h2>
       <div class="sliders">
@@ -200,7 +227,10 @@
         In VR a controls panel greets you in the headset (B / Y dismisses it). Look where you want to go and push the
         left stick up to swim there; right trigger fires; reach forward, squeeze the left grip and pull to your chest to load the bands,
         or hold the left trigger. Your left wrist is a freedive watch (depth, dive time, surface interval, max depth, temp).
-        Underwater, hold the left grip away from rock for the fish-attraction menu; squeeze it near rock/structure to hold on in current.</small>
+        Set your body weight, lead and wetsuit under Weighting &amp; buoyancy — you float shallow, go neutral
+        around 10 m, then freefall. Underwater, hold the left grip away from rock for the fish-attraction menu;
+        squeeze a grip on solid rock/structure to hold, pull yourself in or push yourself out, or put an open
+        palm on it and push to shove off. Sand and seagrass hold nothing.</small>
     </div>
 
     <div class="card"><h2>Quest controls — read this first</h2>
@@ -252,9 +282,21 @@
         <b>Attract fish:</b> underwater and away from rock, <b>hold the left grip</b> to open the radial menu, point the left stick
         (up = call/grunt, right = flasher, down = sanding/scrape bottom, left = chum), then release the grip to do it.
         Sanding draws hogfish/sheephead/mutton, flashers draw amberjack/barracuda/pelagics, chum draws yellowtail/mangrove/sharks, calling draws amberjack.
-        <b>Current:</b> bridge pilings and the wall run hardest; it pushes and rocks you, sways your aim and burns breath faster.
-        Squeeze the <b>left grip near rock, kelp holdfast, piling, wreck or cave wall</b> to grab and anchor — holding still also helps aspetto — and release to let go.
-        The same grip picks up shells/gear. Your <b>left-wrist freedive watch</b> shows depth, dive time, surface interval, max depth, water temp, breath and current; raise/rotate your left hand to read it.
+        <b>Weighting &amp; gravity:</b> pick body weight, lead and wetsuit thickness above (or re-weight in the VR
+        surface menu). Full lungs + neoprene float you at the surface and in the shallows; pressure compresses both,
+        you pass <b>neutral buoyancy</b> (shown live, ~10 m on the default 75 kg + 4.5 kg lead + 5 mm suit), then
+        <b>sink in freefall</b>. Overweighting moves neutral dangerously shallow and can sink you at the surface;
+        underweighting makes the duck-dive and shallow aspetto a fight. Breath/lung fullness shifts it too.
+        <b>Hold, pull, push:</b> squeeze a grip on a <b>solid object only — rock, coral head, wreck rib/entrance
+        border, rig leg or brace, piling, reef module, cave wall</b> — to hold on. <b>Sand, seagrass and kelp
+        will not hold you</b> (your palm just puffs the sand). While holding, <b>pull your hand toward your chest
+        to drag yourself in, push it away to shove yourself out</b>, or drag sideways/up — smooth, with inertia,
+        and letting go keeps your momentum. Holding still also beats current and shallow positive buoyancy for
+        aspetto. <b>Push-off without grabbing:</b> bring either free hand close to a solid surface — it opens flat —
+        then <b>push</b>: your body glides backward away from the surface, perfect for backing out from under a
+        ledge or a wreck entrance. The right hand pushes/holds once the gun is released; the left once the knife
+        is sheathed. The same left grip picks up shells/gear.
+        <b>Current:</b> bridge pilings and the wall run hardest; it pushes and rocks you, sways your aim and burns breath faster. Your <b>left-wrist freedive watch</b> shows depth, dive time, surface interval, max depth, water temp, breath and current; raise/rotate your left hand to read it.
         Hold <b>B / Y</b> for a second to pause; hold again to resume. A faint <b>aim guide</b> traces the shaft's real arc (drop included) from the muzzle, fading with distance — toggle it under Ocean &amp; comfort.</p>
     </div>
     <div class="cols">
@@ -264,7 +306,9 @@
         <tr><td>Right trigger</td><td>Fire the speargun (underwater, bands loaded, gun in hand)</td></tr>
         <tr><td>Right grip squeeze / release</td><td><b>Hold the gun</b> while squeezed. Release = gun floats/dangles on its float line, both hands free; reach + squeeze to grab it back. A live fish can drag a released gun away</td></tr>
         <tr><td>Left hand to hip + left grip</td><td>Draw / sheath the <b>knife</b> in your left hand — brain fish, or hold left trigger near a tangled line to cut free</td></tr>
-        <tr><td>Left grip squeeze</td><td>Grab the band to load it (reach forward first, pull to chest) · near rock/structure, grab and anchor in current · pick up shells/gear · hold either grip to reel a fish or breathe up at the surface</td></tr>
+        <tr><td>Left grip squeeze</td><td>Grab the band to load it (reach forward first, pull to chest) · on <b>solid rock/coral/wreck/rig/piling/cave wall</b>, hold on — then pull hand to chest to drag in, push away to shove out · pick up shells/gear · hold either grip to reel or breathe up. Sand/seagrass/kelp cannot be held</td></tr>
+        <tr><td>Open hand push</td><td>Either free hand (right once gun released, left once knife sheathed): hand opens flat near a solid surface; <b>push into it</b> and your body glides backward on inertia — no grip needed. Braced palm also holds you against buoyancy/current</td></tr>
+        <tr><td>Surface menu (B / Y)</td><td>Re-weight in headset: left stick ↑↓ lead, right stick ↑↓ body weight, left grip cycles wetsuit; neutral depth shown live</td></tr>
         <tr><td>Left grip hold + stick</td><td>Fish-attraction radial menu underwater (away from rock): stick up call/grunt, right flasher, down sanding, left chum; release grip to use it</td></tr>
         <tr><td>Left trigger (hold)</td><td>Load bands automatically (fallback) · grab / dispatch / string a reeled-in fish</td></tr>
         <tr><td>Left trigger (tap)</td><td>Photograph a protected species in your sights (+$75)</td></tr>
@@ -281,28 +325,26 @@
         <tr><td>F or click</td><td>Fire · hold R to reel</td></tr>
         <tr><td>Hold B</td><td>Breathe up at the surface (stop in the green zone)</td></tr>
         <tr><td>V</td><td>Duck-dive / surface</td></tr>
-        <tr><td>Hold L / G</td><td>Load bands / grab rock or pick up, dispatch &amp; string fish</td></tr>
+        <tr><td>Hold L / G</td><td>Load bands / hold solid rock or pick up, dispatch &amp; string fish. While holding, <b>W A S D + Space/C drags/pulls/pushes</b> your body</td></tr>
+        <tr><td>Y / PUSH OFF</td><td>Open-palm push off the nearest solid surface (rock/coral/wreck/rig/piling) — sand gives way</td></tr>
         <tr><td>X · K</td><td>Release / grab the speargun (it floats on its float line) · draw/sheath knife (hold K near tangled line to cut)</td></tr>
         <tr><td>Q · 1–4</td><td>Attraction menu · call, flasher, sanding, chum</td></tr>
         <tr><td>E · H · P</td><td>Equalize · torch · photograph</td></tr>
-        <tr><td>Gamepad</td><td>Sticks swim/turn, RT fire, LT load/grab, LB/RB dive/reload</td></tr>
+        <tr><td>Gamepad</td><td>Sticks swim/turn, RT fire, LT load/grab, LB/RB dive/reload, D-pad ↓ push off</td></tr>
         <tr><td>Esc</td><td>Back to this menu</td></tr>
       </table></div>
     </div>
 
     <div class="card"><h2>Fish texture credits</h2>
-      <p class="note">Flank textures are cropped / texture-mapped from verified
-        CC0, public-domain or CC-BY photographs (Wikimedia Commons):
-        barracuda © João D'Andretta CC BY 4.0 · black grouper © R. Vasconcellos CC BY 4.0 ·
-        French grunt © Brian Gratwicke CC BY 2.0 ·
-        mangrove snapper © Clinton &amp; Charles Robertson CC BY 2.0 ·
-        rainbow parrotfish Williams et al. CC BY 2.5 · wahoo © Bommerer CC BY 4.0 ·
-        calico bass &amp; kelp perch Steve Lonhart / MBNMS, public domain ·
-        mutton snapper &amp; yellowtail snapper NOAA, public domain.
-        Hogfish, mahi, yellowfin tuna, amberjack, white seabass, sheephead,
-        lionfish, cabezon, queen triggerfish, cubera snapper, African pompano
-        and lingcod flanks are generated lateral renders (photo angle or
-        licensing was not usable). Granite, limestone, coral-encrusted rock
+      <p class="note">Flank textures: kelp perch (Steve Lonhart / MBNMS, public domain)
+        and yellowtail snapper (NOAA, public domain) are cropped from verified
+        photographs. All other species — barracuda, black grouper, rainbow
+        parrotfish, mutton snapper, wahoo, calico bass, French grunt, mangrove
+        snapper, hogfish, mahi, yellowfin tuna, amberjack, white seabass,
+        sheephead, lionfish, cabezon, queen triggerfish, cubera snapper,
+        African pompano and lingcod — are clean generated lateral renders,
+        whole head-to-tail with margin (photo cutout masking failed on
+        camouflaged/reflective species, so those sheets were regenerated). Granite, limestone, coral-encrusted rock
         and rippled-sand textures are likewise generated, mirror-tiled seamless. The reef/kelp-camo
         wetsuit, glove back/palm and watch-strap textures are also generated
         reference renders, cropped and mapped onto the arms/hands. Full file links are
@@ -503,8 +545,60 @@ var SPECIES={
 var state={spot:SPOTS[0],gear:GEARS[1],owned:{pole:true,reef110:true},credits:5000,
   abund:2,clar:2,quality:1,snapTurn:false,playing:false,inVR:false,
   breath:0.55,phase:"surface",depth:0,catch:[],earned:0,penalties:0,shots:0,aimGuide:true,
-  hyper:false,blackouts:0,divetime:0,mode:null,ear:0,photos:0,seated:false,reducedBob:false,bag:{},depleted:{}};
+  hyper:false,blackouts:0,divetime:0,mode:null,ear:0,photos:0,seated:false,reducedBob:false,bag:{},depleted:{},
+  bodyKg:75,leadKg:4.5,suitMm:5,buoyKg:4,buoyAccel:0.45,neutralDepth:10};
 state.mode=MODES[0];
+/* ================= weighting / buoyancy model =================
+   Net buoyancy in kg-equivalent (positive = floats up), seawater
+   1.025 kg/L. Body tissue density 1.04 kg/L (dense exhaled body);
+   lungs are a Boyle gas volume driven by breathe-up fullness;
+   neoprene lift scales with suit thickness and compresses with a
+   rubber-matrix floor (35% incompressible + 65% Boyle gas).
+   Lead is 91% effective in water; fins/gun/mask net -1 kg.
+   Default 75 kg body + 4.5 kg lead + 5 mm suit, good breathe-up:
+   about +4.4 kg at the surface, neutral near 10.7 m, about -1.3 kg
+   at 20 m (gentle freefall). Accel = netKg*g/totalMass, fed into
+   the same inertia + quadratic-drag integrator as fin thrust. */
+var SUIT_MM=[0,3,5,7];
+function lungFullness(breath){
+  return clamp(0.55+0.45*(breath===undefined?state.breath:breath),0,1);
+}
+function netBuoyancyKg(depth,bodyKg,leadKg,suitMm,breath){
+  bodyKg=bodyKg===undefined?state.bodyKg:bodyKg;
+  leadKg=leadKg===undefined?state.leadKg:leadKg;
+  suitMm=suitMm===undefined?state.suitMm:suitMm;
+  var pressure=1+Math.max(0,depth)/10.06; /* atmospheres, seawater */
+  var sizeScale=Math.pow(bodyKg/75,0.35);
+  var lungL=(1.1+3.9*lungFullness(breath))*sizeScale/pressure;
+  var suitLift=suitMm*1.15*sizeScale*(0.35+0.65/pressure);
+  var tissueDisp=bodyKg*1.025/1.04;
+  return tissueDisp+1.025*lungL+suitLift-bodyKg-0.91*leadKg-1.0;
+}
+function neutralDepthFor(bodyKg,leadKg,suitMm,breath){
+  if(netBuoyancyKg(0,bodyKg,leadKg,suitMm,breath)<=0)return 0; /* sinks at surface */
+  if(netBuoyancyKg(60,bodyKg,leadKg,suitMm,breath)>0)return 99; /* never neutral in range */
+  var lo=0,hi=60;
+  for(var i=0;i<30;i++){
+    var mid=(lo+hi)/2;
+    if(netBuoyancyKg(mid,bodyKg,leadKg,suitMm,breath)>0)lo=mid;else hi=mid;
+  }
+  return (lo+hi)/2;
+}
+function suggestedLeadKg(targetDepth){
+  /* lead that makes net buoyancy zero at targetDepth, good breathe-up */
+  var netNoLead=netBuoyancyKg(targetDepth||10,state.bodyKg,0,state.suitMm,0.85);
+  return clamp(Math.round((netNoLead/0.91)*2)/2,0,14);
+}
+function totalMassKg(){return state.bodyKg+state.leadKg+4} /* + fins/gun/kit */
+function refreshBuoyancy(){
+  state.buoyKg=netBuoyancyKg(state.depth);
+  state.buoyAccel=clamp(state.buoyKg*9.81/totalMassKg(),-0.85,0.85);
+  state.neutralDepth=neutralDepthFor(state.bodyKg,state.leadKg,state.suitMm,state.breath);
+  return state.buoyAccel;
+}
+function buoyLabel(kg){
+  return (kg>=0?"+":"−")+Math.abs(kg).toFixed(1)+" kg";
+}
 /* researched attraction affinities not already in the species table:
    calling draws amberjack, chum draws yellowtail/mangrove/pelagics/sharks */
 var ATTRACTION_PROFILE={
@@ -1239,7 +1333,7 @@ function scatterReef(count,yOff){
   }
   return out;
 }
-function instanced(geo,mat,spots,scaleFn,colorFn,shadow,parent){
+function instanced(geo,mat,spots,scaleFn,colorFn,shadow,parent,tagOverride){
   var im=new THREE.InstancedMesh(geo,mat,spots.length);
   var transforms=[];
   spots.forEach(function(s,i){
@@ -1254,9 +1348,9 @@ function instanced(geo,mat,spots,scaleFn,colorFn,shadow,parent){
   });
   im.castShadow=!!shadow;im.receiveShadow=true;
   (parent||scene).add(im);
-  var tag=parent===rockGroup?"rock":parent===coralGroup?"coral":
+  var tag=tagOverride||(parent===rockGroup?"rock":parent===coralGroup?"coral":
     parent===fanGroup?"fan":parent===detailGroup?"detail":
-    parent===seagrassGroup?"seagrass":"detail";
+    parent===seagrassGroup?"seagrass":"detail");
   scatterRegistry.push({im:im,spots:spots,transforms:transforms,tag:tag,full:spots.length});
   return im;
 }
@@ -1350,7 +1444,7 @@ var coralRockMat=addCaustics(new THREE.MeshStandardMaterial({map:coralRockTex,
     .map(function(c){return new THREE.Color(c)});
   instanced(geo,mat,scatterReef(88,-0.06),
     function(){var s=rand(0.35,1.45);return[s,s*rand(0.6,0.85),s]},
-    function(s,i){return tints[i%tints.length]},true,coralGroup);
+    function(s,i){return tints[i%tints.length]},true,coralGroup,"coralhead");
 })();
 /* table / plate corals on short stems */
 (function(){
@@ -2144,8 +2238,16 @@ var ATTRACTIONS=[
  {id:"chum",label:"Chum / burley",sub:"yellowtail · sharks",dur:20,cd:16}];
 var attractionState={menuOpen:false,menuSource:null,selected:0,holdT:0,
   active:null,t:0,pos:new THREE.Vector3(),cooldowns:{},chumCharges:3,fxT:0};
-var grabState={anchored:false,point:new THREE.Vector3(),label:"",
-  anchorRigPos:new THREE.Vector3(),heldPickup:null,holdT:0};
+var grabState={anchored:false,hand:"left",point:new THREE.Vector3(),
+  normal:new THREE.Vector3(0,1,0),label:"",
+  anchorRigPos:new THREE.Vector3(),heldPickup:null,holdT:0,
+  flatOffset:new THREE.Vector3(),armAccel:0};
+var contactState={
+  left:{near:null,contact:false,prevLocal:null,vel:new THREE.Vector3(),gripPrev:false},
+  right:{near:null,contact:false,prevLocal:null,vel:new THREE.Vector3(),gripPrev:false},
+  sandHintT:0};
+/* per-frame hand forces consumed by updatePlayer's inertia integrator */
+var handPhysics={accel:new THREE.Vector3(),desired:null,braceNormal:null};
 /* radial attraction panel (VR + flat 3D); DOM buttons mirror it on screen */
 var attractCanvas=document.createElement("canvas");
 attractCanvas.width=900;attractCanvas.height=620;
@@ -2428,16 +2530,18 @@ function layoutPickups(){
   attractionState.chumCharges=3;attractionState.active=null;
   closeAttractionMenu();
 }
-function leftReachPoint(out){
-  if(state.inVR&&typeof vrHands!=="undefined"&&vrHands.left)
-    return vrHands.left.grip.getWorldPosition(out);
+function handWorldPoint(side,out){
+  if(state.inVR&&typeof vrHands!=="undefined"&&vrHands[side])
+    return vrHands[side].grip.getWorldPosition(out);
   var head=headWorldPos(new THREE.Vector3());
   var fwd=headForward(new THREE.Vector3());
   var right=new THREE.Vector3(1,0,0).applyQuaternion(
     camera.getWorldQuaternion(new THREE.Quaternion()));
   return out.copy(head).addScaledVector(fwd,0.75)
-    .addScaledVector(right,-0.28).add(new THREE.Vector3(0,-0.30,0));
+    .addScaledVector(right,side==="left"?-0.28:0.28)
+    .add(new THREE.Vector3(0,-0.30,0));
 }
+function leftReachPoint(out){return handWorldPoint("left",out)}
 function nearestPickup(hand){
   var best=null,bd=0.85;
   pickups.forEach(function(pk){
@@ -2447,61 +2551,134 @@ function nearestPickup(hand){
   });
   return best;
 }
-function nearestGrabPoint(hand){
-  var best=null,bd=0.92;
-  function consider(pt,label,maxD){
-    var d=hand.distanceTo(pt);
-    if(d<Math.min(bd,maxD||0.92)){bd=d;best={point:pt.clone(),label:label,dist:d}}
+/* ---- solid surfaces only ----
+   Rock, coral heads, wreck ribs/hull, rig legs + bracing, pilings,
+   reef modules, cave wall, mangrove roots. Sand, seagrass, kelp,
+   fans and soft coral are deliberately NOT here: you cannot hold
+   or push off them. Returns closest surface point + outward normal
+   (pointing toward the diver) within maxDist of the hand. */
+function nearestSolid(hand,maxDist){
+  var best=null,bd=maxDist===undefined?0.92:maxDist;
+  function consider(point,normal,label,dist){
+    if(dist<bd){bd=dist;best={point:point.clone(),
+      normal:normal.clone().normalize(),label:label,dist:dist}}
   }
-  /* seabed / reef crest under the hand */
-  consider(new THREE.Vector3(hand.x,terrainH(hand.x,hand.z)+0.22,hand.z),
-    "reef / rock",0.92);
-  /* instanced rocks and kelp holdfasts are spawn anchors you can hold */
+  function sphere(cx,cy,cz,r,label){
+    var dx=hand.x-cx,dy=hand.y-cy,dz=hand.z-cz;
+    var d=Math.sqrt(dx*dx+dy*dy+dz*dz)||0.0001;
+    var nx=dx/d,ny=dy/d,nz=dz/d;
+    consider(new THREE.Vector3(cx+nx*r,cy+ny*r,cz+nz*r),
+      new THREE.Vector3(nx,ny,nz),label,Math.abs(d-r));
+  }
+  function cylinder(cx,cz,r,y0,y1,label){
+    var dx=hand.x-cx,dz=hand.z-cz;
+    var rd=Math.sqrt(dx*dx+dz*dz)||0.0001;
+    var cy=clamp(hand.y,y0,y1);
+    var px=cx+dx/rd*r,pz=cz+dz/rd*r;
+    var dist=Math.sqrt(Math.pow(hand.x-px,2)+Math.pow(hand.y-cy,2)+
+      Math.pow(hand.z-pz,2));
+    consider(new THREE.Vector3(px,cy,pz),
+      new THREE.Vector3(dx/rd,clamp((hand.y-cy)*1.4,-0.7,0.7),dz/rd),
+      label,dist);
+  }
+  function segment(a,b,r,label){
+    var ab=new THREE.Vector3().subVectors(b,a);
+    var t=clamp(new THREE.Vector3().subVectors(hand,a).dot(ab)/
+      Math.max(0.0001,ab.lengthSq()),0,1);
+    var c=a.clone().addScaledVector(ab,t);
+    var dir=new THREE.Vector3().subVectors(hand,c);
+    var d=dir.length()||0.0001;dir.divideScalar(d);
+    consider(c.clone().addScaledVector(dir,r),dir,label,Math.abs(d-r));
+  }
+  /* structure colliders: rig legs, pilings, wreck, modules, roots, rocks */
+  if(typeof structureColliders!=="undefined"){
+    for(var ci=0;ci<structureColliders.length;ci++){
+      var c=structureColliders[ci];
+      if(Math.abs(c.x-hand.x)>4.5||Math.abs(c.z-hand.z)>4.5)continue;
+      if(c.cyl)cylinder(c.x,c.z,c.r,c.y0,c.y1,c.label);
+      else sphere(c.x,c.y,c.z,c.r,c.label);
+    }
+  }
+  /* coral heads (brain/boulder coral only — not staghorn or sea rods) */
   scatterRegistry.forEach(function(r){
-    if(r.tag!=="rock"&&r.tag!=="kelp")return;
-    if(!r.im.parent||!r.im.parent.visible)return;
+    if(r.tag!=="coralhead"||!r.im.parent||!r.im.parent.visible)return;
     for(var i=0;i<Math.min(r.im.count,r.spots.length);i++){
-      var sp=r.spots[i];
-      if(Math.abs(sp.x-hand.x)>1.1||Math.abs(sp.z-hand.z)>1.1)continue;
-      consider(new THREE.Vector3(sp.x,terrainH(sp.x,sp.z)+0.45,sp.z),
-        r.tag==="kelp"?"kelp holdfast":"rock",0.95);
+      var sp=r.spots[i],sc=r.transforms[i].sc;
+      if(Math.max(sc[0],sc[2])<0.55)continue;
+      if(Math.abs(sp.x-hand.x)>1.6||Math.abs(sp.z-hand.z)>1.6)continue;
+      sphere(sp.x,terrainH(sp.x,sp.z)+sc[1]*0.38,sp.z,
+        Math.max(sc[0],sc[2])*0.62,"coral head");
     }
   });
-  if(propGroups.cave&&propGroups.cave.visible){
+  /* cave wall: inside of the swim-through tube */
+  if(propGroups.cave&&propGroups.cave.visible&&cavePathPts.length){
     var cp=null,cd=1e9;
     cavePathPts.forEach(function(pt){
       var d=hand.distanceToSquared(pt);if(d<cd){cd=d;cp=pt}});
-    if(cp)consider(cp,"cave wall",1.15);
-  }
-  if(propGroups.pilings&&propGroups.pilings.visible){
-    for(var px=-12;px<=12;px+=8)for(var pz=-20;pz<=4;pz+=12)
-      consider(new THREE.Vector3(px,hand.y,pz),"bridge piling",1.08);
-  }
-  if(propGroups.wreck&&propGroups.wreck.visible){
-    consider(new THREE.Vector3(-1,terrainH(-1,-14)+1.1,-14),"wreck hull",1.1);
-    consider(new THREE.Vector3(9,terrainH(9,-14)+1.8,-14),"wreck bow",1.1);
-  }
-  if(propGroups.artificial&&propGroups.artificial.visible){
-    [[-10,-16],[-4,-11],[3,-17],[9,-12],[-7,-4],[6,-5]].forEach(function(pt){
-      consider(new THREE.Vector3(pt[0],terrainH(pt[0],pt[1])+1.1,pt[1]),
-        "reef module",1.15)});
-  }
-  if(propGroups.rig&&propGroups.rig.visible&&window.__rigLegs){
-    window.__rigLegs.forEach(function(leg){
-      consider(new THREE.Vector3(leg.x,hand.y,leg.z),"oil rig leg",1.12)});
-  }
-  if(propGroups.mangrove&&propGroups.mangrove.visible){
-    for(var mx=-24;mx<=24;mx+=4){
-      consider(new THREE.Vector3(mx,hand.y,-18),"mangrove root",1.05);
-      consider(new THREE.Vector3(mx,hand.y,10),"mangrove root",1.05);
+    if(cp){
+      var dc=Math.sqrt(cd);
+      if(dc<3.4&&dc>0.05){
+        var dir=new THREE.Vector3().subVectors(hand,cp).divideScalar(dc);
+        consider(cp.clone().addScaledVector(dir,2.08),
+          dir.clone().negate(),"cave wall",Math.abs(2.08-dc));
+      }
     }
+  }
+  /* wreck ribs = the entrance border you pull/push yourself through */
+  if(propGroups.wreck&&propGroups.wreck.visible){
+    for(var ri=0;ri<7;ri++){
+      var rx=-8+ri*2.4,ry=terrainH(rx,-14)+0.4,rr=3.4-ri*0.16;
+      var ang=clamp(Math.atan2(hand.y-ry,hand.x-rx),0,Math.PI);
+      var ap=new THREE.Vector3(rx+Math.cos(ang)*rr,ry+Math.sin(ang)*rr,-14);
+      var ad=hand.distanceTo(ap);
+      var an=new THREE.Vector3().subVectors(hand,ap);
+      if(an.lengthSq()<0.0001)an.set(0,0,1);
+      consider(ap,an,"wreck rib / entrance border",Math.max(0,ad-0.16));
+    }
+    segment(new THREE.Vector3(-9.5,terrainH(-1,-14)+0.5,-14),
+      new THREE.Vector3(7.5,terrainH(-1,-14)+0.5,-14),0.42,"wreck keel");
+    segment(new THREE.Vector3(-3,terrainH(-3,-14)+0.5,-14),
+      new THREE.Vector3(-4.5,terrainH(-3,-14)+10.5,-14),0.13,"wreck mast");
+  }
+  /* oil-rig cross-bracing beams */
+  if(propGroups.rig&&propGroups.rig.visible&&window.__rigLegs){
+    var legs=window.__rigLegs;
+    [-6,-14,-22].forEach(function(y){
+      for(var li=0;li<4;li++){
+        var a=legs[li],b=legs[(li+1)%4];
+        segment(new THREE.Vector3(a.x,y,a.z),
+          new THREE.Vector3(b.x,y,b.z),0.20,"rig cross-brace");
+        segment(new THREE.Vector3(a.x,y,a.z),
+          new THREE.Vector3(b.x,y-7,b.z),0.15,"rig cross-brace");
+        segment(new THREE.Vector3(a.x,y-7,a.z),
+          new THREE.Vector3(b.x,y,b.z),0.15,"rig cross-brace");
+      }
+    });
   }
   return best;
 }
+function nearestGrabPoint(hand){return nearestSolid(hand,0.92)}
 function releaseGrab(silent){
   if(grabState.anchored&&!silent)
-    toast("Let go","Current takes you again — fin gently or grab back on.");
-  grabState.anchored=false;grabState.label="";
+    toast("Let go — glide on your momentum",
+      "Inertia carries you. Fin gently, push off solid structure, or grab back on.");
+  grabState.anchored=false;grabState.label="";grabState.armAccel=0;
+  handPhysics.desired=null;
+}
+function startGrab(side,solid){
+  grabState.anchored=true;grabState.hand=side;
+  grabState.point.copy(solid.point);
+  grabState.normal.copy(solid.normal);
+  grabState.label=solid.label;
+  grabState.anchorRigPos.copy(rig.position);
+  grabState.flatOffset.set(0,0,0);
+  attractionState.holdT=0;
+  hint("grabrock","Holding the "+solid.label,
+    "Pull your hand toward your chest to drag yourself in, push it away to shove yourself out — "+
+    "smooth, with inertia. Holding still also beats current and positive buoyancy for aspetto. "+
+    "Release the grip to let go; re-grab further along to climb.",
+    "Holding "+solid.label+" — pull in / push out");
+  pulseController(0.55,50);
 }
 function dropPickup(){
   var pk=grabState.heldPickup;if(!pk)return;
@@ -2516,9 +2693,58 @@ function collectPickup(){
   toast(pk.name+" brought up","+$"+pk.value+" · balance $"+fmt(state.credits));
   sfx("land");updateHUD();
 }
-/* returns true when swim input should be suppressed (VR radial open) */
-function updateLeftHandInteractions(dt,vr){
+/* flat-screen / touch push-off: shove away from the nearest solid */
+function pushOffFlat(){
+  if(!state.playing||state.phase==="surface")return;
+  var hand=leftReachPoint(new THREE.Vector3());
+  var solid=nearestSolid(hand,1.05);
+  if(!solid){
+    toast("Nothing solid to push off",
+      "Sand and seagrass give way — get a hand on rock, coral head, wreck, piling or rig leg first.");
+    return;
+  }
+  player.vel.addScaledVector(solid.normal,0.9);
+  hint("pushoff","Pushed off the "+solid.label,
+    "Open-hand push: your body glides backward on inertia. In VR, put either open hand on a solid surface and push.",
+    "Push-off — glide");
+  pulseController(0.5,45);
+}
+/* Hand interaction physics, both hands:
+   - grip squeeze near a SOLID surface = hold it. While holding, the
+     arm is a spring constraint: hand fixed on the surface, body
+     pulled/pushed/dragged by arm movement, velocity retained on
+     release (inertia).
+   - open hand (grip released) near a solid surface = palm contact:
+     the hand opens/flattens, and pushing into the surface propels
+     the body away along the surface normal. Either hand; the right
+     hand must be free (gun released), the left must not hold knife.
+   - sand/seagrass contact slips with a sand puff and a hint.
+   Returns true when swim input should be suppressed (VR radial open). */
+function updateHandInteractions(dt,vr){
+  handPhysics.accel.set(0,0,0);
+  handPhysics.desired=null;
+  handPhysics.braceNormal=null;
   var leftGripHeld=vr?!!vr.leftGrip:!!(keys.KeyG||touchBtn.grab);
+  var rightGripHeld=vr?!!vr.rightGrip:false;
+  var grips={left:leftGripHeld,right:rightGripHeld};
+  /* hand positions + arm velocities (relative to the rig, so body
+     motion itself never counts as a push) */
+  var hands={};
+  ["left","right"].forEach(function(side){
+    var pos=handWorldPoint(side,new THREE.Vector3());
+    var local=pos.clone().sub(rig.position);
+    var cs=contactState[side];
+    if(cs.prevLocal&&dt>0.0001){
+      var v=local.clone().sub(cs.prevLocal).divideScalar(dt);
+      if(v.length()>4)v.setLength(4);
+      cs.vel.lerp(v,clamp(dt*14,0,1));
+    }else cs.vel.set(0,0,0);
+    cs.prevLocal=local;
+    hands[side]={pos:pos,local:local};
+    cs.near=(state.playing&&state.phase==="diving"&&!controlsVisible&&!vrPaused)?
+      nearestSolid(pos,0.42):null;
+    cs.contact=!!(cs.near&&cs.near.dist<=0.17);
+  });
   if(attractionState.menuOpen&&attractionState.menuSource==="vr"){
     if(vr&&Math.hypot(vr.leftX||0,vr.leftY||0)>0.38){
       var ang=Math.atan2(vr.leftY,vr.leftX); /* stick up = +leftY here */
@@ -2530,55 +2756,146 @@ function updateLeftHandInteractions(dt,vr){
       var chosen=ATTRACTIONS[attractionState.selected].id;
       closeAttractionMenu();executeAttraction(chosen);
     }
+    contactState.left.gripPrev=leftGripHeld;
+    contactState.right.gripPrev=rightGripHeld;
     return true;
   }
   if(grabState.heldPickup){
     if(state.phase==="surface")collectPickup();
     else if(!leftGripHeld)dropPickup();
+    contactState.left.gripPrev=leftGripHeld;
     return false;
   }
+  /* ---- holding: arm spring constraint ---- */
   if(grabState.anchored){
-    if(!leftGripHeld||state.phase==="surface")releaseGrab(state.phase==="surface");
-    else if(state.inVR){
-      var hand=leftReachPoint(new THREE.Vector3());
-      if(hand.distanceTo(grabState.point)>1.25){
+    var side2=grabState.hand;
+    if(!grips[side2]||state.phase==="surface"){
+      releaseGrab(state.phase==="surface");
+    }else{
+      var handPos=hands[side2].pos;
+      if(state.inVR&&handPos.distanceTo(grabState.point)>0.95){
         releaseGrab(true);
         toast("Hand slipped off","Reach back to the "+grabState.label+" and squeeze to hold again.");
+      }else{
+        var desired;
+        if(state.inVR){
+          /* hand pinned at grab point; arm vector = hand offset from
+             rig. Pull hand to chest -> arm vector shrinks -> desired
+             body position moves toward the surface. Push hand away
+             -> body shoved back. Any direction: drag sideways/up. */
+          desired=grabState.point.clone().sub(hands[side2].local);
+        }else{
+          desired=grabState.anchorRigPos.clone().add(grabState.flatOffset);
+        }
+        var off=desired.clone().sub(grabState.anchorRigPos);
+        if(off.length()>1.15)desired.copy(grabState.anchorRigPos)
+          .addScaledVector(off.normalize(),1.15);
+        handPhysics.desired=desired;
       }
     }
+    contactState.left.gripPrev=leftGripHeld;
+    contactState.right.gripPrev=rightGripHeld;
+    /* still allow the free hand to push off while the other holds */
+    applyPushContact(dt,grips,hands);
     return false;
   }
   var canInteract=state.playing&&state.phase==="diving"&&!controlsVisible&&!vrPaused&&
     !loadAnim.active&&shot.state!=="fight"&&shot.state!=="grab"&&shot.state!=="bands";
-  if(canInteract&&leftGripHeld){
-    var hand2=leftReachPoint(new THREE.Vector3());
-    var pk=nearestPickup(hand2);
-    if(pk){
-      pk.held=true;grabState.heldPickup=pk;attractionState.holdT=0;
-      hint("pickup","Picked up "+pk.name,
-        "Keep holding the left grip to carry it; bring it to the surface for +$"+pk.value+", or release to drop it.",
-        "Carrying "+pk.name);
-      pulseController(0.5,45);return false;
-    }
-    var gp=nearestGrabPoint(hand2);
-    if(gp){
-      grabState.anchored=true;grabState.point.copy(gp.point);
-      grabState.label=gp.label;grabState.anchorRigPos.copy(rig.position);
-      attractionState.holdT=0;
-      hint("grabrock","Holding the "+gp.label,
-        "Anchored against the current — breath burns slower and aspetto works better. Release the left grip to let go.",
-        "Anchored — release grip to let go");
-      pulseController(0.55,50);return false;
-    }
-    if(vr){
-      attractionState.holdT+=dt;
-      if(attractionState.holdT>0.55){
-        attractionState.selected=0;openAttractionMenu("vr");
-        return true;
+  if(canInteract){
+    /* left grip: pickup first, then solid hold, then attraction menu */
+    if(leftGripHeld){
+      var pk=nearestPickup(hands.left.pos);
+      if(pk&&!gunState.knife){
+        pk.held=true;grabState.heldPickup=pk;attractionState.holdT=0;
+        hint("pickup","Picked up "+pk.name,
+          "Keep holding the left grip to carry it; bring it to the surface for +$"+pk.value+", or release to drop it.",
+          "Carrying "+pk.name);
+        pulseController(0.5,45);
+        contactState.left.gripPrev=leftGripHeld;
+        return false;
+      }
+      var gp=nearestSolid(hands.left.pos,0.92);
+      if(gp&&!gunState.knife){
+        startGrab("left",gp);
+        contactState.left.gripPrev=leftGripHeld;
+        return false;
+      }
+      if(gp&&gunState.knife&&!contactState.left.gripPrev)
+        toast("Knife hand can't hold","Sheath the knife (hand to hip + grip) to grab the "+gp.label+".");
+      if(!gp&&!contactState.left.gripPrev&&
+          hands.left.pos.y-terrainH(hands.left.pos.x,hands.left.pos.z)<0.4)
+        hint("sandhold","Sand won't hold you",
+          "Only solid objects hold: rock, coral head, wreck, piling, rig leg. "+
+          "In the shallows your positive buoyancy is why you need that grip for aspetto.",
+          "Sand won't hold — find solid rock");
+      if(vr&&!gunState.knife){
+        attractionState.holdT+=dt;
+        if(attractionState.holdT>0.55){
+          attractionState.selected=0;openAttractionMenu("vr");
+          contactState.left.gripPrev=leftGripHeld;
+          return true;
+        }
+      }
+    }else attractionState.holdT=0;
+    /* right grip: hold solid when the gun is released (gun grab is
+       handled in updateGunState and yields to a solid surface) */
+    if(rightGripHeld&&state.inVR&&!gunState.held){
+      var rp=nearestSolid(hands.right.pos,0.92);
+      if(rp){
+        startGrab("right",rp);
+        contactState.right.gripPrev=rightGripHeld;
+        return false;
       }
     }
+    /* open-hand push-off / brace, either free hand */
+    applyPushContact(dt,grips,hands);
+    /* sand slip feedback: palm pressed into sand just puffs and slides */
+    contactState.sandHintT-=dt;
+    ["left","right"].forEach(function(side){
+      if(grips[side])return;
+      if(side==="right"&&gunState.held)return;
+      if(side==="left"&&gunState.knife)return;
+      var cs=contactState[side];
+      if(cs.contact)return;
+      var hp=hands[side].pos;
+      var groundY=terrainH(hp.x,hp.z);
+      if(hp.y-groundY<0.13&&cs.vel.y<-0.25&&contactState.sandHintT<=0){
+        contactState.sandHintT=1.4;
+        spawnSand(new THREE.Vector3(hp.x,groundY+0.08,hp.z),36,1.1);
+        hint("sandpush","Sand gives way",
+          "You can't hold or push off sand/seagrass. Put your open palm on solid rock, coral or structure and push — your body glides back.",
+          "Sand gives way — push solid rock");
+      }
+    });
   }else attractionState.holdT=0;
+  contactState.left.gripPrev=leftGripHeld;
+  contactState.right.gripPrev=rightGripHeld;
   return false;
+}
+function applyPushContact(dt,grips,hands){
+  ["left","right"].forEach(function(side){
+    var cs=contactState[side];
+    if(!cs.contact||grips[side])return;         /* open hand only */
+    if(grabState.anchored&&grabState.hand===side)return;
+    if(side==="right"&&gunState.held)return;    /* gun hand occupied */
+    if(side==="left"&&gunState.knife)return;    /* knife hand occupied */
+    if(shot.state==="bands"||loadAnim.active)return;
+    var n=cs.near.normal;
+    /* hand velocity into the surface (arm movement rel. to body) */
+    var into=-cs.vel.dot(n);
+    if(into>0.10){
+      var a=clamp((into-0.10)*2.7,0,2.3);
+      handPhysics.accel.addScaledVector(n,a);
+      if(a>0.55)hint("pushoff","Pushing off the "+cs.near.label,
+        "Open-palm push — your body glides backward on inertia. Push again, or squeeze the grip to hold on instead.",
+        "Push-off — glide");
+    }
+    /* braced palm: cancel drift into the surface, hold against
+       buoyancy/current pressing you into it */
+    handPhysics.braceNormal=n;
+    var vn=player.vel.dot(n);
+    if(vn<0)handPhysics.accel.addScaledVector(n,-vn*3.2);
+  });
 }
 function updateHeldPickup(){
   var pk=grabState.heldPickup;if(!pk)return;
@@ -2644,6 +2961,55 @@ var SPECIES_TYPE={hogfish:"hog",snapper:"deep",grouper:"standard",parrot:"deep",
   mahi:"mahi",trigger:"trigger",tuna:"tuna",yellowtail:"slim",mangrove:"deep",
   barracuda:"cuda",wahoo:"slim",lionfish:"lion",sheephead:"standard",
   lingcod:"standard",cabezon:"standard"};
+/* Per-species swim style + breathing. Carangiform pelagics: stiff
+   front body, fast tail, fins fold in a glide. Labriform reef fish:
+   pectoral rowing at low speed, tail only for bursts. Anguilliform
+   lingcod/cabezon: whole-body wave. Lionfish: slow hover flare.
+   breath = resting breaths/sec (grouper/lionfish slow and deliberate,
+   pelagics fast); mouth = jaw-opening scale. */
+var SWIM_STYLES={
+ carangiform:{wave:3.1,stiff:2.7,ampSlow:0.020,ampFast:0.052,tailSlow:0.34,
+   tailFast:0.78,beatBase:1.7,beatFast:3.4,pecSlow:0.25,pecFast:0.05,
+   finAmp:0.05,breath:1.35,mouth:0.55,glide:1},
+ subcarangiform:{wave:4.3,stiff:1.9,ampSlow:0.024,ampFast:0.055,tailSlow:0.42,
+   tailFast:0.82,beatBase:1.3,beatFast:2.8,pecSlow:0.55,pecFast:0.15,
+   finAmp:0.10,breath:0.8,mouth:0.8,glide:0.6},
+ labriform:{wave:4.6,stiff:1.8,ampSlow:0.016,ampFast:0.050,tailSlow:0.22,
+   tailFast:0.80,beatBase:1.1,beatFast:2.7,pecSlow:1.0,pecFast:0.25,
+   finAmp:0.16,breath:0.95,mouth:0.85,glide:0.25},
+ anguilliform:{wave:6.6,stiff:0.85,ampSlow:0.038,ampFast:0.068,tailSlow:0.5,
+   tailFast:0.85,beatBase:0.9,beatFast:2.0,pecSlow:0.4,pecFast:0.15,
+   finAmp:0.20,breath:0.45,mouth:0.9,glide:0.3},
+ hover:{wave:4.0,stiff:2.1,ampSlow:0.014,ampFast:0.038,tailSlow:0.25,
+   tailFast:0.6,beatBase:0.7,beatFast:1.8,pecSlow:1.15,pecFast:0.5,
+   finAmp:0.24,breath:0.38,mouth:0.75,glide:0}
+};
+var SPECIES_SWIM={
+ tuna:{style:"carangiform",breath:1.5},wahoo:{style:"carangiform",breath:1.55},
+ mahi:{style:"carangiform",breath:1.4},jack:{style:"carangiform",breath:1.25},
+ barracuda:{style:"carangiform",breath:0.85,mouth:0.8},
+ seabass:{style:"carangiform",breath:1.1},
+ grouper:{style:"subcarangiform",breath:0.38,mouth:1.3},
+ snapper:{style:"subcarangiform",breath:0.72},mangrove:{style:"subcarangiform",breath:0.78},
+ yellowtail:{style:"subcarangiform",breath:0.95},cubera:{style:"subcarangiform",breath:0.55,mouth:1.1},
+ pompano:{style:"subcarangiform",breath:1.05},
+ hogfish:{style:"labriform",breath:0.85},parrot:{style:"labriform",breath:0.9,mouth:0.6},
+ trigger:{style:"labriform",breath:0.8,mouth:0.65},sheephead:{style:"labriform",breath:0.8},
+ calico:{style:"labriform",breath:0.9},perch:{style:"labriform",breath:1.15,mouth:0.7},
+ grunts:{style:"labriform",breath:1.05,mouth:0.7},
+ lingcod:{style:"anguilliform",breath:0.45,mouth:1.05},
+ cabezon:{style:"anguilliform",breath:0.42,mouth:1.1},
+ lionfish:{style:"hover",breath:0.35}
+};
+function swimStyleFor(id){
+  var def=SPECIES_SWIM[id]||{style:"subcarangiform"};
+  var base=SWIM_STYLES[def.style];
+  var out={};Object.keys(base).forEach(function(k){out[k]=base[k]});
+  if(def.breath!==undefined)out.breath=def.breath;
+  if(def.mouth!==undefined)out.mouth=def.mouth;
+  out.name=def.style;
+  return out;
+}
 var HEIGHT_PTS=[[0,0.15],[0.07,0.3],[0.18,0.55],[0.34,0.8],[0.52,0.97],[0.68,1],
   [0.8,0.92],[0.9,0.72],[0.97,0.42],[1,0.15]];
 var WIDTH_PTS=[[0,0.2],[0.1,0.36],[0.3,0.64],[0.55,0.87],[0.72,0.94],[0.85,0.84],
@@ -2736,29 +3102,35 @@ var finGeoCache={};
 function finsGeo(type){
   if(finGeoCache[type])return finGeoCache[type];
   var T=FISH_TYPES[type],parts=[];
+  function tagFin(geo,val){
+    var n=geo.attributes.position.count,arr=new Float32Array(n);
+    for(var i=0;i<n;i++)arr[i]=val;
+    geo.setAttribute("aFin",new THREE.BufferAttribute(arr,1));
+    return geo;
+  }
   function topY(x){return fishHeightAt(type,x+0.5)/2}
   function botY(x){return -fishHeightAt(type,x+0.5)/2}
   var dh=T.depth*0.34;
   /* dorsal fin following the back */
-  parts.push(shapeGeo([
+  parts.push(tagFin(shapeGeo([
     [-0.34,topY(-0.34)-0.02],
     [-0.16,topY(-0.16)+dh,-0.28,topY(-0.28)+dh*0.75],
     [0.1,topY(0.1)+dh*0.72,0.0,topY(0)+dh],
     [0.24,topY(0.24)-0.015,0.18,topY(0.18)+dh*0.3],
     [0.05,topY(0.05)-0.03],[-0.18,topY(-0.18)-0.03]
-  ],true));
+  ],true),0));
   /* anal fin */
-  parts.push(shapeGeo([
+  parts.push(tagFin(shapeGeo([
     [-0.36,botY(-0.36)+0.02],
     [-0.18,botY(-0.18)-dh*0.8,-0.3,botY(-0.3)-dh*0.55],
     [-0.02,botY(-0.02)+0.02,-0.08,botY(-0.08)-dh*0.5],
     [-0.16,botY(-0.16)+0.03]
-  ],true));
+  ],true),0));
   /* pelvic fin */
-  parts.push(shapeGeo([
+  parts.push(tagFin(shapeGeo([
     [0.2,botY(0.2)+0.02],[0.08,botY(0.08)-dh*0.62,0.12,botY(0.12)-dh*0.4],
     [0.02,botY(0.02)+0.02]
-  ],true));
+  ],true),0));
   /* pectoral fins, angled off the flank */
   [-1,1].forEach(function(side){
     var pec=shapeGeo([[0,0.035],[-0.17,0.1,-0.1,0.09],[-0.2,0.0,-0.19,0.06],
@@ -2766,7 +3138,7 @@ function finsGeo(type){
     var m=new THREE.Matrix4()
       .makeRotationFromEuler(new THREE.Euler(side*0.55,side*-0.85,-0.35));
     m.setPosition(0.26,-T.depth*0.14,side*fishWidthAt(type,0.76)/2*0.92);
-    pec.applyMatrix4(m);parts.push(pec);
+    pec.applyMatrix4(m);parts.push(tagFin(pec,side));
   });
   var geo=THREE.BufferGeometryUtils.mergeGeometries(parts);
   finGeoCache[type]=geo;return geo;
@@ -2776,36 +3148,146 @@ var eyeGeo=(function(){
 })();
 var eyeMat=new THREE.MeshStandardMaterial({color:0x0a0e10,roughness:0.08,metalness:0.25,
   envMapIntensity:2.4});
-/* swimming body bend, phase-accumulated on CPU so tail and body stay in sync */
-function addFishBend(mat,uniforms,offset){
+/* Fish animation in the vertex shader (no extra draw calls):
+   body bend with per-style wavelength/stiffness, breathing jaw drop +
+   operculum (gill cover) flare on the body, dorsal/anal undulation
+   and pectoral sculling/folding on the fins. Phase is accumulated on
+   CPU from actual speed/stress so tail, body and fins stay in sync. */
+function makeBend(style,type){
+  var T=FISH_TYPES[type||"standard"];
+  return {phase:{value:rand(0,6.28)},amp:{value:0.02},
+    wave:{value:style?style.wave:4.4},stiff:{value:style?style.stiff:1.65},
+    breath:{value:0},gill:{value:0},finAmp:{value:0.08},
+    pecAngle:{value:0},pecLift:{value:0},
+    pecY:{value:-T.depth*0.14},
+    pecZ:{value:fishWidthAt(type||"standard",0.76)/2*0.92}};
+}
+function addFishBend(mat,uniforms,offset,kind){
+  kind=kind||"body";
   mat.onBeforeCompile=function(sh){
     sh.uniforms.uPhase=uniforms.phase;sh.uniforms.uAmp=uniforms.amp;
+    sh.uniforms.uWave=uniforms.wave;sh.uniforms.uStiff=uniforms.stiff;
+    sh.uniforms.uBreath=uniforms.breath;sh.uniforms.uGill=uniforms.gill;
+    sh.uniforms.uFinAmp=uniforms.finAmp;
+    sh.uniforms.uPecAngle=uniforms.pecAngle;sh.uniforms.uPecLift=uniforms.pecLift;
+    sh.uniforms.uPecY=uniforms.pecY;sh.uniforms.uPecZ=uniforms.pecZ;
     sh.uniforms.uBendOff={value:offset};
-    sh.vertexShader=sh.vertexShader.replace("#include <common>",
-      "#include <common>\nuniform float uPhase;uniform float uAmp;uniform float uBendOff;")
-      .replace("#include <begin_vertex>",
-      "#include <begin_vertex>\n"+
+    var decl="#include <common>\nuniform float uPhase;uniform float uAmp;"+
+      "uniform float uWave;uniform float uStiff;uniform float uBreath;"+
+      "uniform float uGill;uniform float uFinAmp;uniform float uPecAngle;"+
+      "uniform float uPecLift;uniform float uPecY;uniform float uPecZ;"+
+      "uniform float uBendOff;"+(kind==="fin"?"attribute float aFin;":"");
+    var body="#include <begin_vertex>\n"+
       "{float bx=position.x+uBendOff;"+
-      "float bw=pow(clamp(0.58-bx,0.0,1.0),1.65);"+
-      "transformed.z+=sin(uPhase-bx*4.4)*uAmp*bw;}");
+      "float bw=pow(clamp(0.58-bx,0.0,1.0),uStiff);"+
+      "transformed.z+=sin(uPhase-bx*uWave)*uAmp*bw;";
+    if(kind==="body"){
+      body+=/* breathing: lower jaw drops open at the snout */
+        "float jawW=smoothstep(0.30,0.50,position.x)*"+
+        "(1.0-smoothstep(-0.14,0.02,position.y));"+
+        "transformed.y-=uBreath*jawW*0.055;"+
+        "transformed.x-=uBreath*jawW*0.012;"+
+        /* operculum pumping: gill cover flares outward, delayed */
+        "float gillW=exp(-pow((position.x-0.27)/0.085,2.0))*"+
+        "smoothstep(0.015,0.06,abs(position.z));"+
+        "transformed.z+=sign(position.z)*uGill*gillW*0.020;";
+    }else if(kind==="fin"){
+      body+=/* dorsal/anal undulation travelling along the fin */
+        "if(abs(aFin)<0.5){transformed.z+="+
+        "sin(uPhase-position.x*10.0)*uFinAmp*abs(position.y);}"+
+        /* pectoral sculling / folding around the fin base pivot */
+        "else{vec3 pivot=vec3(0.26,uPecY,aFin*uPecZ);"+
+        "vec3 rel=transformed-pivot;"+
+        "float ca=cos(aFin*uPecAngle),sa=sin(aFin*uPecAngle);"+
+        "rel=vec3(ca*rel.x+sa*rel.z,rel.y,-sa*rel.x+ca*rel.z);"+
+        "float cl=cos(uPecLift),sl=sin(uPecLift);"+
+        "rel=vec3(cl*rel.x-sl*rel.y,sl*rel.x+cl*rel.y,rel.z);"+
+        "transformed=pivot+rel;}";
+    }
+    body+="}";
+    sh.vertexShader=sh.vertexShader
+      .replace("#include <common>",decl)
+      .replace("#include <begin_vertex>",body);
   };
-  mat.customProgramCacheKey=function(){return "fishbend"};
+  mat.customProgramCacheKey=function(){return "fishbend-"+kind};
   return mat;
+}
+/* One animation update for every fish state (cruise, flee, feeding,
+   fighting, grabbed, posed): breathing rate/depth and tail/pectoral/
+   dorsal motion all derive from actual speed + stress + swim style,
+   with burst-and-glide cycles for pelagics at cruise. */
+function updateFishAnim(f,dt,ctx){
+  ctx=ctx||{};
+  var style=f.swim||swimStyleFor(f.id);
+  var speed=ctx.speed!==undefined?ctx.speed:f.vel.length();
+  var stress=clamp(ctx.stress||0,0,1.4);
+  var speedNorm=clamp(speed/(1.1+(f.sp.burst||0.5)*5.0),0,1.15);
+  /* burst-and-glide: pelagics fold up and coast between tail bursts */
+  f.glideT=(f.glideT===undefined?rand(1,3):f.glideT)-dt;
+  if(f.glideT<=0){
+    if(f.gliding){f.gliding=false;f.glideT=rand(1.1,2.4)}
+    else if(style.glide>0&&stress<0.35&&speedNorm>0.16&&speedNorm<0.78&&
+        Math.random()<style.glide){f.gliding=true;f.glideT=rand(0.9,2.6)}
+    else f.glideT=rand(0.8,1.8);
+  }
+  f.glideF=lerp(f.glideF===undefined?1:f.glideF,f.gliding?0.15:1,clamp(dt*3.2,0,1));
+  /* tail beat + body bend, frequency/amplitude from actual speed */
+  var beatHz=lerp(style.beatBase,style.beatFast,speedNorm)*
+    (ctx.fighting?1.35:1)*(f.gliding?0.5:1);
+  f.beatFreq=beatHz*6.283;
+  f.beatPhase+=dt*f.beatFreq;
+  var engage=style.name==="labriform"?
+    0.35+0.65*clamp(speedNorm*1.7+stress,0,1):1;
+  var amp=lerp(style.ampSlow,style.ampFast,speedNorm)*f.glideF*engage*
+    (ctx.fighting?1.25:ctx.grabbed?Math.max(0.08,1-grabProgress):1);
+  f.bend.phase.value=f.beatPhase;
+  f.bend.amp.value=lerp(f.bend.amp.value,amp,clamp(dt*5,0,1));
+  if(f.tail)f.tail.rotation.y=Math.sin(f.beatPhase+2.15)*
+    lerp(style.tailSlow,style.tailFast,speedNorm)*f.glideF*engage*
+    (ctx.grabbed?Math.max(0.1,1-grabProgress):1);
+  /* pectoral sculling: labriform/hover row when slow, fold at speed
+     and in a glide; pelagics mostly fold, scull only to hover/brake */
+  f.pecPhase=(f.pecPhase||0)+dt*6.283*
+    lerp(style.name==="hover"?1.15:2.6,1.15,speedNorm)*
+    (1+stress*0.5);
+  var pecAmp=lerp(style.pecSlow,style.pecFast,speedNorm)*
+    (f.gliding?0.12:1)*(ctx.grabbed?0.4:1);
+  f.bend.pecAngle.value=-(speedNorm*0.42+(1-f.glideF)*0.55)+
+    Math.sin(f.pecPhase)*0.58*pecAmp;
+  f.bend.pecLift.value=Math.cos(f.pecPhase)*0.36*pecAmp;
+  f.bend.finAmp.value=style.finAmp*(0.45+speedNorm)*(f.gliding?0.3:1);
+  if(f.fins)f.fins.scale.y=1-clamp(speedNorm-0.55,0,0.45)*0.55*style.glide;
+  /* breathing: mouth opens, then operculum flares a beat later.
+     Rate/depth rise with stress, speed, fighting; feeding nibbles. */
+  var breathHz=style.breath*(1+stress*1.7+speedNorm*0.45)*
+    (ctx.fighting?1.9:1)*(ctx.grabbed?Math.max(0.35,1-grabProgress*0.65):1);
+  f.breathPhase=(f.breathPhase||0)+dt*breathHz*6.283;
+  var mouth=Math.pow(Math.max(Math.sin(f.breathPhase),0),1.4);
+  var gill=Math.pow(Math.max(Math.sin(f.breathPhase-0.95),0),1.25);
+  if(style.name==="carangiform")
+    mouth=Math.max(mouth,speedNorm*0.6); /* ram ventilation */
+  if(ctx.feeding){
+    mouth=0.3+0.7*Math.abs(Math.sin(elapsed*9+f.ph));
+    gill*=0.7;
+  }
+  f.bend.breath.value=mouth*style.mouth*(ctx.fighting?1.5:1);
+  f.bend.gill.value=gill*(0.65+stress*0.65+(ctx.fighting?0.5:0));
 }
 function makeFish(id,depthBand){
   var sp=SPECIES[id],type=SPECIES_TYPE[id]||"standard",T=FISH_TYPES[type];
   var g=new THREE.Group();
-  var bend={phase:{value:rand(0,6.28)},amp:{value:0.02}};
+  var swim=swimStyleFor(id);
+  var bend=makeBend(swim,type);
   var bodyMat=addFishBend(new THREE.MeshStandardMaterial({
-    map:getFishTex(id),roughness:0.3,metalness:0.14,envMapIntensity:0.95}),bend,0);
+    map:getFishTex(id),roughness:0.3,metalness:0.14,envMapIntensity:0.95}),bend,0,"body");
   var body=new THREE.Mesh(fishBodyGeo(type),bodyMat);
   body.castShadow=true;g.add(body);
   var finCol=new THREE.Color(sp.col2).lerp(new THREE.Color(sp.col),0.35);
   var finMat=addFishBend(new THREE.MeshStandardMaterial({
     color:finCol,map:finTex,transparent:true,alphaTest:0.1,side:THREE.DoubleSide,
-    roughness:0.5,envMapIntensity:0.65}),bend,0);
+    roughness:0.5,envMapIntensity:0.65}),bend,0,"fin");
   var fins=new THREE.Mesh(finsGeo(type),finMat);g.add(fins);
-  var tailMat=addFishBend(finMat.clone(),bend,-0.47);
+  var tailMat=addFishBend(finMat.clone(),bend,-0.47,"tail");
   var tailPivot=new THREE.Group();tailPivot.position.x=-0.47;g.add(tailPivot);
   var tail=new THREE.Mesh(tailGeo(T.tail,T.tailS),tailMat);
   tailPivot.add(tail);
@@ -2830,8 +3312,10 @@ function makeFish(id,depthBand){
   if(py>-1.4)py=-1.4-rand(0,1.5);
   g.position.set(px,py,pz);
   fishGroup.add(g);
-  var f={id:id,sp:sp,group:g,tail:tailPivot,sizeCm:sizeCm,len:len,bend:bend,
-    beatPhase:bend.phase.value,beatFreq:6,
+  var f={id:id,sp:sp,group:g,tail:tailPivot,fins:fins,sizeCm:sizeCm,len:len,bend:bend,
+    swim:swim,beatPhase:bend.phase.value,beatFreq:6,
+    breathPhase:rand(0,6.28),pecPhase:rand(0,6.28),
+    glideT:rand(0.5,3),gliding:false,glideF:1,
     vel:new THREE.Vector3(rand(-1,1),0,rand(-1,1)).normalize().multiplyScalar(sp.speed*0.5),
     target:g.position.clone(),retarget:rand(0,4),ph:rand(0,6.28),
     state:"swim",stamina:0,home:g.position.clone(),flee:0,depthBand:band,
@@ -2957,21 +3441,23 @@ var wildlife=[];
   }
   function makeShark(back,belly,scale,tailCol){
     var grp=new THREE.Group();
-    var bend={phase:{value:rand(0,6.28)},amp:{value:0.026}};
+    var bend=makeBend(SWIM_STYLES.carangiform,"slim");
+    bend.amp.value=0.026;
     var bodyMat=addFishBend(new THREE.MeshStandardMaterial({
-      map:sharkTexFn(back,belly),roughness:0.38,metalness:0.1,envMapIntensity:0.9}),bend,0);
+      map:sharkTexFn(back,belly),roughness:0.38,metalness:0.1,envMapIntensity:0.9}),bend,0,"body");
     var body=new THREE.Mesh(fishBodyGeo("slim"),bodyMat);
     body.castShadow=true;grp.add(body);
     var finMat=addFishBend(new THREE.MeshStandardMaterial({color:tailCol,map:finTex,
       transparent:true,alphaTest:0.1,side:THREE.DoubleSide,roughness:0.55,
-      envMapIntensity:0.6}),bend,0);
+      envMapIntensity:0.6}),bend,0,"fin");
     grp.add(new THREE.Mesh(finsGeo("slim"),finMat));
     var tailPivot=new THREE.Group();tailPivot.position.x=-0.47;grp.add(tailPivot);
-    var tailMat=addFishBend(finMat.clone(),bend,-0.47);
+    var tailMat=addFishBend(finMat.clone(),bend,-0.47,"tail");
     var tail=new THREE.Mesh(tailGeo("lunate",1.25),tailMat);
     tailPivot.add(tail);
     grp.userData.tail=tailPivot;grp.userData.bend=bend;
     grp.userData.beatPhase=bend.phase.value;
+    grp.userData.breathPhase=rand(0,6.28);
     grp.scale.setScalar(scale);
     return grp;
   }
@@ -3322,8 +3808,16 @@ function makeHand(mirror){
 }
 function setHandCurl(hand,curl){
   if(!hand||!hand.userData.fingerGroup)return;
-  hand.userData.fingerGroup.rotation.z=-0.17*clamp(curl,0,1);
-  hand.userData.thumbGroup.rotation.z=-0.10*clamp(curl,0,1);
+  curl=clamp(curl,0,1);
+  if(hand.userData.curl===undefined)hand.userData.curl=curl;
+  hand.userData.curl+=(curl-hand.userData.curl)*0.38; /* smooth pose change */
+  var c=hand.userData.curl;
+  /* curl 0 = open flat palm for push-off contact (fingers straighten
+     and spread forward); curl 1 = full grip on gun/band/rock */
+  hand.userData.fingerGroup.rotation.z=0.58-0.75*Math.pow(c,1.35);
+  hand.userData.fingerGroup.position.x=0.014*(1-c);
+  hand.userData.thumbGroup.rotation.z=0.36-0.46*Math.pow(c,1.35);
+  hand.userData.thumbGroup.position.x=0.010*(1-c);
 }
 var rightHand=makeHand(false);
 rightHand.position.set(-0.205,-0.115,0.012);rightHand.rotation.z=-0.32;setHandCurl(rightHand,0.85);
@@ -3411,17 +3905,20 @@ function updateGunState(dt,vr){
   if(state.inVR&&vr&&state.playing&&!controlsVisible&&!vrPaused){
     if(vr.rightGrip)gunState.everHeldVR=true;
     if(gunState.held&&gunState.everHeldVR&&!vr.rightGrip)releaseGun();
-    else if(!gunState.held&&vr.rightGrip&&vrHands.right){
+    else if(!gunState.held&&vr.rightGrip&&vrHands.right&&!grabState.anchored){
       var hp=gunHandleWorld(new THREE.Vector3());
       var gp=new THREE.Vector3();vrHands.right.grip.getWorldPosition(gp);
-      if(gp.distanceTo(hp)<0.95)grabGun();
+      /* a solid surface in the right hand wins: grip = hold/pull/push
+         on rock/structure; the gun is re-grabbed away from structure */
+      if(nearestSolid(gp,0.92)){/* handled by updateHandInteractions */}
+      else if(gp.distanceTo(hp)<0.95)grabGun();
       else if(!hintCooldown.gunreach||elapsed-hintCooldown.gunreach>5){
         hintCooldown.gunreach=elapsed;
         toast("Reach to the gun","Squeeze the right grip on the handle to take it back.");
       }
     }
     /* knife sheath gesture: left hand down by the left hip + grip squeeze */
-    if(vr.leftGrip&&shot.state!=="bands"&&!grabState.anchored&&!grabState.heldPickup){
+    if(vr.leftGrip&&!vrMenuOpen&&shot.state!=="bands"&&!(grabState.anchored&&grabState.hand==="left")&&!grabState.heldPickup){
       var lp=new THREE.Vector3(),head=new THREE.Vector3();
       leftReachPoint(lp);headWorldPos(head);
       var side=new THREE.Vector3(1,0,0).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));
@@ -3865,6 +4362,7 @@ addEventListener("keydown",function(e){
   if(e.code==="KeyP")takePhoto();
   if(e.code==="KeyQ")toggleAttractionMenu();
   if(e.code==="KeyX"){if(gunState.held)releaseGun();else grabGun()}
+  if(e.code==="KeyY"&&!e.repeat)pushOffFlat();
   if(e.code==="KeyK"&&!e.repeat)toggleKnife();
   if(e.code==="Digit1")executeAttraction("call");
   if(e.code==="Digit2")executeAttraction("flasher");
@@ -3909,6 +4407,7 @@ bindTouch("tLoad",function(){touchBtn.load=true;if(targetFish&&targetFish.protec
 bindTouch("tEq",function(){equalize()});
 bindTouch("tAttract",function(){toggleAttractionMenu()});
 bindTouch("tGrab",function(){touchBtn.grab=true},function(){touchBtn.grab=false});
+bindTouch("tPush",function(){pushOffFlat()});
 bindTouch("tGun",function(){if(gunState.held)releaseGun();else grabGun()});
 bindTouch("tKnife",function(){touchBtn.knife=true;toggleKnife()},
   function(){touchBtn.knife=false});
@@ -4129,9 +4628,15 @@ function pollVR(dt){
       if(edge(5))controlsVisible=false;   /* B / Y dismisses the controls panel */
       return}
     if(vrPaused){edge(3);edge(4);edge(5);return}
+    var gripEdge=edge(1);
     if(src.handedness==="left"){
       move.x+=sx;move.z+=-sy;move.leftX=sx;move.leftY=-sy;
       move.leftGrip=pressed(1);move.leftTrigger=pressed(0);
+      if(vrMenuOpen&&gripEdge){
+        var si=SUIT_MM.indexOf(state.suitMm);
+        state.suitMm=SUIT_MM[(si+1)%SUIT_MM.length];
+        syncWeightSliders();drawVRMenu();
+      }
       if(edge(3))equalize();             /* stick click */
       if(edge(4))toggleDive();          /* X */
       if(edge(5)){if(state.phase==="surface"){vrMenuOpen=!vrMenuOpen;if(vrMenuOpen)drawVRMenu()}
@@ -4140,6 +4645,10 @@ function pollVR(dt){
         var i=SPOTS.indexOf(state.spot);
         state.spot=SPOTS[(i+(sx>0?1:SPOTS.length-1))%SPOTS.length];
         applySpot();snapCooldown=0.4;drawVRMenu();
+      }
+      if(vrMenuOpen&&Math.abs(sy)>0.6&&snapCooldown<=0){
+        state.leadKg=clamp(state.leadKg+(sy<0?0.5:-0.5),0,14);
+        syncWeightSliders();snapCooldown=0.32;drawVRMenu();
       }
     }else if(src.handedness==="right"){
       move.turn+=sx;move.y+=-sy;
@@ -4152,6 +4661,10 @@ function pollVR(dt){
         var j=MODES.indexOf(state.mode);
         state.mode=MODES[(j+(sx>0?1:MODES.length-1))%MODES.length];
         applySpot();snapCooldown=0.4;drawVRMenu();
+      }
+      if(vrMenuOpen&&Math.abs(sy)>0.6&&snapCooldown<=0){
+        state.bodyKg=clamp(state.bodyKg+(sy<0?2:-2),50,110);
+        syncWeightSliders();snapCooldown=0.32;drawVRMenu();
       }
     }
     if(pressed(1)){move.reel=true;move.breathe=true}  /* either grip */
@@ -4166,6 +4679,10 @@ function pollVR(dt){
     }
   }else{byHoldT=0;byHoldFired=false}
   if(controlsVisible||vrPaused){move.x=move.y=move.z=move.turn=0;move.reel=false}
+  if(vrMenuOpen&&state.phase==="surface"){
+    move.x=move.y=move.z=move.turn=0;move.reel=false;move.breathe=false;
+    /* grips stay live so the gun is not dropped by opening the menu */
+  }
   return move;
 }
 
@@ -4212,7 +4729,8 @@ function applySpot(){
   relayoutScatter();
   var gf=currentHabitat.groups;
   scatterRegistry.forEach(function(r){
-    r.im.count=Math.floor(r.full*clamp(gf[r.tag]!==undefined?gf[r.tag]:1,0,1));
+    var fk=r.tag==="coralhead"?"coral":r.tag;
+    r.im.count=Math.floor(r.full*clamp(gf[fk]!==undefined?gf[fk]:1,0,1));
   });
   rockGroup.visible=gf.rock>0;coralGroup.visible=gf.coral>0;
   fanGroup.visible=gf.fan>0;detailGroup.visible=gf.detail>0;
@@ -4302,6 +4820,46 @@ $("rTurn").addEventListener("input",function(e){
 $("rAim").addEventListener("input",function(e){
   state.aimGuide=+e.target.value===1;
   $("oAim").textContent=state.aimGuide?"On":"Off"});
+function updateWeightUI(){
+  $("oBody").textContent=state.bodyKg+" kg";
+  $("oLead").textContent=state.leadKg.toFixed(1)+" kg";
+  $("oSuit").textContent=state.suitMm===0?"No suit":state.suitMm+" mm";
+  $("oTotal").textContent=(state.bodyKg+state.leadKg).toFixed(1).replace(/\.0$/,"")+" kg";
+  var rTotal=$("rTotal");if(rTotal)rTotal.value=state.bodyKg+state.leadKg;
+  var neutral=neutralDepthFor(state.bodyKg,state.leadKg,state.suitMm,0.85);
+  var surf=netBuoyancyKg(0,state.bodyKg,state.leadKg,state.suitMm,0.85);
+  var deep=netBuoyancyKg(20,state.bodyKg,state.leadKg,state.suitMm,0.85);
+  var verdict,cls;
+  if(neutral<=0){verdict="⚠ Sinks at the surface even with full lungs — drop lead or thicken the suit.";cls="warn"}
+  else if(neutral<5){verdict="⚠ Neutral dangerously shallow — hard to stay up and surface safely.";cls="warn"}
+  else if(neutral<8){verdict="Shallow aspetto weighting — easy to stay down on the reef, work to surface.";cls="good"}
+  else if(neutral<=13){verdict="Classic reef weighting — float shallow, freefall deeper.";cls="good"}
+  else if(neutral<=20){verdict="Deep weighting — hard work to get down and stay shallow.";cls="warn"}
+  else{verdict="⚠ Very underweighted — you will fight to descend at all.";cls="warn"}
+  $("weightReadout").innerHTML=
+    "<b>Neutral buoyancy ≈ "+(neutral>=99?">30":neutral.toFixed(1))+" m</b> · "+
+    "surface "+buoyLabel(surf)+" · 20 m "+buoyLabel(deep)+" · "+
+    "suggested lead for neutral at 10 m: <b>"+suggestedLeadKg(10).toFixed(1)+" kg</b><br>"+
+    "<span class='"+cls+"'>"+verdict+"</span>";
+  refreshBuoyancy();
+}
+function syncWeightSliders(){
+  $("rBody").value=state.bodyKg;
+  $("rLead").value=state.leadKg;
+  $("rSuit").value=Math.max(0,SUIT_MM.indexOf(state.suitMm));
+  updateWeightUI();
+}
+$("rBody").addEventListener("input",function(e){
+  state.bodyKg=+e.target.value;updateWeightUI()});
+$("rLead").addEventListener("input",function(e){
+  state.leadKg=+e.target.value;updateWeightUI()});
+$("rSuit").addEventListener("input",function(e){
+  state.suitMm=SUIT_MM[+e.target.value];updateWeightUI()});
+$("autoWeight").addEventListener("click",function(){
+  state.leadKg=suggestedLeadKg(10);syncWeightSliders();audio();
+  tone(660,990,0.12,"triangle",0.1);
+  toast("Weighted neutral at ~10 m","Lead "+state.leadKg.toFixed(1)+
+    " kg for "+state.bodyKg+" kg body in a "+state.suitMm+" mm suit.");});
 
 function updateHUD(){
   $("depth").textContent=state.depth.toFixed(1);
@@ -4320,13 +4878,15 @@ function updateHUD(){
   else if(shot.state==="bands")ph.textContent=(state.inVR?
       "Load bands: reach left hand forward, squeeze left grip, pull to chest — or hold left trigger (":
       "Load bands: hold L / LOAD (")+Math.round(loadProgress*100)+"%)";
-  else if(grabState.anchored)ph.textContent="Anchored on "+grabState.label+" · dive "+fmtClock(diveWatch.diveTime)+" · max "+diveWatch.maxDepth.toFixed(1)+" m";
+  else if(grabState.anchored)ph.textContent="Holding "+grabState.label+" · pull in / push out · buoy "+buoyLabel(state.buoyKg);
   else if(attractionState.active)ph.textContent="Attracting: "+attractionState.active+" · dive "+fmtClock(diveWatch.diveTime);
   else if(shot.state==="grab")ph.textContent="Dispatch & string: hold G / left trigger ("+Math.round(grabProgress*100)+"%)";
   else if(state.ear>0.6)ph.textContent="EAR SQUEEZE — equalize (E)";
   else ph.textContent=state.breath<0.18?"CONTRACTIONS — surface now!":
     state.breath<0.35?"Contractions starting — plan your ascent":
-    "Diving · "+state.spot.name;
+    "Diving · buoy "+buoyLabel(state.buoyKg)+
+    (state.buoyKg<-0.45?" freefall":state.buoyKg>1.1?" float-up":"")+
+    " · neutral "+(state.neutralDepth>=99?">30":state.neutralDepth.toFixed(0))+" m";
 }
 function startPlay(vr){
   audio();
@@ -4344,8 +4904,8 @@ function startPlay(vr){
   if(state.phase==="surface"&&state.breath<0.4)state.breath=0.55;
   if(vr)controlsVisible=true;
   hint("breathe",state.spot.name+" — breathe up first",
-    vr?"Hold either grip to breathe up, stop in the green zone on your left-wrist dive watch, then press A to duck-dive. Look down + left stick also dives you. Underwater, hold left grip away from rock to attract fish; squeeze near rock to anchor in current.":
-       "Hold B to breathe up, stop in the green zone, then press V to duck-dive. Look down + W also dives you. Q opens the attraction menu; hold G near rock to anchor.",
+    vr?"Hold either grip to breathe up, stop in the green zone, then press A to duck-dive. You float shallow, go neutral ~"+(state.neutralDepth>=99?"30+":state.neutralDepth.toFixed(0))+" m, then freefall. Grip solid rock to hold/pull/push; open palm on solid structure pushes you off. Sand holds nothing.":
+       "Hold B to breathe up, stop in the green zone, then press V to duck-dive. You float shallow, go neutral ~"+(state.neutralDepth>=99?"30+":state.neutralDepth.toFixed(0))+" m, then freefall. Hold G on solid rock to hold/pull/push (WASD drags you), Y pushes off. Sand holds nothing.",
     state.spot.name+" — breathe up, then dive");
   updateHUD();
 }
@@ -4408,12 +4968,13 @@ $("dlReadme").addEventListener("click",function(){
     "- Right trigger: fire. A/X: duck-dive/surface. B/Y tap: reload shaft / surface menu. B/Y hold: pause.\n"+
     "- Load bands: reach the left hand forward, squeeze the left grip on the glowing band ring, pull to your chest; or hold the left trigger. Left trigger also grabs/dispatches fish and (tap) photographs protected species. Either grip held reels or breathes up. Left stick click equalizes, right stick click is the torch. A controls panel greets you in VR (B/Y dismisses, surface menu + left trigger re-opens).\n"+
     "- Attract fish: underwater away from rock, hold left grip, point left stick (up call/grunt, right flasher, down sanding, left chum), release grip to use it. Sanding draws hogfish/sheephead/mutton; flasher amberjack/barracuda/pelagics; chum yellowtail/mangrove/sharks; calling amberjack. Desktop Q + 1-4.\n"+
-    "- Current + grab: per-spot current (bridge/wall strongest) pushes/rocks you, sways aim, burns breath and drifts particles/kelp. Squeeze left grip near rock/kelp holdfast/piling/wreck/cave wall to anchor; release to let go. Same grip picks up shells/gear. Desktop hold G.\n"+
+    "- Weighting + buoyancy: select body weight, lead and wetsuit thickness (start screen, or VR surface menu: L stick up/down lead, R stick up/down body, L grip cycles suit). Net buoyancy from tissue density, Boyle-compressed lungs (breathe-up fullness) and compressing neoprene: float at surface/shallows, neutral ~10 m on the default 75 kg + 4.5 kg lead + 5 mm suit, freefall deeper. Overweighting = neutral dangerously shallow / sinking at the surface; underweighting = fight to descend.\n"+
+    "- Hold/pull/push: squeeze a grip on SOLID structure only (rock, coral head, wreck rib/entrance border, rig leg/brace, piling, reef module, cave wall) to hold; pull hand to chest to drag in, push away to shove out, drag any direction — arm-spring constraint in the inertia integrator, momentum kept on release. Sand/seagrass/kelp cannot be held. Open-palm push-off: either free hand opens flat near a solid surface, push into it and the body glides backward (desktop Y / PUSH OFF, gamepad D-pad down). Current (bridge/wall strongest) pushes/rocks you; holding still beats it and shallow positive buoyancy for aspetto.\n"+
     "- Left wrist: freedive watch over reef/kelp-camo wetsuit showing depth, dive time, surface interval, max depth, water temp, breath, current/anchored state.\n"+
     "- Gun + knife: keep the right grip squeezed to hold the speargun; release and it floats/dangles on its float line (both hands free), reach + squeeze to grab it back. A live fish can drag a released gun away or snag it on structure. Left hand to left hip + left grip draws/sheaths the knife (desktop X gun, K knife); knife brains fish and cuts tangled line.\n"+
     "- Line physics: soft nylon verlet rope with sag/current drift wraps around rocks, rig legs, pilings, wreck and modules; tension and cutting risk rise with fish power and tangle. Big tuna/amberjack/cubera/wahoo run far and drag diver + float.\n"+
-    "- Water inertia: fin thrust vs quadratic drag; releasing input glides a few metres, turning lags heading, buoyancy is positive shallow / neutral mid-depth / negative deeper, current acts as moving water.\n"+
-    "- Desktop: WASD + mouse drag (swim toward gaze), F fire, hold R reel, hold B breathe, V dive, hold L load bands, hold G grab rock/pick up, Q attraction menu, 1-4 attraction actions, E equalize, H torch, P photo, Esc menu.\n\n"+
+    "- Water inertia: fin thrust vs quadratic drag, scaled by total mass (body+lead+kit); releasing input glides a few metres, turning lags heading, current acts as moving water.\n"+
+    "- Desktop: WASD + mouse drag (swim toward gaze), F fire, hold R reel, hold B breathe, V dive, hold L load bands, hold G hold solid rock/pick up (WASD drags you while holding), Y push off, Q attraction menu, 1-4 attraction actions, E equalize, H torch, P photo, Esc menu.\n\n"+
     "## Habitats & species (depth-gated, region packs never mixed)\n"+
     "- Tropical Patch Reef (patch_reef+seagrass, 6-18 m): hogfish, mutton, black grouper (deep), rainbow parrotfish, French grunt, yellowtail, queen triggerfish, barracuda, lionfish.\n"+
     "- Bahamas Wall (reef_wall, top 12 m face to 60 m+): black grouper, mutton, amberjack, hogfish, yellowtail, triggerfish, barracuda, wahoo, lionfish at wall depths.\n"+
@@ -4422,19 +4983,7 @@ $("dlReadme").addEventListener("click",function(){
     "- Wreck (16-26 m): mutton, black grouper, grunt, amberjack, triggerfish, mangrove snapper, barracuda, lionfish. Swim-through Cave (cave + rocky_caves, enterable interior): grouper, mutton, grunt, hogfish, triggerfish, mangrove, lionfish + nurse shark inside. Bridge Pilings: mangrove, grunt, mutton, barracuda, lionfish. Night Reef: parrotfish, mutton, grouper, grunt, triggerfish, lionfish, mangrove.\n"+
     "- Reef Flat & Seagrass (reef_flat + seagrass/sand_flat, 3-9 m): hogfish, parrotfish, yellowtail, barracuda, mangrove, grunt. Mangrove Edge (mangrove + seagrass, 1-5 m): juvenile mangrove snapper, grunt, barracuda, lionfish, yellowtail. Artificial Reef (artificial_reef + sand_flat, 14-28 m): grouper, mangrove, amberjack, triggerfish, lionfish, barracuda, mutton. Oil Rig (oil_rig legs/cross-bracing, 18-38 m): amberjack, cubera, mangrove, barracuda, triggerfish, lionfish on the legs; African pompano, yellowtail, wahoo around it. Cold Rocky Reef uses rocky_boulders + cold_rocky (no caves); Bluewater uses bluewater + kelp_paddy (no floor).\n\n"+
     "## Fish texture credits\n"+
-    "Cropped/texture-mapped from verified CC0/PD/CC-BY photos via Wikimedia Commons: "+
-    "barracuda Joao D'Andretta CC BY 4.0 (File:Great Barracuda, Buraco das Cabras, Brasil imported from iNaturalist photo 166323527.jpg); "+
-    "black grouper R Vasconcellos CC BY 4.0 (File:Mycteroperca bonaci 331692609.jpg); "+
-    "French grunt Brian Gratwicke CC BY 2.0 (File:Haemulon flavolineatum French grunt.jpg); "+
-
-    "mangrove snapper Clinton & Charles Robertson CC BY 2.0 (File:Grey snapper - Lutjanus griseus.jpg); "+
-    "rainbow parrotfish Williams et al. CC BY 2.5 (File:Scarus guacamaia - pone.0010676.g128.png); "+
-    "wahoo Bommerer CC BY 4.0 (File:Acanthocybium solandri (Cuvier, 1832).jpg); "+
-    "calico bass Steve Lonhart/MBNMS PD (File:Paralabrax clathratus.jpg); "+
-    "kelp perch Steve Lonhart PD (File:Brachyistius frenatus.jpg); "+
-    "mutton snapper NOAA PD (File:Lutjanus analis.jpg); "+
-    "yellowtail snapper Dwayne Meadows/NOAA PD (File:Ocyurus chrysurus.jpg). "+
-    "Hogfish, mahi, yellowfin tuna, amberjack, white seabass, sheephead, lionfish, cabezon, queen triggerfish, cubera snapper, African pompano, lingcod: generated lateral renders. Granite/limestone/coral-rock/rippled-sand textures: generated sheet cropped + mirror-tiled. Reef/kelp-camo wetsuit, glove back/palm and watch-strap textures: generated reference renders cropped/mapped onto arms and hands. "+
+    "Kelp perch (Steve Lonhart/MBNMS PD, File:Brachyistius frenatus.jpg) and yellowtail snapper (Dwayne Meadows/NOAA PD, File:Ocyurus chrysurus.jpg): cropped from verified photos. All other fish flanks (barracuda, black grouper, rainbow parrotfish, mutton snapper, wahoo, calico bass, French grunt, mangrove snapper, hogfish, mahi, yellowfin tuna, amberjack, white seabass, sheephead, lionfish, cabezon, queen triggerfish, cubera snapper, African pompano, lingcod): clean generated lateral renders, whole head-to-tail with margin, edge-smeared so no background lands in the UV flank (photo cutout masking failed on camouflaged/reflective species). Granite/limestone/coral-rock/rippled-sand textures: generated sheet cropped + mirror-tiled. Reef/kelp-camo wetsuit, glove back/palm and watch-strap textures: generated reference renders cropped/mapped onto arms and hands. "+
     "Seabed/reef/teak PBR: Poly Haven CC0.\n\n"+
     "## Files\n- `index.html` — the whole game (classic script, no build step)\n"+
     "- `assets/three.min.js` — three.js classic build (global THREE)\n"+
@@ -4443,25 +4992,32 @@ $("dlReadme").addEventListener("click",function(){
 });
 
 /* in-VR surface menu panel */
-var vrMenuCanvas=document.createElement("canvas");vrMenuCanvas.width=640;vrMenuCanvas.height=400;
+var vrMenuCanvas=document.createElement("canvas");vrMenuCanvas.width=640;vrMenuCanvas.height=470;
 var vrMenuTex=new THREE.CanvasTexture(vrMenuCanvas);vrMenuTex.colorSpace=THREE.SRGBColorSpace;
-var vrMenu=new THREE.Mesh(new THREE.PlaneGeometry(1.15,0.72),
+var vrMenu=new THREE.Mesh(new THREE.PlaneGeometry(1.15,0.84),
   new THREE.MeshBasicMaterial({map:vrMenuTex,transparent:true,opacity:0.96}));
 vrMenu.visible=false;scene.add(vrMenu);
 function drawVRMenu(){
   var g=vrMenuCanvas.getContext("2d");
-  g.fillStyle="rgba(3,26,36,0.94)";g.fillRect(0,0,640,400);
-  g.strokeStyle="#5eead4";g.lineWidth=5;g.strokeRect(5,5,630,390);
+  g.fillStyle="rgba(3,26,36,0.94)";g.fillRect(0,0,640,470);
+  g.strokeStyle="#5eead4";g.lineWidth=5;g.strokeRect(5,5,630,460);
   g.fillStyle="#5eead4";g.font="800 30px system-ui";g.fillText("SPEARO — SURFACE MENU",28,52);
   g.fillStyle="#fff";g.font="900 44px system-ui";g.fillText(state.spot.name,28,118);
   g.font="700 30px system-ui";g.fillStyle="#cfeef4";
   g.fillText(state.spot.sub,28,162);
   g.fillText("Mode: "+state.mode.name+" — "+state.mode.sub,28,216);
   g.fillText("Gear: "+state.gear.name+"   $"+fmt(state.credits),28,266);
-  g.font="600 26px system-ui";g.fillStyle="#8fd4e2";
-  g.fillText("Left stick ◀ ▶ spot · Right stick ◀ ▶ mode",28,326);
+  var neutral=neutralDepthFor(state.bodyKg,state.leadKg,state.suitMm,0.85);
+  g.fillStyle="#fff";g.font="800 30px system-ui";
+  g.fillText("Body "+state.bodyKg+" kg + lead "+state.leadKg.toFixed(1)+
+    " kg · "+state.suitMm+" mm suit",28,316);
+  g.fillStyle=neutral<=0||neutral<5||neutral>20?"#fda4af":"#5eead4";
+  g.fillText("Neutral ≈ "+(neutral>=99?">30":neutral.toFixed(1))+" m · surface "+
+    buoyLabel(netBuoyancyKg(0,state.bodyKg,state.leadKg,state.suitMm,0.85)),28,356);
+  g.font="600 25px system-ui";g.fillStyle="#8fd4e2";
+  g.fillText("L stick ◀▶ spot ▲▼ lead · R stick ◀▶ mode ▲▼ body",28,402);
   g.fillText(vrPaused?"PAUSED — hold B/Y to resume":
-    "B/Y close · A duck-dive · Left trigger: controls",28,364);
+    "L grip: wetsuit · B/Y close · A duck-dive · L trigger: controls",28,440);
   vrMenuTex.needsUpdate=true;
 }
 /* in-headset controls panel: shown on entering VR, B/Y or a trigger
@@ -4494,24 +5050,24 @@ ctrlPanel.visible=false;ctrlPanel.renderOrder=90;scene.add(ctrlPanel);
     ["Y tap","reload shaft · surface menu"],
     ["Trigger","hold: load bands / grab fish"],
     ["Trigger tap","photo protected fish (+$75)"],
-    ["Grip squeeze","grab band / rock · pick up"],
+    ["Grip squeeze","hold SOLID rock · pull/push"],
     ["Hand to hip+grip","draw / sheath knife"],
-    ["Grip hold","attraction menu + stick"]]);
+    ["Grip hold","attraction menu (away from rock)"]]);
   col(596,"RIGHT HAND",[
     ["Stick ◀ ▶","smooth turn"],
     ["Stick ▲ ▼","rise / sink"],
     ["A","duck-dive / surface"],
     ["B tap","reload shaft · surface menu"],
     ["Trigger","FIRE"],
-    ["Grip squeeze","HOLD GUN (release = floats)"],
+    ["Grip squeeze","HOLD GUN · free hand: hold rock"],
     ["Grip hold","reel fish · breathe up"],
     ["Stick click","torch (attracts pelagics)"]]);
   g.fillStyle="#fff";g.font="700 26px system-ui";
-  g.fillText("LOAD BANDS: tap B/Y for the shaft, reach LEFT hand forward, squeeze LEFT GRIP",36,584);
-  g.fillText("on the glowing ring, pull to your chest. Or simply HOLD LEFT TRIGGER.",36,620);
+  g.fillText("LOAD: tap B/Y, reach LEFT hand to the glowing ring, squeeze grip, pull to chest",36,584);
+  g.fillText("(or hold LEFT TRIGGER). Buoyancy: float shallow → neutral ~10 m → freefall.",36,620);
   g.fillStyle="#8fd4e2";g.font="600 24px system-ui";
-  g.fillText("ATTRACT: hold L grip away from rock, stick ↑call →flasher ↓sanding ←chum, release.",36,656);
-  g.fillText("Watch: depth/time/max/temp. Current: grab rock. Aim guide on. Hold B/Y: pause.",36,690);
+  g.fillText("HOLD/PUSH: grip SOLID rock/coral/wreck/rig to hold, pull in or push out.",36,656);
+  g.fillText("Open palm on solid structure + push = shove off. Sand/seagrass hold nothing.",36,690);
   ctrlTex.needsUpdate=true;
 })();
 /* VR toast: the DOM toast is invisible in-headset, mirror it on a small
@@ -4572,7 +5128,8 @@ function updateFish(dt){
     }
   }
   fishList.forEach(function(f){
-    if(shot.fish===f||f.state==="posed")return; /* handled by fight / posed */
+    if(shot.fish===f)return; /* handled by fight / grab */
+    if(f.state==="posed"){updateFishAnim(f,dt,{speed:0,stress:0.25});return}
     var p=f.group.position;
     f.retarget-=dt;f.flee=Math.max(0,f.flee-dt*0.55);
     var toPlayer=tmpV.copy(tmpV3).sub(p);
@@ -4609,8 +5166,7 @@ function updateFish(dt){
         sfx("bad");pulseController(0.8,90);f.flee=1.4;
       }
       tmpV.copy(p).add(f.vel);f.group.lookAt(tmpV);f.group.rotateY(-Math.PI/2);
-      f.beatPhase+=dt*11;f.bend.phase.value=f.beatPhase;f.bend.amp.value=0.045;
-      f.tail.rotation.y=Math.sin(f.beatPhase+2.15)*0.7;
+      updateFishAnim(f,dt,{speed:f.vel.length(),stress:1.1});
       return;
     }
     /* feeding: bottom feeders graze/scrape/blow sand head-down,
@@ -4767,11 +5323,9 @@ function updateFish(dt){
         f.group.rotateZ(-0.52+Math.sin(elapsed*6+f.ph)*0.13);
       }
     }
-    f.beatFreq=4.2+speed*3.4;
-    f.beatPhase+=dt*f.beatFreq;
-    f.bend.phase.value=f.beatPhase;
-    f.bend.amp.value=0.017+f.flee*0.03;
-    f.tail.rotation.y=Math.sin(f.beatPhase+2.15)*(0.4+f.flee*0.32);
+    updateFishAnim(f,dt,{speed:f.vel.length(),
+      stress:clamp(f.flee,0,1.2)+(striking?0.7:0)+(threat>0.42?0.3:0),
+      feeding:feeding});
   });
   /* wildlife circles */
   wildlife.forEach(function(w){
@@ -4804,15 +5358,31 @@ function updateFish(dt){
     }
     if(w.kind==="ray"&&Math.random()<dt*0.7)
       spawnSand(w.group.position,10,1.3);
-    if(w.kind==="turtle")w.group.userData.flippers.forEach(function(fl,i){
-      fl.rotation.z=Math.sin(elapsed*2.1+w.ph+(i%2)*0.4)*0.5*(i<2?1:0.5)});
+    if(w.kind==="turtle"){
+      w.group.userData.flapPhase=(w.group.userData.flapPhase||0)+
+        dt*(1.3+w.radius*w.speed*1.8);
+      var flap=w.group.userData.flapPhase;
+      w.group.userData.flippers.forEach(function(fl,i){
+        fl.rotation.z=Math.sin(flap+w.ph+(i%2)*0.4)*0.5*(i<2?1:0.5)});
+    }
     if(w.kind==="ray"&&w.group.userData.body)
       w.group.rotation.x=Math.sin(elapsed*2.6+w.ph)*0.08;
     if((w.kind==="shark"||w.kind==="nurse")&&w.group.userData.tail){
-      w.group.userData.beatPhase+=dt*3.1;
+      var swimSpeed=w.radius*w.speed*2.4;
+      var excited=(w.kind==="shark"&&bloodLevel>0.12)?1:0;
+      w.group.userData.beatPhase+=dt*6.283*(0.55+swimSpeed*0.16+excited*0.35);
       w.group.userData.bend.phase.value=w.group.userData.beatPhase;
+      w.group.userData.bend.amp.value=0.022+swimSpeed*0.006+excited*0.014;
       w.group.userData.tail.rotation.y=
-        Math.sin(w.group.userData.beatPhase+2.15)*0.48;
+        Math.sin(w.group.userData.beatPhase+2.15)*(0.42+excited*0.22);
+      w.group.userData.breathPhase+=dt*6.283*(0.45+excited*0.55);
+      var bp=w.group.userData.breathPhase;
+      w.group.userData.bend.breath.value=
+        Math.pow(Math.max(Math.sin(bp),0),1.4)*0.5;
+      w.group.userData.bend.gill.value=
+        Math.pow(Math.max(Math.sin(bp-0.95),0),1.25)*(0.7+excited*0.6);
+      w.group.userData.bend.pecAngle.value=-0.25+
+        Math.sin(bp*0.5)*0.10;
     }
   });
   /* buddy: slow patrol far from you, own float above him */
@@ -4934,9 +5504,7 @@ function updateShot(dt){
     if(fp2.y<floorY)fp2.y=floorY;
     if(fp2.y>-0.7)fp2.y=-0.7;
     tmpV.copy(fp2).add(tmpV2);f2.group.lookAt(tmpV);f2.group.rotateY(-Math.PI/2);
-    if(f2.bend){f2.beatPhase+=dt*(9+f2.stamina*4);f2.bend.phase.value=f2.beatPhase;
-      f2.bend.amp.value=0.055}
-    if(f2.tail)f2.tail.rotation.y=Math.sin((f2.beatPhase||0)+2.15)*0.85;
+    updateFishAnim(f2,dt,{speed:fishSpeed,stress:1.25,fighting:true});
     shot.pos.copy(fp2);
     shaftFly.position.copy(fp2);
     var fightStreak=shaftFly.getObjectByName("streak");
@@ -4991,9 +5559,7 @@ function updateShot(dt){
     var gf=shot.fish;
     headWorldPos(tmpV);headForward(tmpV2);
     gf.group.position.lerp(tmpV.addScaledVector(tmpV2,0.85).add(tmpV2.set(0,-0.25,0)),clamp(dt*7,0,1));
-    if(gf.bend){gf.beatPhase+=dt*13;gf.bend.phase.value=gf.beatPhase;
-      gf.bend.amp.value=0.05*(1-grabProgress)}
-    if(gf.tail)gf.tail.rotation.y=Math.sin((gf.beatPhase||0)+2.15)*0.6*(1-grabProgress);
+    updateFishAnim(gf,dt,{speed:0.35,stress:1.3,grabbed:true});
     shot.pos.copy(gf.group.position);
     updateRope(tipPos,gf.group.position,dt,0.45);
     var holding=keys.KeyG||touchBtn.load;
@@ -5103,7 +5669,9 @@ function drawWrist(){
     !gunState.held&&shot.state==="fight"?"GUN RELEASED — FISH CAN TAKE IT":
     !gunState.held?"GUN FLOATING — SQUEEZE R GRIP":
     gunState.knife?"KNIFE OUT — BRAIN IT / CUT LINE":
-    grabState.anchored?("⚓ HOLDING "+grabState.label.toUpperCase()):
+    grabState.anchored?("⚓ HOLDING "+grabState.label.toUpperCase()+" — PULL/PUSH"):
+    (contactState.left.contact||contactState.right.contact)?
+      "✋ PALM ON "+((contactState.left.contact?contactState.left:contactState.right).near.label||"SOLID").toUpperCase()+" — PUSH / GRIP= HOLD":
     attractionState.active?("ATTRACT: "+attractionState.active.toUpperCase()):
     currentState.strength>0.42?("CURRENT "+currentState.strength.toFixed(1)+" m/s — GRAB ROCK"):
     state.phase==="surface"?"BREATHE UP — STOP IN GREEN":
@@ -5116,8 +5684,8 @@ function drawWrist(){
   g.fillStyle="#5eead4";g.font="850 25px system-ui";
   g.fillText(line.slice(0,34),256,448);
   g.fillStyle="#a9d6de";g.font="700 22px system-ui";
-  g.fillText("CATCH "+state.catch.length+"   $"+fmt(state.credits)+
-    "   CHUM "+attractionState.chumCharges,256,480);
+  g.fillText("NEUTRAL "+(state.neutralDepth>=99?">30":state.neutralDepth.toFixed(0))+
+    "m  BUOY "+buoyLabel(state.buoyKg)+"  CATCH "+state.catch.length,256,480);
   g.textAlign="left";
   wristTex.needsUpdate=true;
 }
@@ -5394,6 +5962,7 @@ function updatePlayer(dt){
       if(gb(0))move.y+=1;if(gb(1))move.y-=1;
       if(gb(2)&&!touchBtn.gpEq)equalize();touchBtn.gpEq=gb(2);
       if(gb(3)&&!touchBtn.gpTorch)toggleTorch();touchBtn.gpTorch=gb(3);
+      if(gb(13)&&!touchBtn.gpPush)pushOffFlat();touchBtn.gpPush=gb(13);
       shot.reelHeld=shot.reelHeld||gb(6);
       break;
     }
@@ -5412,7 +5981,7 @@ function updatePlayer(dt){
   if(state.inVR)camera.rotation.set(0,0,0);
   refreshCurrent();
   updateGunState(dt,vr);
-  var suppressSwim=updateLeftHandInteractions(dt,vr);
+  var suppressSwim=updateHandInteractions(dt,vr);
   if(suppressSwim){move.x=0;move.z=0}
   var hardKick=keys.ShiftLeft||keys.ShiftRight;
   /* look-directed swimming: forward is exactly where the head points,
@@ -5447,32 +6016,77 @@ function updatePlayer(dt){
      and decays smoothly, and velocity direction lags heading in turns.
      Current is moving water: drag acts on velocity relative to it, so it
      carries you without endless acceleration. Anchoring kills the drift. */
-  var thrust=state.phase==="surface"?0.95:(hardKick?2.55:1.55);
-  if(grabState.anchored)thrust*=0.12;
+  /* total mass (body + lead + kit) scales thrust and drag accel:
+     heavier diver accelerates slower and glides longer */
+  var massFactor=clamp(84/totalMassKg(),0.72,1.28);
+  var thrust=(state.phase==="surface"?0.95:(hardKick?2.55:1.55))*massFactor;
+  if(grabState.anchored)thrust*=0.25; /* fins assist, arm does the work */
   player.exertion=clamp(wishLen*(hardKick?1.5:0.85),0,1.6);
-  if(grabState.anchored)player.exertion=Math.min(player.exertion,0.08);
+  if(grabState.anchored)
+    player.exertion=Math.min(player.exertion,0.08+grabState.armAccel*0.16);
   else if(currentState.strength>0.35&&state.phase!=="surface")
     player.exertion=clamp(player.exertion+currentState.strength*0.22,0,1.6);
   var accel=wish.clone().multiplyScalar(thrust);
-  /* buoyancy: positive shallow, neutral mid-depth, negative deeper
-     (lung compression) — a force, so it glides rather than snapping */
-  if(state.phase==="diving"){
-    var buoy=state.depth<3?0.52*(1-state.depth/3)+0.04:
-      state.depth<9?lerp(0.04,-0.05,(state.depth-3)/6):-0.17;
-    accel.y+=buoy;
+  /* gravity vs buoyancy from the weighting model: positive shallow
+     (float / hold rock for aspetto), neutral at state.neutralDepth,
+     negative deeper (freefall). A force in the inertia integrator,
+     so transitions glide instead of snapping. */
+  refreshBuoyancy();
+  if(state.phase==="diving")accel.y+=state.buoyAccel;
+  if(state.phase==="surfacing")
+    /* auto-ascent finning, but overweighting makes it a real fight:
+       negative buoyancy eats the assist */
+    accel.y+=clamp(1.05+state.buoyAccel*1.6,0.12,1.45);
+  /* open-palm push-off / brace force from hand contact physics */
+  accel.add(handPhysics.accel);
+  if(handPhysics.braceNormal){
+    /* braced palm holds you against buoyancy pressing into structure
+       (e.g. hand under a ledge while positive in the shallows) */
+    var buoyInto=state.buoyAccel*handPhysics.braceNormal.y;
+    if(buoyInto<0)accel.addScaledVector(handPhysics.braceNormal,-buoyInto*0.85);
   }
-  if(state.phase==="surfacing")accel.y+=1.35;
+  /* holding solid structure: arm spring toward the body position the
+     arm geometry dictates — pull in, push out, drag sideways, all
+     smooth with velocity retained when you let go */
+  if(grabState.anchored&&handPhysics.desired){
+    if(!state.inVR){
+      grabState.flatOffset.lerp(wish.clone().multiplyScalar(0.9),
+        clamp(dt*4.5,0,1));
+      handPhysics.desired.copy(grabState.anchorRigPos)
+        .add(grabState.flatOffset);
+    }
+    var spring=handPhysics.desired.clone().sub(rig.position)
+      .multiplyScalar(6.0);
+    if(spring.length()>3.1)spring.setLength(3.1);
+    grabState.armAccel=spring.length();
+    accel.add(spring);
+    accel.addScaledVector(player.vel,-1.35); /* arm damping */
+  }else grabState.armAccel=0;
+  /* buoyancy teaching hints, once the physics actually bites */
+  if(state.phase==="diving"&&!grabState.anchored){
+    if(state.buoyKg<-0.45&&player.vel.y<-0.32&&wishLen<0.25)
+      hint("freefall","Freefall — you're negative below "+
+        (state.neutralDepth>=99?"your neutral depth":state.neutralDepth.toFixed(0)+" m"),
+        "Lungs and wetsuit compressed: gravity wins here ("+buoyLabel(state.buoyKg)+
+        "). Relax and sink, fin gently to slow it, and remember the swim up gets easier past neutral.",
+        "Freefall "+buoyLabel(state.buoyKg));
+    else if(state.buoyKg>1.1&&state.depth>1.2&&state.depth<state.neutralDepth-2.5)
+      hint("positive","Positive buoyancy here ("+buoyLabel(state.buoyKg)+")",
+        "Full lungs + wetsuit float you up in the shallows — that's why aspetto means holding "+
+        "solid rock/coral/structure. Sand and seagrass won't hold you; squeeze a grip on something solid.",
+        "Positive "+buoyLabel(state.buoyKg)+" — hold solid rock");
+  }
   player.vel.addScaledVector(accel,dt);
   var waterVel=currentState.vec.clone();
   if(state.phase==="surface")waterVel.multiplyScalar(0.45);
   var relVel=player.vel.clone().sub(waterVel);
-  var dragK=shot.state==="fight"?0.32:(shot.state==="loaded"?0.23:0.18);
-  if(state.phase==="surface")dragK=0.30;
-  if(grabState.anchored)dragK=2.4;
+  var dragK=(shot.state==="fight"?0.32:(shot.state==="loaded"?0.23:0.18))*massFactor;
+  if(state.phase==="surface")dragK=0.30*massFactor;
+  if(grabState.anchored)dragK=1.05; /* arm + body drag, spring does the holding */
   var relSpeed=relVel.length();
   if(relSpeed>0.001){
-    var dragAccel=dragK*relSpeed*relSpeed+0.10*relSpeed;
-    if(grabState.anchored)dragAccel+=relSpeed*3.2;
+    var dragAccel=dragK*relSpeed*relSpeed+0.10*relSpeed*massFactor;
+    if(grabState.anchored)dragAccel+=relSpeed*1.1;
     player.vel.addScaledVector(relVel.normalize(),-Math.min(relSpeed,dragAccel*dt));
   }
   if(player.vel.length()>5.2)player.vel.setLength(5.2);
@@ -5489,11 +6103,26 @@ function updatePlayer(dt){
     hint("surface","Surface","Recovery breaths. Hold grip / B to breathe up into the green zone before the next drop.","Surface — breathe up");
   }
   if(state.phase==="surface"){
-    /* eyes ~10 cm over the mean waterline, swell washing past eye level */
+    /* float height from weighting: normally eyes ~10 cm over the
+       waterline; marginal weighting sits awash; overweighting sinks
+       unless you fin / breathe up (fuller lungs = more lift) */
     var bobAmp=state.reducedBob?0.3:1;
     var bobY=(Math.sin(elapsed*0.9)*0.035+Math.sin(elapsed*1.37+1.7)*0.025)*bobAmp;
-    rig.position.y=lerp(rig.position.y,bobY,clamp(dt*3,0,1));
-    player.vel.y=0;
+    var surfBuoy=netBuoyancyKg(0);
+    var floatY=clamp(surfBuoy*0.028-0.055,-0.42,0)+bobY;
+    if(move.y>0.25||(move.z>0.25&&fwd.y>0.25))floatY=Math.max(floatY,-0.02);
+    rig.position.y=lerp(rig.position.y,floatY,clamp(dt*2.2,0,1));
+    player.vel.y=lerp(player.vel.y,0,clamp(dt*4,0,1));
+    if(surfBuoy<-0.6&&rig.position.y<-0.30&&move.y<=0.25){
+      state.phase="diving";
+      hint("overweight","Overweighted — sinking at the surface",
+        "Net "+buoyLabel(surfBuoy)+" with full lungs. Fin up, or surface-menu / menu: drop lead or thicken the suit. Neutral depth is what keeps you alive.",
+        "Overweighted — fin up / drop lead");
+    }else if(surfBuoy<0.7&&surfBuoy>=-0.6)
+      hint("awash","Sitting awash — marginal weighting",
+        "Barely positive at the surface ("+buoyLabel(surfBuoy)+"). A wave or an exhale puts you under; "+
+        "consider less lead for a neutral depth near 10 m.",
+        "Awash "+buoyLabel(surfBuoy)+" — marginal weighting");
   }
   /* current rocks the diver (view roll + bob), less when anchored */
   var rockAmp=(state.reducedBob?0.3:1)*(grabState.anchored?0.25:1);
@@ -5506,10 +6135,8 @@ function updatePlayer(dt){
       "It pushes and rocks you and burns breath. Hold G near rock/structure to anchor, or fin across it.",
       "Strong current — grab rock");
   rig.position.addScaledVector(player.vel,dt);
-  if(grabState.anchored){
-    rig.position.lerp(grabState.anchorRigPos,clamp(dt*5.5,0,1));
-    player.vel.multiplyScalar(Math.exp(-dt*4.5));
-  }
+  /* anchored: no positional pin — the arm spring + drag above move
+     the body, so pull/push/drag and release-glide keep real inertia */
   /* bounds + floor */
   var rr=Math.hypot(rig.position.x,rig.position.z+4);
   if(rr>54){rig.position.x*=54/rr;rig.position.z=(rig.position.z+4)*54/rr-4}
@@ -5523,7 +6150,9 @@ function updatePlayer(dt){
   /* breath model */
   if(state.phase==="surface"){
     if(breatheHeld){
-      state.breath=clamp(state.breath+dt*0.16,0,1);
+      /* awash / overweighted surface float makes breathe-up harder */
+      var floatFactor=clamp(0.5+(typeof surfBuoy!=="undefined"?surfBuoy:3)*0.16,0.35,1);
+      state.breath=clamp(state.breath+dt*0.16*floatFactor,0,1);
       if(Math.random()<dt*1.4)sfx("breath");
     }else{
       state.breath=clamp(state.breath+dt*0.035,0,0.72);
@@ -5531,7 +6160,8 @@ function updatePlayer(dt){
     state.hyper=state.breath>0.95;
   }else{
     var drain=(0.011+state.depth*0.00055+player.exertion*0.014+(shot.state==="fight"?0.008:0))*state.mode.drain;
-    if(grabState.anchored)drain*=0.72; /* holding still saves breath */
+    if(grabState.anchored)
+      drain*=0.72+clamp(grabState.armAccel*0.10,0,0.35); /* still = cheap, hauling = work */
     else if(currentState.strength>0.35)drain*=1+currentState.strength*0.28;
     if(state.hyper)drain*=1.12;
     /* 1.55 ≈ half the old 3.1: breath-holds last ~2x longer in every mode
@@ -5596,9 +6226,15 @@ function updatePlayer(dt){
       gun.rotateX(Math.cos(elapsed*1.1)*0.007*currentState.strength);
     }
   }
-  setHandCurl(rightHand,0.85);
-  setHandCurl(leftHand,grabState.anchored||grabState.heldPickup||shot.state==="bands"?0.95:
-    attractionState.menuOpen?0.25:0.55);
+  var rightCurl=gunState.held?0.9:
+    (grabState.anchored&&grabState.hand==="right")?0.97:
+    (contactState.right.near&&contactState.right.near.dist<0.34)?0.04:0.4;
+  setHandCurl(rightHand,rightCurl);
+  var leftCurl=(grabState.anchored&&grabState.hand==="left")||grabState.heldPickup||
+      shot.state==="bands"||gunState.knife?0.95:
+    (contactState.left.near&&contactState.left.near.dist<0.34)?0.04:
+    attractionState.menuOpen?0.2:0.5;
+  setHandCurl(leftHand,leftCurl);
   updateHeldPickup();
   updateBandLoading(dt,vr);
   /* torch follows gun */
@@ -5755,7 +6391,7 @@ function animate(){
     }
   });
 }
-buildPills();applyGearVisual();updateHUD();applyQuality();
+buildPills();applyGearVisual();updateHUD();applyQuality();syncWeightSliders();
 requestAnimationFrame(function(){requestAnimationFrame(animate)});
 setTimeout(function(){applySpot()},160);
 /* photo views: ?view=reef|fish|gun|hands|watch|attract|surface|waterline|
