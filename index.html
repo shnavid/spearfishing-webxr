@@ -294,7 +294,7 @@
         <b>Ears</b> squeeze on the way down: press <b>A</b> (or X / left stick click) to equalize.
         <b>Attract fish:</b> underwater and away from rock, <b>hold the left grip</b> to open the radial menu, point the left stick
         (up = call/grunt, right = flasher, down = sanding/scrape bottom, left = chum), then release the grip to do it.
-        Sanding draws hogfish/sheephead/mutton, flashers draw amberjack/barracuda/pelagics, chum draws yellowtail/mangrove/sharks, calling draws amberjack.
+        Sanding draws hogfish/sheephead/mutton/permit, flashers draw amberjack/barracuda/king mackerel and pelagics, chum draws yellowtail/mangrove/stripers and sharks (nurse included), calling draws amberjack and groupers.
         <b>Weighting &amp; gravity:</b> pick body weight, lead and wetsuit thickness above (or in the VR pull-up menu, three-lines button). Full lungs + neoprene float you at the surface and in the shallows; pressure compresses both,
         you pass <b>neutral buoyancy</b> (shown live, ~10 m on the default 75 kg + 4.5 kg lead + 5 mm suit), then
         <b>sink in freefall</b>. Overweighting moves neutral dangerously shallow and can sink you at the surface;
@@ -363,6 +363,16 @@
       </table></div>
     </div>
 
+    <div class="card"><h2>New species — ID, size, bag &amp; season</h2>
+      <p class="note" style="margin-bottom:10px">Eight additions with multi-angle textures (flank, dorsal, belly and head):
+        cero and king mackerel, gag and red grouper, permit and the protected nurse shark join the Florida/Caribbean
+        spots at their real depths; striped bass and tautog get their own Northeast boulder-reef and wreck spots —
+        region packs are never mixed. Cero/king flesh is soft and tears out like wahoo; gag and tautog wedge into
+        holes with gill plates flared; permit are ghosts on the flats but curious on wrecks; a nurse shark rests
+        under ledges by day and will mouth fish off your stringer low — photograph it, never shoot it. A striper
+        school explodes as one, then reconvenes around a motionless diver.</p>
+      <div id="speciesGuide"></div>
+    </div>
     <div class="card"><h2>Fish texture credits</h2>
       <p class="note">Flank textures: kelp perch (Steve Lonhart / MBNMS, public domain)
         and yellowtail snapper (NOAA, public domain) are cropped from verified
@@ -370,7 +380,9 @@
         parrotfish, mutton snapper, wahoo, calico bass, French grunt, mangrove
         snapper, hogfish, mahi, yellowfin tuna, amberjack, white seabass,
         sheephead, lionfish, cabezon, queen triggerfish, cubera snapper,
-        African pompano and lingcod — are clean generated lateral renders,
+        African pompano, lingcod, cero mackerel, gag grouper, king mackerel,
+        nurse shark, permit, red grouper, striped bass and tautog — are clean
+        generated multi-angle renders (side/top/bottom/head),
         whole head-to-tail with margin (photo cutout masking failed on
         camouflaged/reflective species, so those sheets were regenerated).
         The California kelp additions — garibaldi, halfmoon, opaleye, señorita,
@@ -447,6 +459,8 @@ var HABITATS={
    groups:{rock:0.55,coral:0.8,fan:0.35,detail:0.8,seagrass:0.75,kelp:0},tint:[1.05,1.02,0.9]},
  rocky_boulders:{name:"Rocky boulders, no caves",depth:[3,30],base:-15.2,ridge:4.0,spur:1.8,channel:1.0,relief:1.3,wall:0,
    groups:{rock:1.2,coral:0,fan:0.25,detail:1,seagrass:0,kelp:0.45},tint:[0.78,0.92,0.7]},
+ temperate_rocky:{name:"Temperate boulder reef",depth:[2,20],base:-14.8,ridge:3.6,spur:1.7,channel:1.1,relief:1.25,wall:0,
+   groups:{rock:1.25,coral:0,fan:0.12,detail:1,seagrass:0.18,kelp:0},tint:[0.74,0.9,0.72]},
  seagrass:{name:"Seagrass meadow",depth:[0.5,10],base:-8.6,ridge:0.5,spur:0.2,channel:0.7,relief:0.25,wall:0,
    groups:{rock:0.12,coral:0.08,fan:0,detail:0.45,seagrass:1,kelp:0},tint:[0.82,1,0.72]},
  sand_flat:{name:"Sand flat",depth:[1,30],base:-16.5,ridge:0.35,spur:0.1,channel:0.5,relief:0.22,wall:0,
@@ -466,11 +480,13 @@ var SPOTS=[
  {id:"florida",name:"Tropical Patch Reef",sub:"Patch reef + seagrass · 6–18 m · hogfish & yellowtail",region:"caribbean",
   habitat:"patch_reef",edges:"seagrass + sand_flat halo",floor:[8,18],currentVec:[0.10,0.04],temp:27,fog:0x0b5570,fogD:0.0155,water:0x0d7a9c,sun:0xfff2d8,pelagic:0.15,
   species:{hogfish:[6,6,16],snapper:[5,10,18],grouper:[2,14,18],parrot:[8,4,14],grunts:[12,5,15],
-   yellowtail:[10,8,18],trigger:[3,8,18],barracuda:[2,5,15],lionfish:[3,8,18]}},
+   yellowtail:[10,8,18],trigger:[3,8,18],barracuda:[2,5,15],lionfish:[3,8,18],
+   cero:[3,3,15],permit:[2,4,16],redgrouper:[2,12,18],nurse:[1,6,16]}},
  {id:"bahamas",name:"Bahamas Wall",sub:"Reef wall, blue void · top 12 m, face to 60 m+",region:"caribbean",
   habitat:"reef_wall",edges:"wall ledges + cave mouths",floor:[12,60],currentVec:[0.52,-0.20],temp:26,fog:0x07466e,fogD:0.013,water:0x0a66a0,sun:0xffffff,pelagic:0.35,
   species:{grouper:[4,16,30],snapper:[5,14,28],jack:[6,18,32],hogfish:[3,10,20],yellowtail:[8,10,26],
-   trigger:[3,12,26],barracuda:[2,8,20],wahoo:[1,8,24],lionfish:[2,14,30]}},
+   trigger:[3,12,26],barracuda:[2,8,20],wahoo:[1,8,24],lionfish:[2,14,30],
+   cero:[2,6,18],king:[1,10,30],gag:[2,16,30],redgrouper:[2,15,28],nurse:[1,14,28]}},
  {id:"kelp",name:"Kelp Forest",sub:"Holdfast → stipes → canopy · garibaldi above, calico mid-water, halibut on the sand",region:"socal",
   habitat:"kelp_forest",edges:"canopy edge + urchin barren + sand channel",floor:[8,16],currentVec:[0.27,0.11],temp:16,fog:0x0c4a40,fogD:0.021,water:0x17705e,sun:0xeaffdf,kelp:true,pelagic:0.05,
   species:{garibaldi:[6,1,4],halfmoon:[6,1,4],opaleye:[5,1,4],senorita:[5,1,5],
@@ -480,7 +496,7 @@ var SPOTS=[
    halibut:[2,11,16],hornshark:[1,11,16],blackseabass:[1,8,15]}},
  {id:"blue",name:"Bluewater Kelp Paddy",sub:"No bottom · mahi, wahoo & tuna under the mat",region:"bluewater",
   habitat:"bluewater",edges:"kelp_paddy mat + bait underneath",floor:[0,999],currentVec:[0.34,-0.10],temp:24,fog:0x05426e,fogD:0.0105,water:0x0868ac,sun:0xffffff,pelagic:0.8,prop:"paddy",
-  species:{mahi:[8,1,14],tuna:[5,6,24],wahoo:[3,3,18],jack:[6,8,26]}},
+  species:{mahi:[8,1,14],tuna:[5,6,24],wahoo:[3,3,18],jack:[6,8,26],king:[2,5,24],cero:[2,2,14]}},
  {id:"cold",name:"Cold Rocky Reef",sub:"Granite boulders, bull kelp · 8–20 m · lingcod",region:"socal",
   habitat:"rocky_boulders",edges:"cold_rocky + urchin barrens, no caves",floor:[8,20],currentVec:[0.22,0.08],temp:13,fog:0x0c443c,fogD:0.024,water:0x1a5c50,sun:0xd8ecd8,kelp:true,pelagic:0.02,
   species:{calico:[9,6,18],perch:[12,4,14],seabass:[2,10,18],sheephead:[4,8,18],lingcod:[4,10,20],
@@ -488,35 +504,47 @@ var SPOTS=[
  {id:"wreck",name:"The Wreck",sub:"Hull on sand · 16–26 m · snapper & grouper in the structure",region:"caribbean",
   habitat:"wreck",edges:"sand_flat + artificial_reef scour",floor:[16,26],currentVec:[0.30,-0.12],temp:26,fog:0x08445e,fogD:0.0155,water:0x0c6484,sun:0xfff2d8,pelagic:0.1,prop:"wreck",
   species:{snapper:[7,14,26],grouper:[5,16,26],grunts:[10,14,24],jack:[6,16,26],trigger:[3,14,26],
-   mangrove:[6,14,26],barracuda:[3,10,22],lionfish:[4,14,26]}},
+   mangrove:[6,14,26],barracuda:[3,10,22],lionfish:[4,14,26],
+   gag:[2,16,26],redgrouper:[3,16,26],permit:[2,14,24],king:[1,12,26],cero:[2,8,18],nurse:[1,16,26]}},
  {id:"cave",name:"Swim-through Cave",sub:"Enterable cave interior · 10–22 m · torch advised",region:"caribbean",
   habitat:"cave",edges:"rocky_caves ledges + two mouths",floor:[10,22],currentVec:[0.16,0.05],temp:25,fog:0x06364e,fogD:0.018,water:0x0a4a66,sun:0xe8f2ff,pelagic:0.05,prop:"cave",
   species:{grouper:[6,14,22],snapper:[6,12,22],grunts:[9,10,20],hogfish:[4,8,18],trigger:[3,10,22],
-   mangrove:[5,10,22],lionfish:[4,10,22]}},
+   mangrove:[5,10,22],lionfish:[4,10,22],gag:[1,15,22],redgrouper:[2,12,22],nurse:[1,10,20]}},
  {id:"bridge",name:"Bridge Pilings",sub:"Encrusted pilings, current · 6–14 m · mangrove snapper",region:"caribbean",
   habitat:"bridge_pilings",edges:"mangrove edge + scour holes + eddies",floor:[6,14],fog:0x0c505e,fogD:0.019,water:0x12707c,sun:0xfff6da,pelagic:0.2,prop:"pilings",current:0.78,currentVec:[0.72,0.28],temp:27,
   species:{mangrove:[10,4,13],grunts:[10,4,12],snapper:[4,8,14],barracuda:[3,4,12],lionfish:[3,5,13]}},
  {id:"night",name:"Night Reef",sub:"Patch reef at night · torch only · sleeping parrotfish",region:"caribbean",
   habitat:"patch_reef",edges:"seagrass + sand_flat halo",floor:[8,18],currentVec:[0.10,0.03],temp:26,fog:0x02141f,fogD:0.026,water:0x052836,sun:0x8fb8cc,pelagic:0.05,night:true,
   species:{parrot:[9,4,14],snapper:[8,10,18],grouper:[4,14,18],grunts:[8,5,15],trigger:[2,8,18],
-   lionfish:[3,8,18],mangrove:[4,6,16]}},
+   lionfish:[3,8,18],mangrove:[4,6,16],nurse:[2,5,16],redgrouper:[1,12,18]}},
  {id:"reefflat",name:"Reef Flat & Seagrass",sub:"Reef flat + seagrass/sand · 3–9 m · juveniles & grazers",region:"caribbean",
   habitat:"reef_flat",edges:"seagrass meadow + sand_flat blowouts",floor:[3,9],currentVec:[0.14,0.05],temp:28,
   fog:0x0d6480,fogD:0.014,water:0x1590aa,sun:0xfff6da,pelagic:0.08,
-  species:{hogfish:[5,3,9],parrot:[10,2,8],yellowtail:[8,4,9],barracuda:[2,2,8],mangrove:[6,2,8],grunts:[8,3,9]}},
+  species:{hogfish:[5,3,9],parrot:[10,2,8],yellowtail:[8,4,9],barracuda:[2,2,8],mangrove:[6,2,8],grunts:[8,3,9],permit:[3,2,9],cero:[2,2,9]}},
  {id:"mangrove",name:"Mangrove Edge",sub:"Prop roots, tannin water · 1–5 m · juvenile snapper",region:"caribbean",
   habitat:"mangrove",edges:"seagrass + sand channels",floor:[1,5],currentVec:[0.18,0.10],temp:28,
   fog:0x0a4a3a,fogD:0.030,water:0x2a6b4a,sun:0xf2ffd8,pelagic:0.03,prop:"mangrove",
-  species:{mangrove:[12,1,5],grunts:[8,1,5],barracuda:[2,1,5],lionfish:[2,2,5],yellowtail:[4,2,5]}},
+  species:{mangrove:[12,1,5],grunts:[8,1,5],barracuda:[2,1,5],lionfish:[2,2,5],yellowtail:[4,2,5],nurse:[1,2,5]}},
  {id:"artificial",name:"Artificial Reef",sub:"Reef balls & modules · 14–28 m · grouper in the holes",region:"caribbean",
   habitat:"artificial_reef",edges:"sand_flat + wreck-like relief",floor:[14,28],currentVec:[0.34,-0.14],temp:26,
   fog:0x08445e,fogD:0.015,water:0x0c6484,sun:0xfff2d8,pelagic:0.12,prop:"artificial",
-  species:{grouper:[5,16,28],mangrove:[7,14,26],jack:[5,18,28],trigger:[4,14,26],lionfish:[4,14,28],barracuda:[3,10,22],snapper:[5,14,26]}},
+  species:{grouper:[5,16,28],mangrove:[7,14,26],jack:[5,18,28],trigger:[4,14,26],lionfish:[4,14,28],barracuda:[3,10,22],snapper:[5,14,26],
+   gag:[2,15,28],redgrouper:[3,15,28],permit:[2,14,25],king:[1,12,28],nurse:[1,14,26]}},
  {id:"rig",name:"Oil Rig",sub:"Legs & cross-bracing · 18–38 m · amberjack, cubera & pompano",region:"caribbean",
   habitat:"oil_rig",edges:"encrusted legs + shadow + current eddies",floor:[18,38],currentVec:[0.46,-0.18],temp:26,
   fog:0x07466e,fogD:0.0135,water:0x0a66a0,sun:0xffffff,pelagic:0.3,prop:"rig",
   species:{jack:[7,14,34],cubera:[3,18,36],mangrove:[8,10,30],barracuda:[4,6,24],trigger:[5,12,32],
-   lionfish:[5,10,34],pompano:[3,18,36],snapper:[5,16,32],grouper:[3,20,36],yellowtail:[6,10,28],wahoo:[1,6,22]}}
+   lionfish:[5,10,34],pompano:[3,18,36],snapper:[5,16,32],grouper:[3,20,36],yellowtail:[6,10,28],wahoo:[1,6,22],
+   king:[1,10,32],gag:[2,18,34]}},
+ /* Northeast temperate pack — never mixed with Caribbean/SoCal */
+ {id:"newengland",name:"New England Boulder Reef",sub:"Granite boulders & eelgrass · 4–16 m · stripers & tautog",region:"northeast",
+  habitat:"temperate_rocky",edges:"boulder field + sand pockets + eelgrass",floor:[4,16],currentVec:[0.30,0.10],temp:14,
+  fog:0x0c4a44,fogD:0.023,water:0x1a6a5c,sun:0xe8f2d8,pelagic:0.08,
+  species:{striper:[10,3,16],tautog:[6,2,10]}},
+ {id:"newreck",name:"Northeast Wreck & Pilings",sub:"Cold wreck on sand · 6–18 m · tautog in the structure",region:"northeast",
+  habitat:"wreck",edges:"sand_flat + boulder scour",floor:[6,18],currentVec:[0.34,-0.10],temp:13,
+  fog:0x0a423e,fogD:0.024,water:0x176052,sun:0xe2eed2,pelagic:0.06,prop:"wreck",
+  species:{striper:[8,4,18],tautog:[7,3,10]}}
 ];
 /* No modes: every difficulty knob is an individual start control.
    state.mode is kept as a derived view so gameplay code reads one
@@ -612,7 +640,51 @@ var SPECIES={
   burst:0.45,spook:6,curiosity:0.55,flasher:0.1,aggression:0.2,schooling:0.05,holeUp:0.4,bottom:0.6},
  hornshark:{name:"Horn shark (protected)",min:0,lo:60,hi:110,price:0,wary:0.15,speed:0.6,
   col:"#8a7a62",col2:"#4a3d2a",pat:"blotch",depth:[-16,-11],protected:true,layer:"floor",
-  burst:0.3,spook:1.2,curiosity:0.1,flasher:0.02,aggression:0.1,schooling:0.02,holeUp:0.9,bottom:1}
+  burst:0.3,spook:1.2,curiosity:0.1,flasher:0.02,aggression:0.1,schooling:0.02,holeUp:0.9,bottom:1},
+ /* --- the 8 asset-ready additions: Florida/Caribbean pack + Northeast pack.
+    burst/spook/curiosity/flasher/aggression/schooling/holeUp from research;
+    min/bag/season are Florida (cero..red grouper) and Northeast (striper/
+    tautog) recreational values, simplified for the game. --- */
+ cero:{name:"Cero mackerel",latin:"Scomberomorus regalis",min:0,bag:15,lo:35,hi:85,price:6,wary:0.65,speed:2.9,
+  col:"#b8c8c0",col2:"#2a6a7a",pat:"stripes",depth:[-18,-2],softFlesh:1.6,
+  idTip:"Bronze spots below a gold flank stripe; lateral line drops sharply under the second dorsal — Spanish mackerel spots are round and the stripe is absent.",
+  season:"Year-round (aggregate with Spanish mackerel)",
+  burst:0.80,spook:8,curiosity:0.55,flasher:0.70,sanding:0.10,aggression:0.55,schooling:0.30,holeUp:0,bottom:0.10},
+ gag:{name:"Gag grouper",latin:"Mycteroperca microlepis",min:61,bag:1,lo:45,hi:110,price:11,wary:0.9,speed:1.2,
+  col:"#8a7f6a",col2:"#4a4234",pat:"blotch",depth:[-35,-15],wedge:true,depred:0.40,
+  idTip:"Grey-brown worm-like vermiculation, protruding lower jaw, dark fin margins; black grouper shows rectangular blotches instead.",
+  season:"May–Dec (Atlantic); closed Jan–Apr",
+  burst:0.60,spook:11,curiosity:0.50,flasher:0.50,sanding:0.35,aggression:0.50,schooling:0.15,holeUp:0.90,bottom:0.90},
+ king:{name:"King mackerel",latin:"Scomberomorus cavalla",min:61,bag:2,lo:55,hi:150,price:9,wary:0.85,speed:3.6,
+  col:"#c4d2d8",col2:"#3d5a6e",pat:"stripes",depth:[-35,-5],softFlesh:1.7,
+  idTip:"Plain blue-grey flank with NO spots as an adult and a sharp lateral-line drop mid-body; cero/Spanish are spotted and far smaller.",
+  season:"Year-round",
+  burst:0.85,spook:10,curiosity:0.60,flasher:0.95,sanding:0.05,aggression:0.70,schooling:0.60,holeUp:0,bottom:0.05},
+ nurse:{name:"Nurse shark (protected)",latin:"Ginglymostoma cirratum",min:0,bag:0,lo:120,hi:240,price:0,wary:0.15,speed:0.7,
+  col:"#b89a72",col2:"#7a6248",pat:"plain",depth:[-30,-3],protected:true,rests:true,depred:0.65,
+  idTip:"Tan-brown, broad blunt head with barbels by the mouth, tiny eyes, two rounded dorsals set far back; rests under ledges by day, hunts at night. Never shoot — photograph it.",
+  season:"Protected — harvest prohibited",
+  burst:0.35,spook:1.5,curiosity:0.25,flasher:0.05,sanding:0.05,aggression:0.10,schooling:0.45,holeUp:0.90,bottom:1},
+ permit:{name:"Permit",latin:"Trachinotus falcatus",min:28,bag:2,lo:30,hi:95,price:10,wary:1,speed:2.0,
+  col:"#d4dde0",col2:"#6a7f8a",pat:"jack",depth:[-25,-2],grazes:true,
+  idTip:"Deep silver disc, long sickle dorsal/anal fins with dark edges, blunt forehead; pompano is smaller with a shorter anal fin. Ghost-spooky on the flats, curious on wrecks.",
+  season:"Year-round (closed Apr–Jul in the permit special zone)",
+  burst:0.55,spook:12,curiosity:0.35,flasher:0.20,sanding:0.50,aggression:0.15,schooling:0.60,holeUp:0.30,bottom:0.35},
+ redgrouper:{name:"Red grouper",latin:"Epinephelus morio",min:51,bag:2,lo:40,hi:100,price:10,wary:0.4,speed:1.0,
+  col:"#c86a52",col2:"#8a3226",pat:"blotch",depth:[-30,-10],depred:0.30,
+  idTip:"Brick-red with white spots and faint bars, long second dorsal spine, orange iris, squared tail; famously curious — it often swims out to meet you.",
+  season:"May–Dec (Atlantic); year-round in the Gulf",
+  burst:0.35,spook:4.5,curiosity:0.70,flasher:0.50,sanding:0.45,aggression:0.45,schooling:0.10,holeUp:0.75,bottom:0.90},
+ striper:{name:"Striped bass",latin:"Morone saxatilis",min:71,bag:1,lo:45,hi:110,price:11,wary:0.85,speed:2.4,
+  col:"#cfd8da",col2:"#4a5a5e",pat:"stripes",depth:[-18,-3],school:true,
+  idTip:"Silver with ~7 unbroken dark horizontal stripes running to the tail; white perch stripes fade and the fish is far smaller. Slot limit — measure carefully.",
+  season:"Late spring–fall (slot 71–79 cm, 1/day)",
+  burst:0.75,spook:10,curiosity:0.55,flasher:0.55,sanding:0.15,aggression:0.10,schooling:0.95,holeUp:0.05,bottom:0.30},
+ tautog:{name:"Tautog",latin:"Tautoga onitis",min:41,bag:4,lo:30,hi:70,price:8,wary:0.3,speed:0.9,
+  col:"#5a4f42",col2:"#2e2822",pat:"blotch",depth:[-10,-2],wedge:true,
+  idTip:"Dark mottled brown-black, blunt head, thick rubbery lips and human-like front teeth for crushing mussels; wedges into holes and will not budge.",
+  season:"Spring and fall (closed mid-summer in many states)",
+  burst:0.30,spook:3.5,curiosity:0.35,flasher:0.10,sanding:0.40,aggression:0.35,schooling:0.25,holeUp:0.95,bottom:0.95}
 };
 var state={spot:SPOTS[0],gear:GEARS[1],owned:{pole:true,reef110:true,blue140:true},
   abund:2,clar:62,quality:1,snapTurn:false,playing:false,inVR:false,
@@ -682,12 +754,26 @@ var ATTRACTION_PROFILE={
  trigger:{calling:0.25,chum:0.70},hogfish:{calling:0.30,chum:0.35},
  sheephead:{calling:0.25,chum:0.30},calico:{calling:0.25,chum:0.35},
  seabass:{calling:0.05,chum:0.20},lionfish:{calling:0.02,chum:0.10},
- cubera:{calling:0.50,chum:0.60},pompano:{calling:0.45,chum:0.50}};
+ cubera:{calling:0.50,chum:0.60},pompano:{calling:0.45,chum:0.50},
+ cero:{calling:0.50,chum:0.70},gag:{calling:0.50,chum:0.55},
+ king:{calling:0.55,chum:0.80},nurse:{calling:0.10,chum:0.80},
+ permit:{calling:0.20,chum:0.35},redgrouper:{calling:0.45,chum:0.50},
+ striper:{calling:0.40,chum:0.60},tautog:{calling:0.15,chum:0.55}};
 Object.keys(SPECIES).forEach(function(id){
   var p=ATTRACTION_PROFILE[id]||{};
   SPECIES[id].calling=p.calling!==undefined?p.calling:(SPECIES[id].curiosity||0)*0.4;
   SPECIES[id].chum=p.chum!==undefined?p.chum:clamp((SPECIES[id].schooling||0)*0.55+(SPECIES[id].aggression||0)*0.25,0,1);
 });
+(function(){
+  var el=document.getElementById("speciesGuide");if(!el)return;
+  var rows=["cero","gag","king","nurse","permit","redgrouper","striper","tautog"].map(function(id){
+    var sp=SPECIES[id];
+    return "<tr><td><b>"+sp.name+"</b><br><i>"+sp.latin+"</i></td><td>"+sp.idTip+"</td><td>"+
+      (sp.protected?"Protected":(sp.min?"Min "+sp.min+" cm":"No min")+" · bag "+sp.bag)+
+      "<br>"+sp.season+"</td></tr>";
+  }).join("");
+  el.innerHTML="<table><tr><td><b>Species</b></td><td><b>ID tips</b></td><td><b>Rules</b></td></tr>"+rows+"</table>";
+})();
 var currentState={vec:new THREE.Vector3(0.1,0,0.04),strength:0.11,base:new THREE.Vector3(0.1,0,0.04)};
 var diveWatch={prevPhase:"surface",diveStart:0,surfaceStart:0,diveTime:0,
   surfaceInterval:0,maxDepth:0,lastMaxDepth:0,lastDiveTime:0,temp:27,diving:false};
@@ -3456,7 +3542,8 @@ function getFishTex(id){
 var MULTI_TEX_IDS={hogfish:1,snapper:1,grouper:1,parrot:1,jack:1,calico:1,
   seabass:1,mahi:1,trigger:1,tuna:1,yellowtail:1,mangrove:1,barracuda:1,
   wahoo:1,lionfish:1,sheephead:1,cabezon:1,lingcod:1,cubera:1,pompano:1,
-  ca_barracuda:1,ca_yellowtail:1};
+  ca_barracuda:1,ca_yellowtail:1,
+  cero:1,gag:1,king:1,nurse:1,permit:1,redgrouper:1,striper:1,tautog:1};
 var viewTexCache={};
 function getViewTex(id,view){
   if(!MULTI_TEX_IDS[id])return null;
@@ -3483,7 +3570,8 @@ var FISH_TYPES={
   tuna:{depth:0.33,width:0.155,tail:"lunate",tailS:1.1},
   cuda:{depth:0.24,width:0.11,tail:"fork",tailS:0.9},
   lion:{depth:0.46,width:0.14,tail:"round",tailS:1.05},
-  flat:{depth:0.13,width:0.58,tail:"round",tailS:0.7} /* halibut pancake */
+  flat:{depth:0.13,width:0.58,tail:"round",tailS:0.7}, /* halibut pancake */
+  shark:{depth:0.26,width:0.21,tail:"hetero",tailS:1.15} /* round-bodied nurse */
 };
 var SPECIES_TYPE={hogfish:"hog",snapper:"deep",grouper:"standard",parrot:"deep",
   grunts:"grunt",jack:"slim",calico:"standard",seabass:"slim",perch:"grunt",
@@ -3492,7 +3580,9 @@ var SPECIES_TYPE={hogfish:"hog",snapper:"deep",grouper:"standard",parrot:"deep",
   lingcod:"standard",cabezon:"standard",cubera:"deep",pompano:"deep",
   garibaldi:"deep",halfmoon:"deep",opaleye:"standard",senorita:"hog",
   anchovy:"cuda",rockfish:"standard",vermilion:"standard",halibut:"flat",
-  ca_yellowtail:"slim",ca_barracuda:"cuda",blackseabass:"standard",hornshark:"slim"};
+  ca_yellowtail:"slim",ca_barracuda:"cuda",blackseabass:"standard",hornshark:"slim",
+  cero:"slim",gag:"standard",king:"slim",nurse:"shark",permit:"deep",
+  redgrouper:"standard",striper:"slim",tautog:"standard"};
 /* Per-species swim style + breathing. Carangiform pelagics: stiff
    front body, fast tail, fins fold in a glide. Labriform reef fish:
    pectoral rowing at low speed, tail only for bursts. Anguilliform
@@ -3540,7 +3630,15 @@ var SPECIES_SWIM={
  ca_yellowtail:{style:"carangiform",breath:1.3},
  ca_barracuda:{style:"carangiform",breath:0.85,mouth:0.8},
  blackseabass:{style:"subcarangiform",breath:0.35,mouth:1.3},
- hornshark:{style:"anguilliform",breath:0.3,mouth:0.8}
+ hornshark:{style:"anguilliform",breath:0.3,mouth:0.8},
+ cero:{style:"carangiform",breath:1.35,mouth:0.7},
+ king:{style:"carangiform",breath:1.3,mouth:0.7},
+ gag:{style:"subcarangiform",breath:0.38,mouth:1.3},
+ redgrouper:{style:"subcarangiform",breath:0.4,mouth:1.25},
+ permit:{style:"subcarangiform",breath:1.0,mouth:0.6},
+ striper:{style:"subcarangiform",breath:0.95,mouth:0.85},
+ tautog:{style:"labriform",breath:0.55,mouth:0.9},
+ nurse:{style:"anguilliform",breath:0.28,mouth:0.7}
 };
 function swimStyleFor(id){
   var def=SPECIES_SWIM[id]||{style:"subcarangiform"};
@@ -3629,6 +3727,10 @@ function tailGeo(style,scale){
   if(style==="lunate"){
     g=shapeGeo([[0.01,0.035],[-0.13,0.2,-0.05,0.13],[-0.17,0.21],[-0.1,0.015,-0.12,0.1],
       [-0.1,-0.015,-0.12,-0.1],[-0.17,-0.21],[-0.13,-0.2,-0.05,-0.13],[0.01,-0.035]],true);
+  }else if(style==="hetero"){ /* shark: long upper lobe, short lower */
+    g=shapeGeo([[0.01,0.035],[-0.16,0.17,-0.07,0.12],[-0.24,0.23],
+      [-0.13,0.02,-0.16,0.1],[-0.11,-0.01,-0.12,-0.05],[-0.15,-0.12],
+      [-0.1,-0.09,-0.04,-0.05],[0.01,-0.035]],true);
   }else if(style==="round"){
     g=shapeGeo([[0.01,0.04],[-0.15,0.15,-0.1,0.14],[-0.19,0.02,-0.2,0.1],
       [-0.19,-0.02,-0.2,-0.1],[-0.15,-0.15,-0.1,-0.14],[0.01,-0.04]],true);
@@ -4023,7 +4125,7 @@ function stockFish(){
   }
   /* cave residents shelter inside the swim-through */
   if((state.spot.habitat==="cave"||state.spot.habitat==="rocky_caves")&&typeof caveAnchor!=="undefined"){
-    var residents=["grouper","mangrove","lionfish","lionfish"];
+    var residents=["grouper","mangrove","lionfish","nurse"];
     residents.forEach(function(id,i){
       var f=makeFish(id,[11,15]);
       f.group.position.copy(caveAnchor(i));
@@ -4264,8 +4366,7 @@ var wildlife=[];
   }
   var shark=makeShark("#5d707c","#e6ecec",2.35,0x5a6a72,true);
   reg(shark,"Caribbean reef shark","shark",new THREE.Vector3(0,-10,-16),34,-10,0.045);
-  var nurse=makeShark("#7a6a4e","#cfc0a0",1.95,0x66573e,false);
-  reg(nurse,"Nurse shark","nurse",new THREE.Vector3(13,-14.6,-12),2.2,-14.6,0.012,210);
+  /* nurse shark is a full species now (SPECIES.nurse) — no wildlife double */
   function cetTex(kind){
     return canvasTex(1024,512,function(g,w,h){
       var grad=g.createLinearGradient(0,0,0,h);
@@ -5264,7 +5365,7 @@ function landFish(f){
     state.depleted[f.id]=(state.depleted[f.id]||0)+1;
     var kg=Math.pow(f.sizeCm/100,3)*9.5;
     if(f.stoned)state.stoneShots=(state.stoneShots||0)+1;
-    state.catch.push({name:sp.name,cm:Math.round(f.sizeCm),kg:kg});
+    state.catch.push({name:sp.name,latin:sp.latin||"",cm:Math.round(f.sizeCm),kg:kg});
     toast(sp.name+" landed — "+Math.round(f.sizeCm)+" cm · "+kg.toFixed(1)+" kg",
       (f.stoned?"Stone shot. ":"")+state.catch.length+" in the bag");
     sfx("land");
@@ -5889,15 +5990,15 @@ function applySpot(){
   /* wildlife follows habitat: turtle reef/kelp, ray sand, nurse in cave,
      reef shark patrols wall/bluewater and homes in on blood */
   wildlife.forEach(function(w){
-    if(w.kind==="turtle")w.group.visible=["patch_reef","kelp_forest","rocky_boulders","reef_flat","seagrass"].indexOf(s.habitat)>=0;
-    else if(w.kind==="ray")w.group.visible=["patch_reef","wreck","bridge_pilings","sand_flat","seagrass","artificial_reef","oil_rig"].indexOf(s.habitat)>=0;
+    if(w.kind==="turtle")w.group.visible=s.region!=="northeast"&&["patch_reef","kelp_forest","rocky_boulders","reef_flat","seagrass"].indexOf(s.habitat)>=0;
+    else if(w.kind==="ray")w.group.visible=s.region!=="northeast"&&["patch_reef","wreck","bridge_pilings","sand_flat","seagrass","artificial_reef","oil_rig"].indexOf(s.habitat)>=0;
     else if(w.kind==="nurse"){
       w.group.visible=["cave","rocky_caves","patch_reef","reef_wall","mangrove"].indexOf(s.habitat)>=0;
       if(s.habitat==="cave"&&typeof caveAnchor!=="undefined"){
         w.center.copy(caveAnchor(4));w.y=w.center.y;w.radius=1.6;
       }else{w.center.set(13,-14.6,-12);w.y=-14.6;w.radius=2.2}
     }
-    else if(w.kind==="shark")w.group.visible=true;
+    else if(w.kind==="shark")w.group.visible=s.region!=="northeast";
     else if(w.kind==="dolphin"||w.kind==="orca"||w.kind==="whale"){
       var pelagic=(s.pelagic||0)>0.25||s.habitat==="bluewater"||
         s.habitat==="reef_wall"||s.habitat==="oil_rig";
@@ -6076,7 +6177,7 @@ function showSummary(){
   $("hud").classList.add("hidden");$("start").classList.add("hidden");
   var kg=state.catch.reduce(function(a,c){return a+c.kg},0);
   var lines=state.catch.length?
-    state.catch.map(function(c){return c.name+" — "+c.cm+" cm · "+c.kg.toFixed(1)+" kg"}).join("<br>"):
+    state.catch.map(function(c){return c.name+(c.latin?" <i>"+c.latin+"</i>":"")+" — "+c.cm+" cm · "+c.kg.toFixed(1)+" kg"}).join("<br>"):
     "No fish landed this session. The reef wins today.";
   $("summaryList").innerHTML=lines+"<hr style='border-color:rgba(140,220,235,.25)'>"+
     "<b>"+state.catch.length+" fish · "+kg.toFixed(1)+" kg"+
@@ -6134,14 +6235,16 @@ $("dlReadme").addEventListener("click",function(){
     "- Water inertia: fin thrust vs quadratic drag, scaled by total mass (body+lead+kit); releasing input glides a few metres, turning lags heading, current acts as moving water.\n"+
     "- Desktop: WASD + mouse drag (swim toward gaze), F fire, hold R reel, hold B breathe, V dive, hold L load bands, hold G hold solid rock/pick up (WASD drags you while holding), Y push off, Q attraction menu, 1-4 attraction actions, E equalize, H torch, P photo, Esc menu.\n\n"+
     "## Habitats & species (depth-gated, region packs never mixed)\n"+
-    "- Tropical Patch Reef (patch_reef+seagrass, 6-18 m): hogfish, mutton, black grouper (deep), rainbow parrotfish, French grunt, yellowtail, queen triggerfish, barracuda, lionfish.\n"+
-    "- Bahamas Wall (reef_wall, top 12 m face to 60 m+): black grouper, mutton, amberjack, hogfish, yellowtail, triggerfish, barracuda, wahoo, lionfish at wall depths.\n"+
+    "- Tropical Patch Reef (patch_reef+seagrass, 6-18 m): hogfish, mutton, black grouper (deep), rainbow parrotfish, French grunt, yellowtail, queen triggerfish, barracuda, lionfish, cero, permit, red grouper (deep), nurse shark (protected, resting under ledges).\n"+
+    "- Bahamas Wall (reef_wall, top 12 m face to 60 m+): black grouper, mutton, amberjack, hogfish, yellowtail, triggerfish, barracuda, wahoo, lionfish, cero, king mackerel, gag and red grouper at wall depths.\n"+
     "- Kelp Forest (kelp_forest, 8-16 m), layered per SpearFactor's California guide: holdfasts (haptera, lobster/moray/octopus) -> stipes+blades+pneumatocysts -> surface canopy. Canopy 0-3 m: garibaldi (protected, territorial), halfmoon, opaleye, senorita cleaners, anchovy bait, kelp perch. Mid-water: calico patrolling/ambushing from stipes, blue/olive rockfish hovering in schools. Floor: halibut camouflaged on sand patches (scan for eyes/outline), vermilion at overhangs, horn shark (protected) in alcoves, white seabass on sandy transitions, territorial alpha male sheephead, lingcod, cabezon, giant black seabass (protected, rare). Edges: barracuda + California yellowtail. Dense canopy cuts current 50-70% inside, drops floor light 80-90%, traps particulate (lower vis, bolder fish), dampens surface chop. Urchin barren (bare rock + purple urchins, no kelp) = almost no fish. Seasonal canopy (winter thin/better vis, summer peak + warm species, fall best) drives a conditions check (vis/swell/fish probability) and fish abundance. Entanglement: fast finning through stipes wraps fins/gun/float line (fronds drape the view, thrust/drag penalty) — stop to unwrap, knife cuts; ascend through canopy light gaps. Kelp weighting button: neutral ~5.5 m (15-20 ft), float at eyes on half a breath. Cold Rocky Reef: same SoCal pack, lingcod/cabezon deeper.\n"+
-    "- Bluewater Kelp Paddy (no bottom): mahi, yellowfin, wahoo, amberjack only.\n"+
-    "- Wreck (16-26 m): mutton, black grouper, grunt, amberjack, triggerfish, mangrove snapper, barracuda, lionfish. Swim-through Cave (cave + rocky_caves, enterable interior): grouper, mutton, grunt, hogfish, triggerfish, mangrove, lionfish + nurse shark inside. Bridge Pilings: mangrove, grunt, mutton, barracuda, lionfish. Night Reef: parrotfish, mutton, grouper, grunt, triggerfish, lionfish, mangrove.\n"+
-    "- Reef Flat & Seagrass (reef_flat + seagrass/sand_flat, 3-9 m): hogfish, parrotfish, yellowtail, barracuda, mangrove, grunt. Mangrove Edge (mangrove + seagrass, 1-5 m): juvenile mangrove snapper, grunt, barracuda, lionfish, yellowtail. Artificial Reef (artificial_reef + sand_flat, 14-28 m): grouper, mangrove, amberjack, triggerfish, lionfish, barracuda, mutton. Oil Rig (oil_rig legs/cross-bracing, 18-38 m): amberjack, cubera, mangrove, barracuda, triggerfish, lionfish on the legs; African pompano, yellowtail, wahoo around it. Cold Rocky Reef uses rocky_boulders + cold_rocky (no caves); Bluewater uses bluewater + kelp_paddy (no floor).\n\n"+
+    "- Bluewater Kelp Paddy (no bottom): mahi, yellowfin, wahoo, amberjack, king mackerel, cero.\n"+
+    "- Wreck (16-26 m): mutton, black grouper, grunt, amberjack, triggerfish, mangrove snapper, barracuda, lionfish, gag, red grouper, permit, king/cero above the hull, nurse shark under it. Swim-through Cave (cave + rocky_caves, enterable interior): grouper, gag, red grouper, mutton, grunt, hogfish, triggerfish, mangrove, lionfish + nurse shark resting inside. Bridge Pilings: mangrove, grunt, mutton, barracuda, lionfish. Night Reef: parrotfish, mutton, grouper, grunt, triggerfish, lionfish, mangrove, red grouper + nurse sharks out hunting.\n"+
+    "- Reef Flat & Seagrass (reef_flat + seagrass/sand_flat, 3-9 m): hogfish, parrotfish, yellowtail, barracuda, mangrove, grunt, permit (ghost-spooky here), cero. Mangrove Edge (mangrove + seagrass, 1-5 m): juvenile mangrove snapper, grunt, barracuda, lionfish, yellowtail, nurse shark in the channels. Artificial Reef (artificial_reef + sand_flat, 14-28 m): grouper, gag, red grouper, permit, king mackerel, mangrove, amberjack, triggerfish, lionfish, barracuda, mutton. Oil Rig (oil_rig legs/cross-bracing, 18-38 m): amberjack, cubera, mangrove, barracuda, triggerfish, lionfish, gag on the legs; African pompano, yellowtail, wahoo, king mackerel around it. Cold Rocky Reef uses rocky_boulders + cold_rocky (no caves); Bluewater uses bluewater + kelp_paddy (no floor).\n"+
+    "- Northeast pack (never mixed with Caribbean/SoCal): New England Boulder Reef (temperate_rocky, 4-16 m) and Northeast Wreck & Pilings (6-18 m) hold only striped bass (schooling, slot 71-79 cm) and tautog (wedged in holes, 2-10 m). No reef shark, ray or turtle up there.\n"+
+    "- New species rules (Florida/Northeast, simplified): cero no min/bag 15, gag 61 cm/bag 1 May-Dec, king 61 cm/bag 2, nurse protected, permit 28 cm/bag 2, red grouper 51 cm/bag 2, striper slot/bag 1, tautog 41 cm/bag 4. Soft-flesh cero/king tear out; gag/tautog wedge with gill plates flared; big gag/red grouper steal speared fish like black grouper; nurse mouths the stringer low.\n\n"+
     "## Fish texture credits\n"+
-    "Kelp perch (Steve Lonhart/MBNMS PD, File:Brachyistius frenatus.jpg) and yellowtail snapper (Dwayne Meadows/NOAA PD, File:Ocyurus chrysurus.jpg): cropped from verified photos. All other fish flanks (barracuda, black grouper, rainbow parrotfish, mutton snapper, wahoo, calico bass, French grunt, mangrove snapper, hogfish, mahi, yellowfin tuna, amberjack, white seabass, sheephead, lionfish, cabezon, queen triggerfish, cubera snapper, African pompano, lingcod): clean generated lateral renders, whole head-to-tail with margin, edge-smeared so no background lands in the UV flank (photo cutout masking failed on camouflaged/reflective species). Granite/limestone/coral-rock/rippled-sand textures: generated sheet cropped + mirror-tiled. Reef/kelp-camo wetsuit, glove back/palm and watch-strap textures: generated reference renders cropped/mapped onto arms and hands. "+
+    "Kelp perch (Steve Lonhart/MBNMS PD, File:Brachyistius frenatus.jpg) and yellowtail snapper (Dwayne Meadows/NOAA PD, File:Ocyurus chrysurus.jpg): cropped from verified photos. All other fish flanks (barracuda, black grouper, rainbow parrotfish, mutton snapper, wahoo, calico bass, French grunt, mangrove snapper, hogfish, mahi, yellowfin tuna, amberjack, white seabass, sheephead, lionfish, cabezon, queen triggerfish, cubera snapper, African pompano, lingcod, cero, gag, king mackerel, nurse shark, permit, red grouper, striped bass, tautog): clean generated multi-angle renders (side/top/bottom/head), whole head-to-tail with margin, edge-smeared so no background lands in the UV flank (photo cutout masking failed on camouflaged/reflective species). Granite/limestone/coral-rock/rippled-sand textures: generated sheet cropped + mirror-tiled. Reef/kelp-camo wetsuit, glove back/palm and watch-strap textures: generated reference renders cropped/mapped onto arms and hands. "+
     "Seabed/reef/teak PBR: Poly Haven CC0.\n\n"+
     "## Files\n- `index.html` — the whole game (classic script, no build step)\n"+
     "- `assets/three.min.js` — three.js classic build (global THREE)\n"+
@@ -6338,6 +6441,9 @@ function updateFish(dt){
        hold tighter and let you closer than in open water */
     var kelpCover=f.kelpLayer?kelpDensityAt(p.x,p.z):0;
     var spookM=(f.sp.spook||7)*state.mode.wary*(1-0.34*kelpCover);
+    if(f.id==="permit")spookM*=(state.spot.habitat==="reef_flat"||
+      state.spot.habitat==="seagrass"||state.spot.habitat==="mangrove")?1.35:
+      (state.spot.habitat==="wreck"||state.spot.habitat==="artificial_reef")?0.62:1;
     /* SPOOKING (playtest fix): the old gate (threat>0.42 with approach
        scaled over 1.7x spook distance) almost never fired — fish
        ignored the diver. Now proximity inside the species' spook
@@ -6388,7 +6494,7 @@ function updateFish(dt){
     }
     /* feeding: bottom feeders graze/scrape/blow sand head-down,
        kicking up puffs that lift, drift and settle */
-    var isGrazer=(f.sp.bottom||0)>=0.72||f.sp.grazes;
+    var isGrazer=((f.sp.bottom||0)>=0.72||f.sp.grazes)&&!f.sp.rests;
     f.feedT=(f.feedT||0)-dt;
     if(isGrazer&&f.flee<0.15&&state.phase!=="surface"){
       if(f.feedT<-rand(4,11)){
@@ -6410,7 +6516,7 @@ function updateFish(dt){
     }
     /* cleaning station: clients hover, small grunts attend */
     if(f.retarget<=0&&state.spot.habitat==="patch_reef"&&
-       (f.id==="grouper"||f.id==="parrot"||f.id==="hogfish"||f.id==="grunts")&&
+       (f.id==="grouper"||f.id==="parrot"||f.id==="hogfish"||f.id==="grunts"||f.id==="redgrouper")&&
        p.distanceTo(cleaningStation)<16&&Math.random()<0.16){
       f.target.copy(cleaningStation).add(tmpV2.set(rand(-0.8,0.8),rand(0,0.7),rand(-0.8,0.8)));
       f.retarget=rand(4,7);
@@ -6434,6 +6540,14 @@ function updateFish(dt){
       var still=(player.exertion<0.14||grabState.anchored)&&state.phase==="diving";
       var draw=(f.sp.curiosity||0)*(still?1:0.25)+flashDraw*0.9+
         ((f.sp.sanding||0)*(still?0.7:0))+attractAff*1.15;
+      if(f.id==="striper"){
+        f.calmT=still?(f.calmT||0)+2.5:0; /* retarget ticks ~2.5-6 s */
+        if(f.calmT>25)draw+=0.55; /* school reconvenes around you */
+        if(f.flee>0.9)fishList.forEach(function(o){
+          if(o.id==="striper"&&o!==f&&o.group.position.distanceTo(p)<14)
+            o.flee=Math.max(o.flee,0.95)}); /* the whole school explodes */
+      }
+      if(f.id==="redgrouper"&&still)draw+=0.35; /* comes out to meet you */
       if(distP>2.2&&distP<15&&f.flee<0.12&&Math.random()<draw*0.55){
         f.inspect=Math.min(1,(f.inspect||0)+0.34);
         var orbitR=lerp(3.2,1.5,f.inspect*(f.sp.curiosity||0));
@@ -6455,6 +6569,11 @@ function updateFish(dt){
           f.target.y=Math.max(f.target.y,terrainH(f.target.x,f.target.z)+0.65);
         if((f.sp.bottom||0)>0.55)
           f.target.y=Math.max(f.target.y,terrainH(f.target.x,f.target.z)+0.65);
+      }
+      if(f.sp.rests&&!state.spot.night&&f.flee<0.3){
+        /* nurse shark parked under its ledge by day, buccal-pumping */
+        f.target.copy(f.home);
+        f.target.y=Math.max(f.target.y,terrainH(f.home.x,f.home.z)+0.45);
       }
       if(f.caveResident&&Math.random()<0.65){
         f.target.copy(f.home).add(tmpV2.set(rand(-1.6,1.6),rand(-0.4,0.7),rand(-1.6,1.6)));
@@ -6599,6 +6718,13 @@ function updateFish(dt){
       }else speed=Math.min(speed,0.22);
     }
     if(f.alpha&&f.flee<0.2)speed=Math.max(speed,1.15); /* patrol pace */
+    if(f.sp.rests&&!state.spot.night&&f.flee<0.25)speed=Math.min(speed,0.14);
+    if(f.sp.wedge&&f.flee>0.3&&p.distanceTo(f.home)<1.4){
+      /* gag/tautog wedged in the hole, gill plates flared — it will not budge */
+      speed=Math.min(speed,0.18);
+      if(distP<6&&!f.wedgeTold){f.wedgeTold=true;
+        toast(f.sp.name+" wedged in","Gill plates flared, locked into the hole. A stone shot or nothing — don't tear it out by force.");}
+    }else if(f.flee<0.1)f.wedgeTold=false;
     f.vel.lerp(tmpV2.copy(desired).multiplyScalar(speed),clamp(dt*(f.flee>0.2?3.2:1.1),0,1));
     p.addScaledVector(f.vel,dt);
     p.addScaledVector(currentState.vec,dt*((f.sp.bottom||0)<0.25?0.16:0.045));
@@ -6790,6 +6916,8 @@ function classifyHit(f,a,b,dirLocal,impactSpeed){
   var broadside=Math.abs(dirLocal.z);
   var pen=clamp(impactSpeed/Math.max(8,state.gear.speed),0.2,1)*
     clamp(0.30+0.85*broadside,0,1);
+  if((f.id==="grouper"||f.id==="gag"||f.id==="redgrouper"||f.id==="tautog")&&
+     broadside<0.35)pen*=0.55; /* thick skull deflects a head-on shaft */
   if(f.sizeCm>95)pen*=0.82; /* big fish: shallow hits tear regardless */
   /* brain sphere + spine curve, tested against the shaft path */
   var brainPt={x:0.5-0.21,y:(0.685-0.5)*fishHeightAt(type,0.79),z:0};
@@ -7080,7 +7208,7 @@ function updateShot(dt){
     /* tear-out: load beyond the zone's hold shreds the hole;
        soft-flesh species (wahoo/mahi/tuna) tear within seconds */
     if(!f2.stoned){
-      var softFlesh=(f2.id==="wahoo"||f2.id==="mahi"||f2.id==="tuna")?1.9:1;
+      var softFlesh=f2.sp.softFlesh||((f2.id==="wahoo"||f2.id==="mahi"||f2.id==="tuna")?1.9:1);
       var tearRate=(shot.zone==="soft"?2.4:shot.zone==="gill"?0.8:0.45)*softFlesh;
       if(shot.tension>shot.hold)
         shot.tear=(shot.tear||0)+dt*(shot.tension-shot.hold)*tearRate*2.2;
@@ -7276,8 +7404,10 @@ function updateShot(dt){
     var big=null;
     for(var gi=0;gi<fishList.length;gi++){
       var gf2=fishList[gi];
-      if(gf2.id==="grouper"&&!gf2.dead&&(gf2.sizeCm||0)>=68&&
-         gf2.state!=="hooked"){big=gf2;break}
+      if(((gf2.id==="grouper"&&(gf2.sizeCm||0)>=68)||
+          (gf2.id==="gag"&&(gf2.sizeCm||0)>=75)||
+          (gf2.id==="redgrouper"&&(gf2.sizeCm||0)>=70))&&
+         !gf2.dead&&gf2.state!=="hooked"){big=gf2;break}
     }
     if(!big)return;
     var gp=big.group.position;
@@ -7294,7 +7424,7 @@ function updateShot(dt){
           big.group.lookAt(fp3);big.group.rotateY(-Math.PI/2);
           big.state="posed";
           if(!shot.gWarned){shot.gWarned=true;
-            toast("Grouper incoming!","A big grouper has locked onto your fish — land it NOW or it vacuums it in and holes up with your line.");
+            toast("Grouper incoming!","A big "+big.sp.name.toLowerCase()+" has locked onto your fish — land it NOW or it vacuums it in and holes up with your line.");
             sfx("bad");}
         }else if(shot.gDepredT>3&&gd<=2.2){
           /* vacuum inhale: fish swallowed whole, line now leads
@@ -7312,7 +7442,7 @@ function updateShot(dt){
           shot.hold=0.55;shot.tear=0.25;
           shot.tangle=0.8;shot.tangleLabel="grouper hole";
           shot.gDepredT=0;shot.gWarned=false;
-          toast("Swallowed whole!","The grouper inhaled your "+eaten2.sp.name+
+          toast("Swallowed whole!","The "+big.sp.name.toLowerCase()+" inhaled your "+eaten2.sp.name+
             " and is holing up with it — your line now runs into the reef. Ease off, swim to the hole, or cut it free.");
           sfx("bad");pulseController(1,200);
         }
@@ -7321,9 +7451,41 @@ function updateShot(dt){
       headWorldPos(tmpV);
       if(gp.distanceTo(tmpV)<5.5&&Math.random()<dt*0.05){
         var stolen=state.catch.pop();
-        toast("Bag raided!","A big grouper just vacuumed the "+stolen.name+
+        toast("Bag raided!","A big "+big.sp.name.toLowerCase()+" just vacuumed the "+stolen.name+
           " off your stringer and vanished into its hole.");
         sfx("bad");pulseController(0.9,160);updateHUD();
+      }
+    }
+  })();
+  /* nurse depredation: it doesn't charge like the reef shark — it
+     slides in low and mouths your stringer, or vacuums a speared fish
+     hanging near the bottom. Chum and blood bring it in. */
+  (function(){
+    if(!state.playing)return;
+    var nurse=null;
+    for(var ni=0;ni<fishList.length;ni++){
+      if(fishList[ni].id==="nurse"&&!fishList[ni].dead&&
+         fishList[ni].state!=="hooked"){nurse=fishList[ni];break}
+    }
+    if(!nurse)return;
+    headWorldPos(tmpV);
+    var nd=nurse.group.position.distanceTo(tmpV);
+    var tempted=(state.catch.length>0||bloodLevel>0.15||
+      (attractionState.active==="chum"));
+    if(tempted&&nd<9&&nurse.flee<0.3){
+      /* slow, deliberate approach along the bottom toward the stringer */
+      tmpV2.copy(tmpV).sub(nurse.group.position);tmpV2.y*=0.25;
+      if(tmpV2.lengthSq()>0.01){
+        tmpV2.normalize();
+        nurse.group.position.addScaledVector(tmpV2,dt*0.55*(nurse.sp.depred||0.65));
+        nurse.target.copy(tmpV);nurse.retarget=Math.max(nurse.retarget||0,2);
+        nurse.group.lookAt(tmpV);nurse.group.rotateY(-Math.PI/2);
+      }
+      if(state.catch.length>0&&nd<2.6&&Math.random()<dt*0.10){
+        var stolenN=state.catch.pop();
+        toast("Nurse shark on your stringer!","It mouthed the "+stolenN.name+
+          " clean off, low and slow. Keep the bag up off the bottom near ledges.");
+        sfx("bad");pulseController(0.7,140);updateHUD();
       }
     }
   })();
@@ -7361,8 +7523,9 @@ function updateTargeting(){
     else if(bestF.sp.min&&cm<bestF.sp.min){verdict="Undersize · min "+bestF.sp.min+" cm";cls="illegal"}
     else{verdict=bestF.sp.min?("Legal · min "+bestF.sp.min+" cm"):"Legal · no size limit";cls="legal"}
     var inRange=bestDist<=state.gear.range;
-    el.innerHTML=name+" · ~"+cm+" cm<small><span class='"+cls+"'>"+verdict+"</span> · "+
-      bestDist.toFixed(1)+" m"+(inRange?" · in range":" · out of range")+"</small>";
+    el.innerHTML=name+(bestF.sp.latin?" <i>"+bestF.sp.latin+"</i>":"")+" · ~"+cm+" cm<small><span class='"+cls+"'>"+verdict+"</span> · "+
+      bestDist.toFixed(1)+" m"+(inRange?" · in range":" · out of range")+
+      (bestF.sp.season?"<br>"+bestF.sp.season+(bestF.sp.bag?" · bag "+bestF.sp.bag:""):"")+"</small>";
     el.classList.remove("hidden");
     ret.className=cls==="legal"?(inRange?"lock":""):"bad";
     ret.id="reticle";
@@ -8229,6 +8392,30 @@ if(VIEW)setTimeout(function(){
       hero.beatPhase=1.2;hero.bend.phase.value=1.2;hero.bend.amp.value=0.03;
       hero.tail.rotation.y=0.35;
     }
+  }else if(VIEW==="newfish"||VIEW==="newfish_top"){
+    /* QA lineup: first of each new species posed in a row */
+    var topDown=VIEW==="newfish_top";
+    rig.position.set(0,topDown?1.5:-6,10.5);player.yaw=0;
+    player.pitch=topDown?-0.85:-0.02;
+    gun.visible=false;leftHand.visible=false;rightHand.visible=false;
+    var ids=["cero","gag","king","nurse","permit","redgrouper","striper","tautog"];
+    var seenN={};
+    /* stock any missing (region packs mean no single spot holds all 8) */
+    ids.forEach(function(id){
+      if(!fishList.some(function(f){return f.id===id}))
+        makeFish(id,[-SPECIES[id].depth[1],-SPECIES[id].depth[0]]);
+    });
+    fishList.forEach(function(f){
+      var idx=ids.indexOf(f.id);
+      if(idx<0||seenN[f.id]){f.group.visible=false;return}
+      seenN[f.id]=true;f.group.visible=true;
+      f.group.position.set(-7+idx*2,-6.2,-2+(idx%2)*0.0);
+      f.group.rotation.set(0,0,0); /* broadside, head +x */
+      f.state="posed";f.flee=0;
+      var L=Math.max(0.85,Math.min(1.5,f.sizeCm/100));
+      f.group.scale.setScalar(L);
+    });
+    wildlife.forEach(function(w){w.group.visible=false});
   }else if(VIEW==="gun"||VIEW==="hands"){
     rig.position.set(2,-8.2,8.5);player.yaw=0.4;player.pitch=-0.16;
     gun.position.copy(gunFlatPos);
