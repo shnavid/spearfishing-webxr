@@ -59,3 +59,10 @@ Seabed/reef/teak PBR: Poly Haven CC0.
 - `assets/three.min.js` — three.js classic build
 - `assets/fish_*.jpg`, `assets/camo_wetsuit.jpg`, `assets/glove_*.jpg`,
   `assets/watch_camo.jpg`, `assets/*_diff/nor/rough.jpg`
+
+
+## Latest: oil rig, rocks, line physics, gun + knife
+- **Oil Rig spot** (`oil_rig` habitat, 18-38 m): four encrusted legs with cross-bracing, platform/derrick above, shadow pool and current. Amberjack, cubera, mangrove snapper, barracuda, triggerfish and lionfish hold on the legs; African pompano, yellowtail and wahoo orbit outside.
+- **Rocks**: boulders, ledges, pinnacles, slabs and bommies in generated granite / limestone / coral-encrusted textures (`assets/rock_*.jpg`, `assets/sand_ripple.jpg`, mirror-tiled seamless), noise-displaced with caustics. Cubera, African pompano and lingcod flanks are generated lateral renders.
+- **Shot fish + line**: big tuna/amberjack/cubera/wahoo run hard and far and drag diver and float. The soft nylon shooting line is a verlet rope with sag and current drift that wraps around rocks, rig legs, pilings, wreck and modules; tension and cutting risk rise with fish power and tangle. The spear is visible in flight with a motion streak and bubble wake.
+- **Gun + knife**: keep the right grip squeezed to hold the speargun; release and it floats/dangles neutrally buoyant on its float line (both hands free) — a live fish can drag it away or snag it. Reach + squeeze to grab it back (desktop X). Left hand to left hip + left grip draws/sheaths the knife (desktop K); it brains fish faster and cuts tangled line.
