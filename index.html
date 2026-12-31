@@ -374,26 +374,20 @@
       <div id="speciesGuide"></div>
     </div>
     <div class="card"><h2>Fish texture credits</h2>
-      <p class="note">Fish textures: kelp perch (Steve Lonhart / MBNMS, public domain)
-        and yellowtail snapper (NOAA, public domain) flanks are cropped from
-        verified photographs; their UV atlases are baked from those flanks
-        (perch side-only, yellowtail with generated top/bottom/head views),
-        as is the French grunt's from its generated flank. All other
-        converted species — barracuda, black grouper, rainbow
+      <p class="note">Flank textures: kelp perch (Steve Lonhart / MBNMS, public domain)
+        and yellowtail snapper (NOAA, public domain) are cropped from verified
+        photographs. All other species — barracuda, black grouper, rainbow
         parrotfish, mutton snapper, wahoo, calico bass, French grunt, mangrove
         snapper, hogfish, mahi, yellowfin tuna, amberjack, white seabass,
         sheephead, lionfish, cabezon, queen triggerfish, cubera snapper,
         African pompano, lingcod, cero mackerel, gag grouper, king mackerel,
         nurse shark, permit, red grouper, striped bass and tautog — are clean
-        generated multi-angle renders (side/top/bottom/head) baked offline
-        into per-species UV atlases (1024 albedo + normal + roughness,
-        cylindrical unwrap with fin islands) for Quest 3, along with the
-        dolphin, orca, humpback and reef shark,
+        generated multi-angle renders (side/top/bottom/head),
         whole head-to-tail with margin (photo cutout masking failed on
         camouflaged/reflective species, so those sheets were regenerated).
         The California kelp additions — garibaldi, halfmoon, opaleye, señorita,
-        anchovy, blue/olive and vermilion rockfish, halibut,
-        giant black seabass and horn shark — use painted
+        anchovy, blue/olive and vermilion rockfish, halibut, California
+        yellowtail, giant black seabass and horn shark — use painted
         procedural flanks in their true colours. Kelp ecology follows
         SpearFactor's California beginner's guide and kelp-forest primer. Granite, limestone, coral-encrusted rock
         and rippled-sand textures are likewise generated, mirror-tiled seamless. The reef/kelp-camo
@@ -3540,57 +3534,29 @@ function getFishTex(id){
   }
   return fishTexCache[id];
 }
-/* UV atlas texturing (Quest 3): each converted species has one baked
-   1024x1024 albedo atlas + 512 normal + 256 roughness in the same
-   layout, generated offline from its multi-angle views (side/top/
-   bottom/head). Cylindrical unwrap: u = tail->snout over x 8..832,
-   v = circumference dorsal->flank->belly->flank->dorsal with
-   flank-weighted texel density, v=(a-0.32*sin(2a))/2pi for angle a
-   from the dorsal midline; the dorsal seam sits at v=0/1 and wraps
-   (RepeatWrapping) so mips never bleed across it. Tail-fin and
-   body-fin UV islands live in the right strip (x 848..1016).
-   One atlas sample replaces the old triplanar blend (flank + top +
-   bottom + head = 4 fetches), so fish hold up from above, below and
-   head-on at lower fragment cost. Converted: 32 of 42 species (all
-   with multi-angle assets, plus side-only grunts/perch whose dorsal/
-   belly bands derive from the flank edges; ca_barracuda shares the
-   barracuda atlas) and dolphin/orca/humpback/reef shark. The 10
-   painted-only kelp species (PAINTED_ONLY) keep the legacy folded
-   UVs + dorsal/belly colour blend — they have no view assets. */
-var ATLAS_IDS={hogfish:1,snapper:1,grouper:1,parrot:1,grunts:1,jack:1,
-  calico:1,seabass:1,perch:1,mahi:1,trigger:1,tuna:1,yellowtail:1,
-  mangrove:1,barracuda:1,wahoo:1,lionfish:1,sheephead:1,cabezon:1,
-  lingcod:1,cubera:1,pompano:1,ca_barracuda:1,ca_yellowtail:1,
+/* multi-angle sheets (side/top/bottom/head, generated + eyeball-checked,
+   bbox-trimmed and edge-smeared so no background lands in the UVs):
+   the body shader blends flank on the sides, dorsal pattern over the
+   top, ventral pattern underneath and head detail at the front, so
+   fish hold up from above, below and head-on — not just broadside */
+var MULTI_TEX_IDS={hogfish:1,snapper:1,grouper:1,parrot:1,jack:1,calico:1,
+  seabass:1,mahi:1,trigger:1,tuna:1,yellowtail:1,mangrove:1,barracuda:1,
+  wahoo:1,lionfish:1,sheephead:1,cabezon:1,lingcod:1,cubera:1,pompano:1,
+  ca_barracuda:1,ca_yellowtail:1,
   cero:1,gag:1,king:1,nurse:1,permit:1,redgrouper:1,striper:1,tautog:1};
-var atlasCache={};
-function atlasTex(file,srgb){
-  var t=new THREE.TextureLoader().load(file);
-  if(srgb)t.colorSpace=THREE.SRGBColorSpace;
-  t.anisotropy=Math.min(4,MAX_ANISO); /* Quest: 4x aniso is plenty */
-  t.wrapS=THREE.ClampToEdgeWrapping;t.wrapT=THREE.RepeatWrapping;
-  return t;
+var viewTexCache={};
+function getViewTex(id,view){
+  if(!MULTI_TEX_IDS[id])return null;
+  var key=id+"_"+view;
+  if(!viewTexCache[key]){
+    var t=new THREE.TextureLoader().load("assets/fish_"+id+"_"+view+".jpg");
+    t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=MAX_ANISO;
+    t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
+    viewTexCache[key]=t;
+  }
+  return viewTexCache[key];
 }
-function getAtlas(prefix){
-  if(!atlasCache[prefix])atlasCache[prefix]={
-    map:atlasTex("assets/"+prefix+".jpg",true),
-    normal:atlasTex("assets/"+prefix+"_n.jpg",false),
-    rough:atlasTex("assets/"+prefix+"_r.jpg",false)};
-  return atlasCache[prefix];
-}
-function getFishAtlas(id){
-  return getAtlas("atlas_fish_"+(id==="ca_barracuda"?"barracuda":id));
-}
-/* fin UV islands in atlas space (inset so island-edge background in
-   the source crops never lands on a fin): tail top, body fins bottom */
-var ATLAS_TAIL_UV=[0.865,0.56,0.955,0.94];
-var ATLAS_FIN_UV=[0.865,0.06,0.955,0.44];
-function remapUVIsland(geo,rect){
-  var uv=geo.attributes.uv;
-  for(var i=0;i<uv.count;i++)
-    uv.setXY(i,rect[0]+uv.getX(i)*(rect[2]-rect[0]),
-               rect[1]+uv.getY(i)*(rect[3]-rect[1]));
-  return geo;
-}
+function getTopTex(id){return getViewTex(id,"top")}
 /* lofted fish bodies: rings along the spine, UV u = tail->snout,
    v = belly->back, so painted markings land on the flank where they belong */
 var FISH_TYPES={
@@ -3699,52 +3665,41 @@ function profileAt(pts,t){
 function fishHeightAt(type,t){return profileAt(HEIGHT_PTS,t)*FISH_TYPES[type].depth}
 function fishWidthAt(type,t){return profileAt(WIDTH_PTS,t)*FISH_TYPES[type].width}
 var fishGeoCache={};
-function fishBodyGeo(type,atlas){
-  var key=type+(atlas?"-atlas":"");
-  if(fishGeoCache[key])return fishGeoCache[key];
-  var T=FISH_TYPES[type],rings=24,segs=atlas?24:18;
+function fishBodyGeo(type){
+  if(fishGeoCache[type])return fishGeoCache[type];
+  var T=FISH_TYPES[type],rings=24,segs=18;
   var positions=[],uvs=[],indices=[];
   for(var ri=0;ri<=rings;ri++){
     var t=ri/rings,x=t-0.5;
     var hh=fishHeightAt(type,t)/2,ww=fishWidthAt(type,t)/2;
     if(T.forehead&&t>0.78)hh*=1+ (t-0.78)*0.9; /* mahi bull forehead */
-    /* atlas: duplicate the dorsal seam vertex (si==segs) so v runs
-       0->1 around the circumference without interpolating backwards
-       across the whole atlas */
-    var siMax=atlas?segs:segs-1;
-    for(var si=0;si<=siMax;si++){
+    for(var si=0;si<segs;si++){
       var a=si/segs*Math.PI*2;
       var cy=Math.cos(a),sz=Math.sin(a);
       var y=cy*hh;
       var z=sz*ww*(1-0.22*Math.pow(Math.abs(cy),3)); /* dorsal ridge narrows */
       if(cy<-0.75)y*=0.94;                            /* flatter belly */
       positions.push(x,y,z);
-      if(atlas)uvs.push(0.008+t*0.804,(a-0.32*Math.sin(2*a))/(Math.PI*2));
-      else uvs.push(t,0.5+cy/2);
+      uvs.push(t,0.5+cy/2);
     }
   }
-  var stride=atlas?segs+1:segs;
   for(var r2=0;r2<rings;r2++)for(var s2=0;s2<segs;s2++){
-    var a0=r2*stride+s2,b0=r2*stride+(atlas?s2+1:(s2+1)%segs),
-        c0=(r2+1)*stride+s2,d0=(r2+1)*stride+(atlas?s2+1:(s2+1)%segs);
+    var a0=r2*segs+s2,b0=r2*segs+(s2+1)%segs,c0=(r2+1)*segs+s2,d0=(r2+1)*segs+(s2+1)%segs;
     indices.push(a0,c0,b0,b0,c0,d0);
   }
-  /* snout + peduncle caps; atlas cap centres sample the head/tail
-     atlas column so the fan reads as a dorsal->belly gradient */
-  var tailC=positions.length/3;positions.push(-0.515,0,0);
-  uvs.push(atlas?0.008:0,0.5);
-  var headC=positions.length/3;positions.push(0.515,-0.01,0);
-  uvs.push(atlas?0.812:1,atlas?0.5:0.46);
+  /* snout + peduncle caps */
+  var tailC=positions.length/3;positions.push(-0.515,0,0);uvs.push(0,0.5);
+  var headC=positions.length/3;positions.push(0.515,-0.01,0);uvs.push(1,0.46);
   for(var s3=0;s3<segs;s3++){
-    indices.push(tailC,atlas?s3+1:(s3+1)%segs,s3);
-    var base=rings*stride;
-    indices.push(headC,base+s3,base+(atlas?s3+1:(s3+1)%segs));
+    indices.push(tailC,(s3+1)%segs,s3);
+    var base=rings*segs;
+    indices.push(headC,base+s3,base+(s3+1)%segs);
   }
   var geo=new THREE.BufferGeometry();
   geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
   geo.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));
   geo.setIndex(indices);geo.computeVertexNormals();
-  fishGeoCache[key]=geo;return geo;
+  fishGeoCache[type]=geo;return geo;
 }
 function normalizeUV(geo){
   geo.computeBoundingBox();
@@ -3765,8 +3720,8 @@ function shapeGeo(pts,curve){
   return normalizeUV(new THREE.ShapeGeometry(sh,10));
 }
 var tailGeoCache={};
-function tailGeo(style,scale,atlas){
-  var key=style+scale+(atlas?"-atlas":"");
+function tailGeo(style,scale){
+  var key=style+scale;
   if(tailGeoCache[key])return tailGeoCache[key];
   var g;
   if(style==="lunate"){
@@ -3784,13 +3739,11 @@ function tailGeo(style,scale,atlas){
       [-0.12,-0.01,-0.13,-0.09],[-0.2,-0.19],[-0.15,-0.18,-0.06,-0.13],[0.01,-0.04]],true);
   }
   g.scale(scale,scale,1);
-  if(atlas)remapUVIsland(g,ATLAS_TAIL_UV);
   tailGeoCache[key]=g;return g;
 }
 var finGeoCache={};
-function finsGeo(type,atlas){
-  var key=type+(atlas?"-atlas":"");
-  if(finGeoCache[key])return finGeoCache[key];
+function finsGeo(type){
+  if(finGeoCache[type])return finGeoCache[type];
   var T=FISH_TYPES[type],parts=[];
   function tagFin(geo,val){
     var n=geo.attributes.position.count,arr=new Float32Array(n);
@@ -3831,8 +3784,7 @@ function finsGeo(type,atlas){
     pec.applyMatrix4(m);parts.push(tagFin(pec,side));
   });
   var geo=THREE.BufferGeometryUtils.mergeGeometries(parts);
-  if(atlas)remapUVIsland(geo,ATLAS_FIN_UV);
-  finGeoCache[key]=geo;return geo;
+  finGeoCache[type]=geo;return geo;
 }
 var eyeGeo=(function(){
   var g=new THREE.SphereGeometry(0.03,14,11);g.scale(1,1,0.55);return g;
@@ -4029,21 +3981,13 @@ function makeFish(id,depthBand){
   var g=new THREE.Group();
   var swim=swimStyleFor(id);
   var bend=makeBend(swim,type);
-  var atlas=ATLAS_IDS[id]?getFishAtlas(id):null;
-  var bodyMat;
-  if(atlas){ /* single atlas sample + normal/roughness, no triplanar */
-    bodyMat=addFishBend(new THREE.MeshStandardMaterial({
-      map:atlas.map,normalMap:atlas.normal,roughnessMap:atlas.rough,
-      roughness:1,metalness:0.14,envMapIntensity:0.95}),bend,0,"body");
-    bodyMat.normalScale.set(0.55,0.55);
-  }else{ /* painted-only kelp species: legacy folded UV + colour blend */
-    bodyMat=addFishBend(new THREE.MeshStandardMaterial({
-      map:getFishTex(id),roughness:0.3,metalness:0.14,envMapIntensity:0.95}),
-      bend,0,"body",{
-      dorsal:new THREE.Color(sp.col2).lerp(new THREE.Color(sp.col),0.25),
-      belly:new THREE.Color(sp.col).lerp(new THREE.Color(0xf2f4ee),0.72)});
-  }
-  var body=new THREE.Mesh(fishBodyGeo(type,!!atlas),bodyMat);
+  var bodyMat=addFishBend(new THREE.MeshStandardMaterial({
+    map:getFishTex(id),roughness:0.3,metalness:0.14,envMapIntensity:0.95}),bend,0,"body",{
+    dorsal:new THREE.Color(sp.col2).lerp(new THREE.Color(sp.col),0.25),
+    belly:new THREE.Color(sp.col).lerp(new THREE.Color(0xf2f4ee),0.72),
+    topTex:getViewTex(id,"top"),bottomTex:getViewTex(id,"bottom"),
+    headTex:getViewTex(id,"head")});
+  var body=new THREE.Mesh(fishBodyGeo(type),bodyMat);
   body.castShadow=true;g.add(body);
   /* individual variation: 3 tint variants per species + continuous
      per-fish tint/roughness, juvenile vs adult proportions */
@@ -4052,22 +3996,16 @@ function makeFish(id,depthBand){
     (0.52+variant*0.035+rand(-0.02,0.02))%1,
     rand(0.10,0.30),rand(0.52,0.66));
   bodyMat.color.copy(tint).lerp(new THREE.Color(0xffffff),0.55);
-  bodyMat.roughness=atlas?rand(0.85,1.15):rand(0.24,0.42);
+  bodyMat.roughness=rand(0.24,0.42);
   var finCol=new THREE.Color(sp.col2).lerp(new THREE.Color(sp.col),0.35)
     .offsetHSL(rand(-0.03,0.03),rand(-0.08,0.08),rand(-0.06,0.06));
-  var finMat=atlas?
-    addFishBend(new THREE.MeshStandardMaterial({
-      map:atlas.map,normalMap:atlas.normal,side:THREE.DoubleSide,
-      roughness:0.55,envMapIntensity:0.65}),bend,0,"fin"):
-    addFishBend(new THREE.MeshStandardMaterial({
-      color:finCol,map:finTex,transparent:true,alphaTest:0.1,side:THREE.DoubleSide,
-      roughness:0.5,envMapIntensity:0.65}),bend,0,"fin");
-  if(atlas){finMat.normalScale.set(0.4,0.4);
-    finMat.color.copy(tint).lerp(new THREE.Color(0xffffff),0.7);}
-  var fins=new THREE.Mesh(finsGeo(type,!!atlas),finMat);g.add(fins);
+  var finMat=addFishBend(new THREE.MeshStandardMaterial({
+    color:finCol,map:finTex,transparent:true,alphaTest:0.1,side:THREE.DoubleSide,
+    roughness:0.5,envMapIntensity:0.65}),bend,0,"fin");
+  var fins=new THREE.Mesh(finsGeo(type),finMat);g.add(fins);
   var tailMat=addFishBend(finMat.clone(),bend,-0.47,"tail");
   var tailPivot=new THREE.Group();tailPivot.position.x=-0.47;g.add(tailPivot);
-  var tail=new THREE.Mesh(tailGeo(T.tail,T.tailS,!!atlas),tailMat);
+  var tail=new THREE.Mesh(tailGeo(T.tail,T.tailS),tailMat);
   tailPivot.add(tail);
   /* eyes seated on the head where the texture socket is painted */
   var eyeT=0.865,eyeY=0.2*fishHeightAt(type,eyeT)/2;
@@ -4259,11 +4197,39 @@ var wildlife=[];
   ray.add(rayTail);
   ray.userData.body=rayBody;
   reg(ray,"Southern stingray","ray",new THREE.Vector3(9,-13.5,2),15,-13.5,0.07);
-  /* ---- wildlife: lofted bodies + UV atlas (same system as fish) ----
+  /* ---- wildlife redo: lofted bodies + generated flank renders ----
      Real 3D forms (not a thin fish body): per-kind loft profiles with
      round cross-sections, melon/beak, shaped dorsal + pectoral fins
-     and horizontal flukes, textured from the baked cylindrical atlas
-     (assets/atlas_wild_*.jpg) generated from the multi-angle renders. */
+     and horizontal flukes, mapped with generated lateral renders
+     cropped peduncle->snout / back->belly (assets/wild_*.jpg), the
+     same QA standard as the fish sheets. Painted canvas fallback. */
+  var wildTexCache={};
+  function wildTex(kind,fallback){
+    if(!wildTexCache[kind]){
+      var t=new THREE.TextureLoader().load("assets/wild_"+kind+".jpg",
+        undefined,undefined,function(){
+          if(fallback){t.image=fallback.image;t.needsUpdate=true}});
+      t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=MAX_ANISO;
+      t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
+      wildTexCache[kind]=t;
+    }
+    return wildTexCache[kind];
+  }
+  function wildViewTex(kind,view){
+    var key=kind+"_"+view;
+    if(!wildTexCache[key]){
+      var t=new THREE.TextureLoader().load("assets/wild_"+kind+"_"+view+".jpg");
+      t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=MAX_ANISO;
+      t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
+      wildTexCache[key]=t;
+    }
+    return wildTexCache[key];
+  }
+  function wildBlend(kind,back,belly){
+    return {dorsal:new THREE.Color(back),belly:new THREE.Color(belly),
+      topTex:wildViewTex(kind,"top"),bottomTex:wildViewTex(kind,"bottom"),
+      headTex:wildViewTex(kind,"head")};
+  }
   /* loft profiles: [t tail->snout, height, width, centreY] in body lengths */
   var CET_PROFILES={
     dolphin:[[0,0.055,0.045,0],[0.08,0.10,0.075,0],[0.22,0.19,0.13,0.005],
@@ -4296,29 +4262,28 @@ var wildlife=[];
     for(var ri=0;ri<=rings;ri++){
       var t=ri/rings,x=t-0.5;
       var hh=prof(t,1)/2,ww=prof(t,2)/2,cy0=prof(t,3);
-      for(var si=0;si<=segs;si++){ /* duplicate dorsal seam vertex */
+      for(var si=0;si<segs;si++){
         var a=si/segs*Math.PI*2,cy=Math.cos(a),sz=Math.sin(a);
         /* round cetacean cross-section, slightly keeled back,
            fuller belly — not a laterally-compressed fish */
         var y=cy0+cy*hh*(cy>0?1:0.96);
         var z=sz*ww*(1-0.10*Math.pow(Math.abs(cy),3));
         positions.push(x,y,z);
-        uvs.push(0.008+t*0.804,(a-0.32*Math.sin(2*a))/(Math.PI*2));
+        uvs.push(t,0.5+cy/2);
       }
     }
-    var stride=segs+1;
     for(var r2=0;r2<rings;r2++)for(var s2=0;s2<segs;s2++){
-      var a0=r2*stride+s2,b0=r2*stride+s2+1,
-          c0=(r2+1)*stride+s2,d0=(r2+1)*stride+s2+1;
+      var a0=r2*segs+s2,b0=r2*segs+(s2+1)%segs,
+          c0=(r2+1)*segs+s2,d0=(r2+1)*segs+(s2+1)%segs;
       indices.push(a0,c0,b0,b0,c0,d0);
     }
-    var tailC=positions.length/3;positions.push(-0.515,0,0);uvs.push(0.008,0.5);
+    var tailC=positions.length/3;positions.push(-0.515,0,0);uvs.push(0,0.5);
     var headC=positions.length/3;
-    positions.push(0.515,prof(1,3),0);uvs.push(0.812,0.5);
+    positions.push(0.515,prof(1,3),0);uvs.push(1,0.44);
     for(var s3=0;s3<segs;s3++){
-      indices.push(tailC,s3+1,s3);
-      var base=rings*stride;
-      indices.push(headC,base+s3,base+s3+1);
+      indices.push(tailC,(s3+1)%segs,s3);
+      var base=rings*segs;
+      indices.push(headC,base+s3,base+(s3+1)%segs);
     }
     var geo=new THREE.BufferGeometry();
     geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
@@ -4346,24 +4311,28 @@ var wildlife=[];
       bevelThickness:thick*0.7,bevelSize:thick*0.7,bevelSegments:1,
       curveSegments:10});
     geo.translate(0,0,-thick/2);
-    /* extrude UVs are shape coords: normalize into the atlas fin island */
-    var fuv=geo.attributes.uv;
-    for(var i=0;i<fuv.count;i++)
-      fuv.setXY(i,clamp(fuv.getX(i)/len,0,1),clamp(fuv.getY(i)/wid,0,1));
-    return remapUVIsland(geo,ATLAS_FIN_UV);
+    return geo;
   }
-  function makeShark(scale){
+  function sharkTexFn(back,belly){
+    return canvasTex(1024,512,function(g,w,h){
+      var grad=g.createLinearGradient(0,0,0,h);
+      grad.addColorStop(0,back);grad.addColorStop(0.44,back);
+      grad.addColorStop(0.58,belly);grad.addColorStop(1,belly);
+      g.fillStyle=grad;g.fillRect(0,0,w,h);
+      speckle(g,w,h,900,["rgba(30,42,48,0.35)","rgba(255,255,255,0.3)"],1,4,0.35);
+    });
+  }
+  function makeShark(back,belly,scale,tailCol,useRender){
     var grp=new THREE.Group();
     var bend=makeBend(SWIM_STYLES.carangiform,"slim");
     bend.amp.value=0.026;
-    var atlas=getAtlas("atlas_wild_shark");
     var bodyMat=addFishBend(new THREE.MeshStandardMaterial({
-      map:atlas.map,normalMap:atlas.normal,roughnessMap:atlas.rough,
-      roughness:1,metalness:0.08,envMapIntensity:0.9}),bend,0,"body");
-    bodyMat.normalScale.set(0.45,0.45);
+      map:useRender?wildTex("shark",sharkTexFn(back,belly)):sharkTexFn(back,belly),
+      roughness:0.38,metalness:0.08,envMapIntensity:0.9}),bend,0,"body",
+      useRender?wildBlend("shark",back,belly):null);
     var body=new THREE.Mesh(cetBodyGeo("shark"),bodyMat);
     body.castShadow=true;grp.add(body);
-    var finMat=addFishBend(new THREE.MeshStandardMaterial({map:atlas.map,
+    var finMat=addFishBend(new THREE.MeshStandardMaterial({color:tailCol,
       roughness:0.5,side:THREE.DoubleSide,envMapIntensity:0.65}),bend,0,"fin");
     /* triangular dorsal, second dorsal, pectorals, heterocercal tail */
     var dorsal=new THREE.Mesh(finGeo(0.20,0.17,0.35,0.012),finMat);
@@ -4395,24 +4364,39 @@ var wildlife=[];
     grp.scale.setScalar(scale);
     return grp;
   }
-  var shark=makeShark(2.35);
+  var shark=makeShark("#5d707c","#e6ecec",2.35,0x5a6a72,true);
   reg(shark,"Caribbean reef shark","shark",new THREE.Vector3(0,-10,-16),34,-10,0.045);
   /* nurse shark is a full species now (SPECIES.nurse) — no wildlife double */
+  function cetTex(kind){
+    return canvasTex(1024,512,function(g,w,h){
+      var grad=g.createLinearGradient(0,0,0,h);
+      if(kind==="orca"){grad.addColorStop(0,"#0b0e11");grad.addColorStop(0.52,"#11161a");
+        grad.addColorStop(0.62,"#e8ecec");grad.addColorStop(1,"#f4f6f6")}
+      else if(kind==="dolphin"){grad.addColorStop(0,"#4d6472");grad.addColorStop(0.45,"#7d97a4");
+        grad.addColorStop(0.62,"#c8d6da");grad.addColorStop(1,"#eef3f4")}
+      else{grad.addColorStop(0,"#2c3e4a");grad.addColorStop(0.5,"#42586a");
+        grad.addColorStop(0.68,"#7d8f9c");grad.addColorStop(1,"#aebcc2")}
+      g.fillStyle=grad;g.fillRect(0,0,w,h);
+      speckle(g,w,h,900,["rgba(255,255,255,0.25)","rgba(10,20,28,0.3)"],0.6,3,0.35);
+      if(kind==="orca"){
+        g.fillStyle="#f2f5f5";
+        g.beginPath();g.ellipse(w*0.845,h*0.40,42,17,-0.25,0,6.29);g.fill();
+      }
+    });
+  }
   function makeCetacean(kind,lenM){
     var grp=new THREE.Group();
     var bend=makeBend(SWIM_STYLES.carangiform,"slim");bend.amp.value=0.008;
-    var atlas=getAtlas("atlas_wild_"+kind);
     var mat=addFishBend(new THREE.MeshStandardMaterial({
-      map:atlas.map,normalMap:atlas.normal,roughnessMap:atlas.rough,
-      roughness:kind==="orca"?0.75:1,metalness:0.04,envMapIntensity:1.05}),
-      bend,0,"body");
-    mat.normalScale.set(0.4,0.4);
+      map:wildTex(kind,cetTex(kind)),
+      roughness:kind==="orca"?0.20:0.30,metalness:0.04,envMapIntensity:1.05}),
+      bend,0,"body",wildBlend(kind,
+        kind==="orca"?"#11161a":kind==="dolphin"?"#4d6472":"#2c3e4a",
+        kind==="orca"?"#f4f6f6":kind==="dolphin"?"#eef3f4":"#aebcc2"));
     var body=new THREE.Mesh(cetBodyGeo(kind),mat);
     body.castShadow=true;grp.add(body);
     var dark=kind==="orca"?0x11161a:kind==="dolphin"?0x5d7482:0x364c5c;
-    var finMat=new THREE.MeshStandardMaterial({map:atlas.map,roughness:0.38,
-      side:THREE.DoubleSide,envMapIntensity:0.85});
-    var darkMat=new THREE.MeshStandardMaterial({color:dark,roughness:0.38,
+    var finMat=new THREE.MeshStandardMaterial({color:dark,roughness:0.38,
       side:THREE.DoubleSide,envMapIntensity:0.85});
     var whiteMat=new THREE.MeshStandardMaterial({color:0xe8eef0,roughness:0.42,
       side:THREE.DoubleSide,envMapIntensity:0.8});
@@ -4459,7 +4443,7 @@ var wildlife=[];
       flukePivot.add(blade);
     });
     if(kind==="dolphin"){ /* beak + melon already in the loft profile */
-      var beak=new THREE.Mesh(new THREE.ConeGeometry(0.032,0.16,14),darkMat);
+      var beak=new THREE.Mesh(new THREE.ConeGeometry(0.032,0.16,14),finMat);
       beak.rotation.z=-Math.PI/2+0.06;beak.position.set(0.545,-0.058,0);
       beak.scale.set(1,1,0.78);grp.add(beak);
     }
@@ -5622,18 +5606,44 @@ function alignGunToHand(){
     .applyQuaternion(gun.quaternion).negate();
 }
 function assignVRHands(){
-  /* per handedness, prefer the source WITH a gamepad (the physical
-     controller) over a hand-tracking source; never trust slot order */
-  ["left","right"].forEach(function(hand){
-    var best=null,bestScore=-1;
-    grips.forEach(function(grip,i){
-      if(grip.userData.handedness!==hand)return;
-      var src=grip.userData.source;
-      var score=(src&&src.gamepad)?2:1;
-      if(score>bestScore){bestScore=score;best={grip:grip,ctrl:controllers[i]}}
+  /* Re-derive the mapping from the LIVE session every call (cheap):
+     three.js updates controller slot i from session.inputSources[i],
+     and that array reshuffles when hand-tracking sources come and go.
+     Trusting only the one-shot 'connected' events left vrHands
+     pointing at slots whose source had changed or vanished — the
+     hands then froze at a stale pose while the gun (reparented on
+     grip squeeze) still moved. Per handedness prefer the source WITH
+     a gamepad (the physical controller) over a hand-tracking source. */
+  var session=null;
+  try{session=renderer.xr.getSession()}catch(e){}
+  if(session&&session.inputSources){
+    ["left","right"].forEach(function(hand){
+      var best=null,bestScore=-1;
+      for(var i=0;i<session.inputSources.length&&i<grips.length;i++){
+        var src=session.inputSources[i];
+        if(!src||src.handedness!==hand)continue;
+        var score=src.gamepad?2:1;
+        if(score>bestScore){bestScore=score;
+          best={grip:grips[i],ctrl:controllers[i]};
+          grips[i].userData.handedness=hand;
+          controllers[i].userData.handedness=hand;
+          grips[i].userData.source=src;
+          controllers[i].userData.source=src;}
+      }
+      vrHands[hand]=best; /* null = no live source: rest pose, not frozen */
     });
-    if(best)vrHands[hand]=best;
-  });
+  }else{
+    ["left","right"].forEach(function(hand){
+      var best=null,bestScore=-1;
+      grips.forEach(function(grip,i){
+        if(grip.userData.handedness!==hand)return;
+        var src=grip.userData.source;
+        var score=(src&&src.gamepad)?2:1;
+        if(score>bestScore){bestScore=score;best={grip:grip,ctrl:controllers[i]}}
+      });
+      if(best)vrHands[hand]=best;
+    });
+  }
   if(vrHands.right&&gunState.held&&!loadAnim.active&&
      gun.parent!==vrHands.right.grip){
     vrHands.right.grip.add(gun);gun.add(rightHand);
@@ -5650,11 +5660,24 @@ function assignVRHands(){
    instead of tracking wildly; bring it back in front and it returns.
    No live pose (controller asleep/unpaired) = hand rests at a default
    forward position, watch readable on the left wrist. */
+/* Hand orientation comes from the TARGET-RAY space (ctrl), never the
+   grip space. Grip-space axes are not "forward/up": -Z runs along the
+   handle out past the thumb and +Y back along the arm, so mapping the
+   hand model (fingers +X, back of hand +Y, forearm -X) onto grip axes
+   put the forearms ahead of the face with fingers pointing back at
+   the diver. Target-ray axes are unambiguous (-Z = where the
+   controller points, +Y up — the same space that aims the gun
+   correctly): fingers +X -> -Z (forward, away from the face), back
+   of hand +Y -> up (watch readable on the left wrist), forearm -X ->
+   +Z (trailing back toward the body, under the eyes). Position still
+   comes from the grip pose (centre of the fist). */
 var HAND_ORIENT_Q=new THREE.Quaternion()
   .setFromEuler(new THREE.Euler(0.12,Math.PI/2,0));
 function gripPoseLive(side){
   var h=vrHands[side];
-  return !!(h&&h.grip&&h.grip.position.lengthSq()>0.0004);
+  if(!h||!h.grip||h.grip.visible===false)return false;
+  return h.grip.position.lengthSq()>0.0004||
+    !!(h.ctrl&&h.ctrl.position.lengthSq()>0.0004);
 }
 function placeHandInZone(hand,side,dt){
   var head=new THREE.Vector3();headWorldPos(head);
@@ -5666,15 +5689,20 @@ function placeHandInZone(hand,side,dt){
   var pos=new THREE.Vector3(),quat=new THREE.Quaternion();
   if(gripPoseLive(side)){
     vrHands[side].grip.getWorldPosition(pos);
-    vrHands[side].grip.getWorldQuaternion(quat);
+    /* orientation from target-ray space (see HAND_ORIENT_Q note) */
+    vrHands[side].ctrl.getWorldQuaternion(quat);
     quat.multiply(HAND_ORIENT_Q);
   }else{
-    /* fallback rest position in front of the face */
+    /* fallback rest position in front of the face, fingers forward and
+       forearms trailing back toward the body. lookAt(eye=origin,
+       target=fwd) gives +Z=-fwd, so hand +X (fingers) -> -Z -> +fwd.
+       The old code looked at -fwd, which flipped the rest hands 180
+       degrees: arms ahead of the face, fingers pointing at the diver. */
     pos.copy(head).addScaledVector(fwd,0.55)
       .addScaledVector(right,side==="left"?-0.28:0.28);
     pos.y-=0.26;
     quat.setFromRotationMatrix(new THREE.Matrix4()
-      .lookAt(new THREE.Vector3(),fwd.clone().negate(),new THREE.Vector3(0,1,0)));
+      .lookAt(new THREE.Vector3(),fwd,new THREE.Vector3(0,1,0)));
     quat.multiply(new THREE.Quaternion()
       .setFromEuler(new THREE.Euler(0.4,Math.PI/2,0)));
   }
@@ -5701,6 +5729,7 @@ function placeHandInZone(hand,side,dt){
 var supportBlend=0;
 function updateVRHands(dt,vr){
   if(!state.inVR)return;
+  assignVRHands(); /* live-session slot mapping, every frame */
   placeHandInZone(leftHand,"left",dt);
   /* two-hand hold: left hand brought to the fore-stock supports the
      barrel — hand settles under it, watch up in the lower-left
@@ -5741,6 +5770,13 @@ function updateVRHands(dt,vr){
       rightHand.rotation.set(0,0,-0.32);
     }else if(vrHands.right&&gun.parent!==vrHands.right.grip&&!loadAnim.active){
       vrHands.right.grip.add(gun);applyGearVisual();alignGunToHand();
+    }
+    /* right hand rides the gun handle whenever the gun is held —
+       fingers along the barrel, forearm trailing back to the body */
+    if(rightHand.parent!==gun&&!loadAnim.active){
+      gun.add(rightHand);
+      rightHand.position.set(-0.205,-0.115,0.012);
+      rightHand.rotation.set(0,0,-0.32);
     }
   }else{
     placeHandInZone(rightHand,"right",dt);
@@ -6260,11 +6296,11 @@ $("dlReadme").addEventListener("click",function(){
     "- Northeast pack (never mixed with Caribbean/SoCal): New England Boulder Reef (temperate_rocky, 4-16 m) and Northeast Wreck & Pilings (6-18 m) hold only striped bass (schooling, slot 71-79 cm) and tautog (wedged in holes, 2-10 m). No reef shark, ray or turtle up there.\n"+
     "- New species rules (Florida/Northeast, simplified): cero no min/bag 15, gag 61 cm/bag 1 May-Dec, king 61 cm/bag 2, nurse protected, permit 28 cm/bag 2, red grouper 51 cm/bag 2, striper slot/bag 1, tautog 41 cm/bag 4. Soft-flesh cero/king tear out; gag/tautog wedge with gill plates flared; big gag/red grouper steal speared fish like black grouper; nurse mouths the stringer low.\n\n"+
     "## Fish texture credits\n"+
-    "Kelp perch (Steve Lonhart/MBNMS PD, File:Brachyistius frenatus.jpg) and yellowtail snapper (Dwayne Meadows/NOAA PD, File:Ocyurus chrysurus.jpg): flanks cropped from verified photos, UV atlases baked from them (perch side-only; yellowtail plus generated top/bottom/head). French grunt atlas baked side-only from its generated flank. All other converted fish (barracuda, black grouper, rainbow parrotfish, mutton snapper, wahoo, calico bass, French grunt, mangrove snapper, hogfish, mahi, yellowfin tuna, amberjack, white seabass, sheephead, lionfish, cabezon, queen triggerfish, cubera snapper, African pompano, lingcod, cero, gag, king mackerel, nurse shark, permit, red grouper, striped bass, tautog): clean generated multi-angle renders (side/top/bottom/head), whole head-to-tail with margin, edge-smeared so no background lands in the UV flank (photo cutout masking failed on camouflaged/reflective species). Granite/limestone/coral-rock/rippled-sand textures: generated sheet cropped + mirror-tiled. Reef/kelp-camo wetsuit, glove back/palm and watch-strap textures: generated reference renders cropped/mapped onto arms and hands. "+
+    "Kelp perch (Steve Lonhart/MBNMS PD, File:Brachyistius frenatus.jpg) and yellowtail snapper (Dwayne Meadows/NOAA PD, File:Ocyurus chrysurus.jpg): cropped from verified photos. All other fish flanks (barracuda, black grouper, rainbow parrotfish, mutton snapper, wahoo, calico bass, French grunt, mangrove snapper, hogfish, mahi, yellowfin tuna, amberjack, white seabass, sheephead, lionfish, cabezon, queen triggerfish, cubera snapper, African pompano, lingcod, cero, gag, king mackerel, nurse shark, permit, red grouper, striped bass, tautog): clean generated multi-angle renders (side/top/bottom/head), whole head-to-tail with margin, edge-smeared so no background lands in the UV flank (photo cutout masking failed on camouflaged/reflective species). Granite/limestone/coral-rock/rippled-sand textures: generated sheet cropped + mirror-tiled. Reef/kelp-camo wetsuit, glove back/palm and watch-strap textures: generated reference renders cropped/mapped onto arms and hands. "+
     "Seabed/reef/teak PBR: Poly Haven CC0.\n\n"+
     "## Files\n- `index.html` — the whole game (classic script, no build step)\n"+
     "- `assets/three.min.js` — three.js classic build (global THREE)\n"+
-    "- `assets/atlas_fish_*.jpg` / `assets/atlas_wild_*.jpg` — baked UV atlases (1024 albedo + 512 normal + 256 roughness) for 32 species + dolphin/orca/humpback/reef shark; `assets/fish_*.jpg` — source flank/view textures (legacy painted-only kelp species + fallback); `assets/rock_granite.jpg`, `assets/rock_limestone.jpg`, `assets/rock_coral.jpg`, `assets/sand_ripple.jpg` — generated rock/sand textures; `assets/camo_wetsuit.jpg`, `assets/glove_back.jpg`, `assets/glove_palm.jpg`, `assets/watch_camo.jpg` — camo arm/glove/watch textures; `assets/*_diff/nor/rough.jpg` — PBR sets\n";
+    "- `assets/fish_*.jpg` — flank textures; `assets/rock_granite.jpg`, `assets/rock_limestone.jpg`, `assets/rock_coral.jpg`, `assets/sand_ripple.jpg` — generated rock/sand textures; `assets/camo_wetsuit.jpg`, `assets/glove_back.jpg`, `assets/glove_palm.jpg`, `assets/watch_camo.jpg` — camo arm/glove/watch textures; `assets/*_diff/nor/rough.jpg` — PBR sets\n";
   download("README.md",new Blob([md],{type:"text/markdown"}));
 });
 
@@ -8432,35 +8468,6 @@ if(VIEW)setTimeout(function(){
       f.group.scale.setScalar(L);
     });
     wildlife.forEach(function(w){w.group.visible=false});
-  }else if(VIEW==="atlas"||VIEW==="atlas_top"||VIEW==="atlas_bottom"||VIEW==="atlas_front"){
-    /* UV atlas QA: converted species posed in a row, camera broadside /
-       above / below / head-on to check flank, dorsal, belly, snout */
-    var aTop=VIEW==="atlas_top",aBot=VIEW==="atlas_bottom",aFront=VIEW==="atlas_front";
-    rig.position.set(0,aTop?0.5:aBot?-11.5:-6,10.5);player.yaw=0;
-    player.pitch=aTop?-0.85:aBot?0.85:-0.02;
-    gun.visible=false;leftHand.visible=false;rightHand.visible=false;
-    var aids=["sheephead","hogfish","mahi","striper","nurse","orca"];
-    aids.forEach(function(id){
-      if(id!=="orca"&&!fishList.some(function(f){return f.id===id}))
-        makeFish(id,[-SPECIES[id].depth[1],-SPECIES[id].depth[0]]);
-    });
-    var aseen={};
-    fishList.forEach(function(f){
-      var idx=aids.indexOf(f.id);
-      if(idx<0||aseen[f.id]){f.group.visible=false;return}
-      aseen[f.id]=true;f.group.visible=true;
-      f.group.position.set(-7.5+idx*3,-6.2,-2);
-      f.group.rotation.set(0,aFront?Math.PI/2:0,0);
-      f.state="posed";f.flee=0;
-      f.group.scale.setScalar(1.6);
-    });
-    wildlife.forEach(function(w){
-      if(w.kind!=="orca"){w.group.visible=false;return}
-      w.center.set(7.5,-6.2,-2);w.radius=0.01;w.y=-6.2;w.speed=0;
-      w.group.position.copy(w.center);
-      w.group.rotation.set(0,aFront?Math.PI/2:0,0);
-      w.group.scale.setScalar(2.6);
-    });
   }else if(VIEW==="gun"||VIEW==="hands"){
     rig.position.set(2,-8.2,8.5);player.yaw=0.4;player.pitch=-0.16;
     gun.position.copy(gunFlatPos);
