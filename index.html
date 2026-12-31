@@ -1,4 +1,83 @@
 <!doctype html>
+<!--
+================================================================================
+SPEARO: BLUE WATER WebXR — Quest 3 freedive spearfishing (single-file game)
+================================================================================
+WHAT THIS IS
+  One self-contained index.html + assets/ (three.min.js classic build,
+  generated fish/wildlife texture sheets, PBR environment textures).
+  No build step, no modules, no server. Deployed to GitHub Pages
+  (shnavid/spearfishing-webxr, push to main auto-deploys) and mirrored
+  as a Muse web artifact. Desktop/touch fallback runs the full game.
+
+ARCHITECTURE (search the section banners, e.g. "===== fish =====")
+  data            SPOTS, GEARS, SPECIES (42), WILDLIFE_SP, SETTINGS
+  weighting       buoyancy model: body/lead/wetsuit -> neutral depth
+  renderer/scene  three.js, dome, fog, lights, dynamic resolution
+  terrain & reef  analytic terrainH(x,z) + instanced scatter; the SAME
+                  analytic colliders drive hold/push-off/body collision
+  fish            lofted bodies, triplanar multi-view textures, shader
+                  body-bend, per-species behavior in updateFish()
+  speargun+hands  gun model, HANDS ONLY (no arms), jointed glove fingers
+  shaft / fight   shaft ballistics, verlet shooting line, hit zones,
+                  fight/tear-out/dispatch, depredation
+  player & input  inertia swim integrator, breath model, duck-dive gate
+  WebXR           controller slots, hand placement, VR panels/menus
+  simulation      updateFish (incl. wildlife circuits), updateShot,
+                  targeting/readout, legality, band loading, animate()
+
+OWNER DESIGN DECISIONS — DO NOT REVERT WITHOUT AN OWNER VERDICT
+  * Fish textures: TRIPLANAR multi-view blending (flank/top/bottom/head
+    sheets in assets/fish_<id>*.jpg, wild_<kind>*.jpg) beat the baked
+    UV-atlas experiment in-headset (atlas looked worse; owner ordered
+    revert, assets kept). atlas_*.jpg files are legacy, unused.
+  * HANDS ONLY, no forearms/arms: arms locked to hands like sticks and
+    blocked the view. Watch straps over the LEFT glove cuff.
+  * Seated play assumed; eye height calibrated to the waterline so
+    standing/sitting never moves the virtual eyes.
+  * No modes, no money/prices-as-economy, no fines. Individual settings
+    (breath seconds, spookiness, clarity, wildlife, auto-reload ON by
+    default, weighting) chosen at start or in the VR menu.
+  * Wildlife (dolphin/orca/whale/shark/turtle/ray) is NOT a separate
+    entity type: same hit zones, blood, fight, tear-out, dispatch and
+    legality readout as fish; size drives consequences (drag/gun rip).
+  * Legality is location/season/size/bag dependent and shown BEFORE the
+    shot in the peripheral target readout (species/size/distance/legal).
+  * DUCK DIVE = look well down AND pull LEFT stick down, together.
+    Nothing else submerges the eyes; breath starts on submersion.
+  * Controls: RIGHT stick swim fwd/back (gaze) + strafe; LEFT stick
+    turn + lift; right trigger fire; A/X equalize; right stick click
+    torch; B/Y tap reload, hold = pause menu; menu button = settings;
+    right grip holds/draws the gun; left grip+pull-to-chest loads bands.
+  * Notices are rationed: small, translucent, lower corners of view,
+    never over the aim point; routine chatter dropped while aiming.
+  * Fish reaction has inertia: startle delay + flee ramp + acceleration
+    caps. Shaft flies full ballistics (drag, planing gravity drop,
+    line limit) until floor/hang; it never vanishes mid-flight.
+
+INVARIANTS / GOTCHAS (each cost a playtest round)
+  * Fish forward is +X (head), tail -X; orient with lookAt(dir) then
+    rotateY(-PI/2). Flank/top/bottom sheets are head-RIGHT (u: tail->
+    snout). Body-bend wave must travel head->tail: sin(phase + x*wave);
+    the minus sign reads as swimming backwards.
+  * WebXR: create FOUR controller slots or a late-waking controller /
+    hand-tracking source starves a real controller of a slot (the
+    "invisible left hand" bug). Re-derive handedness mapping from the
+    live session every frame; inputSources reshuffle.
+  * Hand orientation from TARGET-RAY space, never grip space (grip axes
+    put hands ahead of the face, fingers pointing at the diver).
+    Position from grip pose. Controllers parented to camOffset so the
+    eye-height correction applies to hands/gun too.
+  * Never zero camera.rotation in VR; the XR pose lives there and
+    headForward() reads pitch from it.
+  * Settings change only at start/menu — thumbsticks never change them.
+  * Rocks/structure are solid (analytic colliders); caverns enterable.
+
+QA: ?view=fish|newfish|wildlife|gun|hands|watch|surface|waterline|kelp|
+    cave|wreck|night|... poses scenes for screenshots. window.__spearo
+    exposes live systems for automated probes. See README.md / DESIGN.md.
+================================================================================
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -38,16 +117,18 @@
     background:#fff;transform:translate(-50%,-50%)}
   #reticle.lock{border-color:#5eead4;box-shadow:0 0 14px rgba(94,234,212,.8)}
   #reticle.bad{border-color:#fb7185;box-shadow:0 0 14px rgba(251,113,133,.8)}
-  #target{position:absolute;left:50%;top:calc(50% + 26px);transform:translateX(-50%);text-align:center;
-    background:rgba(3,26,36,.66);border:1px solid rgba(140,220,235,.3);border-radius:10px;padding:6px 14px;
-    font-size:14px;font-weight:650;white-space:nowrap;backdrop-filter:blur(6px)}
-  #target small{display:block;font-size:11px;color:#a9d6de;font-weight:600}
+  /* notices live at the periphery, small and translucent — never over
+     the aim point or the fish being aimed at (owner playtest) */
+  #target{position:absolute;right:10px;bottom:118px;text-align:right;
+    background:rgba(3,26,36,.42);border:1px solid rgba(140,220,235,.22);border-radius:8px;padding:5px 9px;
+    font-size:12px;font-weight:650;white-space:nowrap;backdrop-filter:blur(4px);opacity:.92}
+  #target small{display:block;font-size:10.5px;color:#a9d6de;font-weight:600}
   #target .legal{color:#5eead4}#target .illegal{color:#fb7185}
-  #toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);max-width:min(92vw,560px);text-align:center;
-    background:rgba(3,26,36,.78);border:1px solid rgba(94,234,212,.45);border-radius:12px;padding:10px 18px;
-    font-size:16px;font-weight:700;opacity:0;transition:opacity .25s;backdrop-filter:blur(8px)}
-  #toast small{display:block;font-size:12px;color:#a9d6de;font-weight:600;margin-top:2px}
-  #tensionWrap{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);width:min(70vw,340px);text-align:center}
+  #toast{position:absolute;left:10px;bottom:118px;max-width:min(62vw,300px);text-align:left;
+    background:rgba(3,26,36,.42);border:1px solid rgba(94,234,212,.28);border-radius:8px;padding:6px 9px;
+    font-size:12.5px;font-weight:700;opacity:0;transition:opacity .25s;backdrop-filter:blur(4px)}
+  #toast small{display:block;font-size:10.5px;color:#a9d6de;font-weight:600;margin-top:1px}
+  #tensionWrap{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:min(56vw,260px);text-align:center;opacity:.85}
   #tensionWrap .k{font-size:10px;letter-spacing:.18em;color:#fda4af;font-weight:800}
   #tensionBar{height:9px;background:rgba(255,255,255,.15);border-radius:6px;overflow:hidden}
   #tensionFill{height:100%;width:0;background:linear-gradient(90deg,#facc15,#ef4444)}
@@ -157,7 +238,7 @@
       <div class="trow"><button class="tbtn" id="tPush">PUSH<br>OFF</button></div>
     </div>
     <div class="tcol" style="align-items:flex-end">
-      <div class="trow"><button class="tbtn" id="tBreathe">BREATHE</button><button class="tbtn" id="tDive" title="Touch fallback — in VR, look down and swim to duck-dive">DIVE ↓<br><small>touch only</small></button></div>
+      <div class="trow"><button class="tbtn" id="tBreathe">BREATHE</button><button class="tbtn" id="tDive" title="Touch fallback — in VR, look down + left stick down to duck-dive">DIVE ↓<br><small>touch only</small></button></div>
       <div class="trow"><button class="tbtn" id="tLoad">LOAD /<br>GRAB</button><button class="tbtn" id="tAttract">ATTRACT<br>FISH</button></div>
       <div class="trow"><button class="tbtn" id="tEq">EQUAL-<br>IZE</button><button class="tbtn" id="tGrab">HOLD<br>ROCK</button></div>
       <div class="trow"><button class="tbtn" id="tGun">RELEASE<br>GUN</button><button class="tbtn" id="tKnife">KNIFE</button></div>
@@ -253,8 +334,9 @@
 
     <div class="card"><h2>Quest controls — read this first</h2>
       <p class="note" style="margin-bottom:10px">At the surface your eyes sit about 10&nbsp;cm above the water, head right at the
-        waterline. <b>Look where you want to go, then push the right stick up</b> — looking down and pushing forward duck-dives you
-        down-forward automatically; looking up swims you to the surface. No dive button needed. Movement has real water inertia: speed builds with fin thrust,
+        waterline. <b>To duck-dive: look down and pull the LEFT stick down, together.</b> Until both happen your eyes stay
+        floating above the water — look down all you like to read the floor, and no breath-hold starts. Underwater, look
+        where you want to go and push the right stick up to swim there; looking up swims you to the surface. Movement has real water inertia: speed builds with fin thrust,
         releasing the stick glides you a few metres, and turns lag your heading. Left-stick turning is smooth by default
         (snap 30° remains a comfort option). This same panel appears in the headset when you enter VR
         (press <b>B / Y</b> to dismiss it; the <b>menu (three-lines) button</b> pulls up spot/breath/spookiness/wildlife/weight settings — thumbsticks never change them).</p>
@@ -288,7 +370,7 @@
         <b>Fish on the line:</b> hold either grip to reel, easing off if tension maxes; close in, then hold the left trigger to dispatch and string it.
         Big fish (tuna, amberjack, cubera, wahoo) run hard and far and drag you and your float; the soft nylon line sags, drifts and can
         <b>wrap around rocks and oil-rig legs</b> — ease off and swim around to unwrap, or it can saw through.
-        <b>Target readout:</b> point the gun at any animal and a readout under your aim shows its species,
+        <b>Target readout:</b> point the gun at any animal and a small readout at the lower-right edge of your view shows its species,
         estimated length and weight, distance from you, and <b>LEGAL or ILLEGAL to shoot here</b> — legality
         depends on the spot: no-take MPA, region regs, season, size/slot and bag. No fines; illegal takes are
         marked in the catch log.
@@ -335,8 +417,8 @@
     </div>
     <div class="cols">
       <div class="card"><h2>Quest controllers — every input</h2><table>
-        <tr><td>Right stick</td><td><b>Swim forward/back in the direction you are looking</b> (pitch included — look down + push up = duck-dive) · left/right <b>slides sideways</b> (strafe)</td></tr>
-        <tr><td>Left stick</td><td>Left/right <b>turns</b> your head/body (smooth; snap 30° comfort option) · up/down <b>lift</b> — rise/sink</td></tr>
+        <tr><td>Right stick</td><td><b>Swim forward/back in the direction you are looking</b> (pitch included underwater; horizontal at the surface) · left/right <b>slides sideways</b> (strafe)</td></tr>
+        <tr><td>Left stick</td><td>Left/right <b>turns</b> your head/body (smooth; snap 30° comfort option) · up/down <b>lift</b> — rise/sink · <b>at the surface, look down + pull left stick down = duck-dive</b> (the only way under)</td></tr>
         <tr><td>Right trigger</td><td>Fire the speargun (underwater, bands loaded, gun in hand)</td></tr>
         <tr><td>Right grip squeeze / release</td><td><b>Hold the gun</b> while squeezed. Release = gun floats right beside your body at your depth, both hands free; <b>press the right grip and it draws to your hand</b> and locks in. A live fish can drag a released gun away</td></tr>
         <tr><td>Left hand to hip + left grip</td><td>Draw / sheath the <b>knife</b> in your left hand — brain fish, or hold left trigger near a tangled line to cut free</td></tr>
@@ -346,8 +428,8 @@
         <tr><td>Left grip hold + stick</td><td>Fish-attraction radial menu underwater (away from rock): stick up call/grunt, right flasher, down sanding, left chum; release grip to use it</td></tr>
         <tr><td>Left trigger (hold)</td><td>Load bands automatically (fallback) · grab / dispatch / string a reeled-in fish</td></tr>
         <tr><td>Left trigger (tap)</td><td>Photograph the animal in your sights</td></tr>
-        <tr><td>Point the gun</td><td><b>Target readout</b> under your aim: species, estimated length/weight, distance, and <b>LEGAL / ILLEGAL to shoot here</b> (MPA, region regs, season, size/slot, bag)</td></tr>
-        <tr><td>A / X</td><td>A and X = <b>equalize ears</b>. Duck-dive and surfacing are automatic: look down/up and swim</td></tr>
+        <tr><td>Point the gun</td><td><b>Target readout</b> at the lower-right edge of your view (never over the animal): species, estimated length/weight, distance, and <b>LEGAL / ILLEGAL to shoot here</b> (MPA, region regs, season, size/slot, bag)</td></tr>
+        <tr><td>A / X</td><td>A and X = <b>equalize ears</b>. Duck-dive = look down + left stick down; surfacing = swim up</td></tr>
         <tr><td>B / Y (tap)</td><td>Full reload — shaft + bands (auto-reload on by default)</td></tr>
         <tr><td>B / Y (hold 1 s)</td><td>Pause — opens menu with Resume / Exit dive</td></tr>
         <tr><td>Left stick click</td><td>Equalize your ears</td></tr>
@@ -359,7 +441,7 @@
         <tr><td>Space / C</td><td>Rise / sink · Shift = hard kick</td></tr>
         <tr><td>F or click</td><td>Fire · hold R to reel</td></tr>
         <tr><td>Hold B</td><td>Breathe up at the surface (stop in the green zone)</td></tr>
-        <tr><td>V</td><td>Desktop fallback: duck-dive / surface (in VR it's automatic — look down/up and swim)</td></tr>
+        <tr><td>V</td><td>Desktop fallback: duck-dive / surface (in VR: look down + left stick down)</td></tr>
         <tr><td>Hold L / G</td><td>Load bands / hold solid rock or pick up, dispatch &amp; string fish. While holding, <b>W A S D + Space/C drags/pulls/pushes</b> your body</td></tr>
         <tr><td>Y / PUSH OFF</td><td>Open-palm push off the nearest solid surface (rock/coral/wreck/rig/piling) — sand gives way</td></tr>
         <tr><td>X · K</td><td>Release / grab the speargun (it floats beside your body) · draw/sheath knife (hold K near tangled line to cut)</td></tr>
@@ -399,7 +481,7 @@
         SpearFactor's California beginner's guide and kelp-forest primer. Granite, limestone, coral-encrusted rock
         and rippled-sand textures are likewise generated, mirror-tiled seamless. The reef/kelp-camo
         wetsuit, glove back/palm and watch-strap textures are also generated
-        reference renders, cropped and mapped onto the arms/hands. Full file links are
+        reference renders, cropped and mapped onto the gloved hands (hands only, no arms). Full file links are
         in the README download. Seabed/reef/teak: Poly Haven CC0.</p>
     </div>
     <div class="card"><h2>GitHub sync</h2>
@@ -565,9 +647,9 @@ function syncSettings(){
     noBlackout:!SETTINGS.blackout};
 }
 var GEARS=[
- {id:"pole",name:"Pole spear",sub:"Short range, fast reload",range:4.5,speed:16,reload:0.7,scale:0.8,band:0x334155},
- {id:"reef110",name:"Teak reef gun 110",sub:"The all-rounder",range:7.5,speed:24,reload:1.6,scale:1,band:0x1d4ed8},
- {id:"blue140",name:"Bluewater gun 140",sub:"Long range, heavy shaft",range:11,speed:32,reload:2.6,scale:1.28,band:0xb91c1c}
+ {id:"pole",name:"Pole spear",sub:"Short range, fast reload",range:4.5,speed:16,reload:0.7,scale:0.8,band:0x334155,line:8},
+ {id:"reef110",name:"Teak reef gun 110",sub:"The all-rounder",range:7.5,speed:24,reload:1.6,scale:1,band:0x1d4ed8,line:24},
+ {id:"blue140",name:"Bluewater gun 140",sub:"Long range, heavy shaft",range:11,speed:32,reload:2.6,scale:1.28,band:0xb91c1c,line:34}
 ];
 /* Behavior parameters from spearfishing research (design estimates):
    burst = relative speed (wahoo 1.0), spook = flight distance m from a
@@ -846,17 +928,32 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function lerp(a,b,t){return a+(b-a)*t}
 function rand(a,b){return a+Math.random()*(b-a)}
 function fmt(n){return Math.round(n).toLocaleString("en-US")}
-var toastTimer=null;
-function toast(msg,sub){var t=$("toast");t.innerHTML=msg+(sub?"<small>"+sub+"</small>":"");
+var toastTimer=null,lastToastMsg="",lastToastAt=-99,lastHintAt=-99;
+/* Notices are rationed (owner playtest: they covered the fish):
+   small, translucent, peripheral, short-lived; duplicates suppressed;
+   routine chatter dropped entirely while aiming at an animal —
+   only safety/catch-critical messages break through. */
+var TOAST_ESSENTIAL=/illegal|landed|tore|snapped|ripped|blackout|barotrauma|depredat|swallowed|raided|threat|incoming|wedged|cut through|tangled|revived|died|bite|MPA|paused|resumed|dragging|taking you|stuck|hanging/i;
+function toast(msg,sub){
+  var now=(typeof elapsed!=="undefined"?elapsed:0);
+  var aiming=typeof targetFish!=="undefined"&&targetFish&&
+    typeof shot!=="undefined"&&shot.state==="loaded";
+  if(aiming&&!TOAST_ESSENTIAL.test(msg))return;
+  if(msg===lastToastMsg&&now-lastToastAt<7)return;
+  lastToastMsg=msg;lastToastAt=now;
+  var t=$("toast");t.innerHTML=msg+(sub?"<small>"+sub+"</small>":"");
   t.style.opacity=1;clearTimeout(toastTimer);
-  toastTimer=setTimeout(function(){t.style.opacity=0},3400);
+  toastTimer=setTimeout(function(){t.style.opacity=0},2400);
   if(typeof showVRToast==="function")showVRToast(msg,sub);}
-/* contextual hints: full explanation the first two times an action matters,
-   then a short reminder (or silence) once it is learned */
+/* contextual hints: full explanation the first time, then a short
+   reminder; at most one hint every few seconds */
 var hintCounts={},hintCooldown={};
 function hint(id,title,sub,shortTitle){
+  var now=(typeof elapsed!=="undefined"?elapsed:0);
   hintCounts[id]=(hintCounts[id]||0)+1;
-  if(hintCounts[id]<=2)toast(title,sub);
+  if(now-lastHintAt<2.6&&hintCounts[id]>1)return;
+  lastHintAt=now;
+  if(hintCounts[id]<=1)toast(title,sub);
   else if(shortTitle)toast(shortTitle,"");
 }
 
@@ -1285,6 +1382,10 @@ var teakPhoto=photoTex("assets/teak_diff.jpg",1,true,woodTex);
 var camoTex=photoTex("assets/camo_wetsuit.jpg",1.7,true,suitTex);
 var gloveBackTex=photoTex("assets/glove_back.jpg",1,true,gloveTex);
 var glovePalmTex=photoTex("assets/glove_palm.jpg",1,true,gloveTex);
+/* generated seamless material scans for the hands-only glove:
+   reef-camo neoprene (back/cuff) + black stippled grip (palm/fingers) */
+var gloveCamoTex=photoTex("assets/glove_camo_tex.jpg",1.6,true,gloveBackTex);
+var gloveGripTex=photoTex("assets/glove_grip_tex.jpg",2.4,true,glovePalmTex);
 var watchCamoTex=photoTex("assets/watch_camo.jpg",1,true,camoTex);
 teakPhoto.repeat.set(1.8,1.8);teakPhoto.offset.set(0.08,0.34);
 /* generated speargun textures: oiled teak laminate + carbon weave */
@@ -3848,7 +3949,7 @@ function addFishBend(mat,uniforms,offset,kind,blend){
     var body="#include <begin_vertex>\n"+
       "{float bx=position.x+uBendOff;"+
       "float bw=pow(clamp(0.58-bx,0.0,1.0),uStiff);"+
-      "transformed.z+=sin(uPhase-bx*uWave)*uAmp*bw;";
+      "transformed.z+=sin(uPhase+bx*uWave)*uAmp*bw;" /* wave travels head->tail: forward thrust */;
     if(kind==="body"){
       body+=/* breathing: lower jaw drops open at the snout */
         "float jawW=smoothstep(0.30,0.50,position.x)*"+
@@ -3862,7 +3963,7 @@ function addFishBend(mat,uniforms,offset,kind,blend){
     }else if(kind==="fin"){
       body+=/* dorsal/anal undulation travelling along the fin */
         "if(abs(aFin)<0.5){transformed.z+="+
-        "sin(uPhase-position.x*10.0)*uFinAmp*abs(position.y);}"+
+        "sin(uPhase+position.x*10.0)*uFinAmp*abs(position.y);}"+
         /* pectoral sculling / folding around the fin base pivot */
         "else{vec3 pivot=vec3(0.26,uPecY,aFin*uPecZ);"+
         "vec3 rel=transformed-pivot;"+
@@ -3956,7 +4057,7 @@ function updateFishAnim(f,dt,ctx){
     amp*=0.22; /* stiff cetacean body, fluke does the work */
   f.bend.phase.value=f.beatPhase;
   f.bend.amp.value=lerp(f.bend.amp.value,amp,clamp(dt*5,0,1));
-  if(f.tail)f.tail.rotation.y=Math.sin(f.beatPhase+2.15)*
+  if(f.tail)f.tail.rotation.y=Math.sin(f.beatPhase-2.15)* /* in phase with body wave at peduncle */
     (ctx.quiver>0?0.22*ctx.quiver:ctx.dead?0.02:ctx.paralyzed?0.10:
     lerp(style.tailSlow,style.tailFast,speedNorm)*f.glideF*engage*
     (ctx.grabbed?Math.max(0.1,1-grabProgress):1));
@@ -4810,120 +4911,131 @@ var controlsVisible=false,vrPaused=false;
   }
 })();
 function makeHand(mirror){
-  /* Reef/kelp-camo wetsuit arm + gloved hand. Textures are cropped from a
-     generated reference sheet: camo forearm, glove back, textured palm.
-     Hand local axes: +X fingers, +Y back of hand, forearm extends -X. */
+  /* HAND ONLY — no forearm, no upper arm (owner playtest: the arm was
+     locked to the hand like a stick and obstructed the view). A short
+     glove cuff ends at the wrist; the freedive watch straps over the
+     left cuff. Jointed fingers (3 phalanges each) + opposed thumb,
+     driven by grip/trigger analog values or Quest hand-tracking joint
+     poses when exposed. Local axes: +X fingers, +Y back of hand,
+     thumb on z = side. Materials: generated seamless reef-camo
+     neoprene + stippled grip scans, wet clearcoat sheen. */
   var hand=new THREE.Group();
-  var camo=new THREE.MeshStandardMaterial({map:camoTex,bumpMap:camoTex,color:0x9fc4d8,
-    bumpScale:0.10,roughness:0.78,envMapIntensity:0.52});
-  var gloveBack=new THREE.MeshStandardMaterial({map:gloveBackTex,bumpMap:gloveBackTex,
-    bumpScale:0.06,roughness:0.82,envMapIntensity:0.48});
-  var palmMat=new THREE.MeshStandardMaterial({map:glovePalmTex,bumpMap:glovePalmTex,
-    bumpScale:0.08,roughness:0.9,envMapIntensity:0.38});
-  var dark=new THREE.MeshStandardMaterial({color:0x141a1e,roughness:0.72,envMapIntensity:0.45});
-  var seamMat=new THREE.MeshStandardMaterial({color:0x243028,roughness:0.82});
-  function segment(a,b,r1,r2,mat,parent){
-    var dir=new THREE.Vector3().subVectors(b,a);
-    var len=dir.length();
-    var geo=new THREE.CylinderGeometry(r2,r1,len,13,1);
-    var mesh=new THREE.Mesh(geo,mat);
-    mesh.position.copy(a).addScaledVector(dir,0.5);
-    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
-    mesh.castShadow=true;(parent||hand).add(mesh);return mesh;
-  }
+  var side=mirror?-1:1;
+  var camo=new THREE.MeshPhysicalMaterial({map:gloveCamoTex,bumpMap:gloveCamoTex,
+    bumpScale:0.05,roughness:0.62,clearcoat:0.38,clearcoatRoughness:0.5,
+    envMapIntensity:0.62});
+  var grip=new THREE.MeshPhysicalMaterial({map:gloveGripTex,bumpMap:gloveGripTex,
+    bumpScale:0.07,roughness:0.78,clearcoat:0.22,clearcoatRoughness:0.6,
+    envMapIntensity:0.45});
+  var dark=new THREE.MeshPhysicalMaterial({color:0x141a1e,roughness:0.66,
+    clearcoat:0.3,clearcoatRoughness:0.55,envMapIntensity:0.5});
+  var seamMat=new THREE.MeshStandardMaterial({color:0x1e2a22,roughness:0.85});
   function ball(pos,r,sx,sy,sz,mat,parent){
-    var mesh=new THREE.Mesh(new THREE.SphereGeometry(r,18,13),mat);
+    var mesh=new THREE.Mesh(new THREE.SphereGeometry(r,20,15),mat);
     mesh.position.copy(pos);mesh.scale.set(sx,sy,sz);
     mesh.castShadow=true;(parent||hand).add(mesh);return mesh;
   }
-  /* palm volume: back panel, textured palm, thenar/hypothenar pads */
-  ball(new THREE.Vector3(0,0.004,0),0.056,1.32,0.58,1.02,gloveBack);
-  ball(new THREE.Vector3(0.004,-0.026,0),0.052,1.24,0.42,0.94,palmMat);
-  ball(new THREE.Vector3(-0.018,-0.018,(mirror?-1:1)*0.034),0.034,1.25,0.62,0.78,palmMat);
-  ball(new THREE.Vector3(-0.012,-0.016,(mirror?1:-1)*0.038),0.030,1.2,0.58,0.72,palmMat);
-  /* metacarpal ridges + knuckle row on the glove back */
+  /* palm volume: camo back panel, grip palm, thenar/hypothenar pads */
+  ball(new THREE.Vector3(0,0.005,0),0.056,1.34,0.58,1.04,camo);
+  ball(new THREE.Vector3(0.004,-0.027,0),0.052,1.26,0.42,0.96,grip);
+  ball(new THREE.Vector3(-0.018,-0.019,side*0.034),0.034,1.28,0.62,0.80,grip);
+  ball(new THREE.Vector3(-0.012,-0.017,-side*0.038),0.030,1.22,0.58,0.74,grip);
+  /* knuckle armour pads + metacarpal ridges on the glove back */
   for(var mi=0;mi<4;mi++){
-    var mz=(mi-1.5)*0.0215*(mirror?-1:1);
-    segment(new THREE.Vector3(-0.035,0.030,mz*0.82),
-      new THREE.Vector3(0.045,0.027,mz),0.0085,0.0075,gloveBack);
-    ball(new THREE.Vector3(0.056,0.018,mz),0.0125,1,0.82,1,gloveBack);
+    var mz=(mi-1.5)*0.0215*side;
+    ball(new THREE.Vector3(0.030,0.030,mz),0.0135,1.7,0.55,0.85,dark);
+    ball(new THREE.Vector3(0.057,0.019,mz),0.0128,1,0.85,1,camo);
   }
-  /* four fingers: tapered phalanges joined at believable knuckles,
-     curled around a speargun handle / band / rock */
-  var fingerGroup=new THREE.Group();hand.add(fingerGroup);
+  /* jointed finger: three phalange groups nested at the knuckles,
+     tapered segments with seam rings; curl rotates each joint */
+  function makeFinger(baseZ,lengths,radii){
+    var joints=[],parent=hand,pos=new THREE.Vector3(0.054,-0.004,baseZ);
+    for(var j=0;j<3;j++){
+      var joint=new THREE.Group();
+      joint.position.copy(j===0?pos:new THREE.Vector3(lengths[j-1],0,0));
+      parent.add(joint);joints.push(joint);
+      var len=lengths[j],r=radii[j];
+      var seg=new THREE.Mesh(
+        new THREE.CylinderGeometry(r*0.92,r,len,14,1),j===2?grip:camo);
+      seg.rotation.z=-Math.PI/2;seg.position.x=len/2;seg.castShadow=true;
+      joint.add(seg);
+      ball(new THREE.Vector3(0,0,0),r*1.04,1,0.92,1,camo,joint);
+      if(j===2)ball(new THREE.Vector3(len,0,0),r*0.92,1.1,0.9,1,dark,joint);
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(r*1.01,0.0016,6,16),seamMat);
+      ring.rotation.y=Math.PI/2;ring.position.x=len*0.92;joint.add(ring);
+      parent=joint;
+    }
+    return joints;
+  }
   var fingerLen=[0.92,1.06,1.0,0.78];
+  var fingers=[];
   for(var i=0;i<4;i++){
-    var z=(i-1.5)*0.0215*(mirror?-1:1);
     var fl=fingerLen[i];
-    var p0=new THREE.Vector3(0.052,-0.004,z);
-    var p1=new THREE.Vector3(0.052+0.034*fl,-0.024,z);
-    var p2=new THREE.Vector3(0.052+0.030*fl,-0.058,z*0.96);
-    var p3=new THREE.Vector3(0.052+0.006*fl,-0.083,z*0.9);
-    segment(p0,p1,0.0115,0.0105,gloveBack,fingerGroup);
-    ball(p1,0.0118,1,0.9,1,gloveBack,fingerGroup);
-    segment(p1,p2,0.0105,0.0095,gloveBack,fingerGroup);
-    ball(p2,0.0105,1,0.9,1,gloveBack,fingerGroup);
-    segment(p2,p3,0.0095,0.008,palmMat,fingerGroup);
-    ball(p3,0.009,1.05,0.9,1,dark,fingerGroup); /* reinforced fingertip */
-    /* seam ring at the first joint */
-    var ring=new THREE.Mesh(new THREE.TorusGeometry(0.0108,0.0018,6,14),seamMat);
-    ring.position.copy(p1);ring.rotation.y=Math.PI/2;ring.rotation.x=0.5;
-    fingerGroup.add(ring);
+    fingers.push(makeFinger((i-1.5)*0.0215*side,
+      [0.036*fl,0.027*fl,0.023*fl],[0.0118,0.0108,0.0096]));
   }
-  /* opposed thumb wrapping the far side of the grip */
-  var thumbGroup=new THREE.Group();hand.add(thumbGroup);
-  var side=mirror?-1:1;
-  var t0=new THREE.Vector3(-0.006,-0.012,side*0.048);
-  var t1=new THREE.Vector3(0.030,-0.014,side*0.066);
-  var t2=new THREE.Vector3(0.062,-0.040,side*0.052);
-  var t3=new THREE.Vector3(0.070,-0.068,side*0.026);
-  segment(t0,t1,0.0135,0.012,gloveBack,thumbGroup);
-  ball(t1,0.013,1,0.9,1,gloveBack,thumbGroup);
-  segment(t1,t2,0.012,0.0105,gloveBack,thumbGroup);
-  ball(t2,0.011,1,0.9,1,gloveBack,thumbGroup);
-  segment(t2,t3,0.0105,0.0085,palmMat,thumbGroup);
-  ball(t3,0.0095,1.05,0.9,1,dark,thumbGroup);
-  hand.userData.fingerGroup=fingerGroup;
-  hand.userData.thumbGroup=thumbGroup;
-  /* wrist cuff seal + stitched seam */
-  var cuff=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.052,0.085,18),dark);
-  cuff.rotation.z=Math.PI/2;cuff.position.set(-0.092,-0.014,0);
+  /* opposed thumb: base rotated toward the fingers, two phalanges */
+  var thumbBase=new THREE.Group();
+  thumbBase.position.set(-0.008,-0.014,side*0.047);
+  thumbBase.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),
+    new THREE.Vector3(0.82,-0.18,-side*0.42).normalize());
+  hand.add(thumbBase);
+  var thumbJoints=[],tParent=thumbBase,tLens=[0.038,0.032,0.026];
+  for(var tj=0;tj<3;tj++){
+    var tJoint=new THREE.Group();
+    tJoint.position.set(tj===0?0:tLens[tj-1],0,0);
+    tParent.add(tJoint);thumbJoints.push(tJoint);
+    var tSeg=new THREE.Mesh(new THREE.CylinderGeometry(
+      0.0115-tj*0.0012,0.013-tj*0.0012,tLens[tj],14,1),tj===2?grip:camo);
+    tSeg.rotation.z=-Math.PI/2;tSeg.position.x=tLens[tj]/2;
+    tSeg.castShadow=true;tJoint.add(tSeg);
+    ball(new THREE.Vector3(0,0,0),0.0135-tj*0.0012,1,0.92,1,camo,tJoint);
+    if(tj===2)ball(new THREE.Vector3(tLens[tj],0,0),0.010,1.1,0.9,1,dark,tJoint);
+    tParent=tJoint;
+  }
+  hand.userData.fingers=fingers;
+  hand.userData.thumbJoints=thumbJoints;
+  hand.userData.side=side;
+  /* short glove cuff ending at the wrist — nothing beyond it */
+  var cuff=new THREE.Mesh(new THREE.CylinderGeometry(0.047,0.054,0.062,20),camo);
+  cuff.rotation.z=Math.PI/2;cuff.position.set(-0.082,-0.013,0);
   cuff.castShadow=true;hand.add(cuff);
-  var seal=new THREE.Mesh(new THREE.TorusGeometry(0.046,0.0075,8,22),dark);
-  seal.rotation.y=Math.PI/2;seal.position.set(-0.058,-0.012,0);hand.add(seal);
-  var cuffSeam=new THREE.Mesh(new THREE.TorusGeometry(0.052,0.0035,7,22),seamMat);
-  cuffSeam.rotation.y=Math.PI/2;cuffSeam.position.set(-0.128,-0.016,0);hand.add(cuffSeam);
-  /* tapered camo forearm (lathe profile: wrist -> forearm bulge -> elbow) */
-  var profile=[
-    new THREE.Vector2(0.050,-0.215),new THREE.Vector2(0.058,-0.13),
-    new THREE.Vector2(0.060,-0.03),new THREE.Vector2(0.055,0.07),
-    new THREE.Vector2(0.048,0.16),new THREE.Vector2(0.044,0.215)];
-  var fore=new THREE.Mesh(new THREE.LatheGeometry(profile,22),camo);
-  fore.rotation.z=-Math.PI/2; /* lathe +Y (wrist) -> +X (toward hand) */
-  fore.position.set(-0.315,-0.020,0);fore.castShadow=true;hand.add(fore);
-  var foreSeam=new THREE.Mesh(new THREE.TorusGeometry(0.058,0.0032,7,24),seamMat);
-  foreSeam.rotation.y=Math.PI/2;foreSeam.position.set(-0.205,-0.020,0);hand.add(foreSeam);
-  var foreSeam2=new THREE.Mesh(new THREE.TorusGeometry(0.056,0.0032,7,24),seamMat);
-  foreSeam2.rotation.y=Math.PI/2;foreSeam2.position.set(-0.415,-0.020,0);hand.add(foreSeam2);
-  /* elbow + upper arm continuing back toward the body */
-  ball(new THREE.Vector3(-0.53,-0.022,0),0.054,1.05,0.95,0.95,camo);
-  segment(new THREE.Vector3(-0.53,-0.022,0),
-    new THREE.Vector3(-0.80,-0.17,side*0.03),0.056,0.062,camo);
-  ball(new THREE.Vector3(-0.80,-0.17,side*0.03),0.062,1,0.95,0.95,camo);
+  var cuffBand=new THREE.Mesh(new THREE.CylinderGeometry(0.0545,0.056,0.020,20),dark);
+  cuffBand.rotation.z=Math.PI/2;cuffBand.position.set(-0.108,-0.014,0);
+  hand.add(cuffBand);
+  var seal=new THREE.Mesh(new THREE.TorusGeometry(0.047,0.0068,8,24),dark);
+  seal.rotation.y=Math.PI/2;seal.position.set(-0.054,-0.012,0);hand.add(seal);
+  var cuffSeam=new THREE.Mesh(new THREE.TorusGeometry(0.053,0.0028,7,24),seamMat);
+  cuffSeam.rotation.y=Math.PI/2;cuffSeam.position.set(-0.096,-0.014,0);hand.add(cuffSeam);
   return hand;
 }
-function setHandCurl(hand,curl){
-  if(!hand||!hand.userData.fingerGroup)return;
+function setHandCurl(hand,curl,perFinger){
+  /* curl 0 = open flat palm, 1 = full grip. perFinger (optional
+     [index,middle,ring,pinky,thumb] 0..1) overrides per digit —
+     fed by trigger/grip analog values or hand-tracking joints. */
+  if(!hand||!hand.userData.fingers)return;
   curl=clamp(curl,0,1);
   if(hand.userData.curl===undefined)hand.userData.curl=curl;
-  hand.userData.curl+=(curl-hand.userData.curl)*0.38; /* smooth pose change */
-  var c=hand.userData.curl;
-  /* curl 0 = open flat palm for push-off contact (fingers straighten
-     and spread forward); curl 1 = full grip on gun/band/rock */
-  hand.userData.fingerGroup.rotation.z=0.58-0.75*Math.pow(c,1.35);
-  hand.userData.fingerGroup.position.x=0.014*(1-c);
-  hand.userData.thumbGroup.rotation.z=0.36-0.46*Math.pow(c,1.35);
-  hand.userData.thumbGroup.position.x=0.010*(1-c);
+  hand.userData.curl+=(curl-hand.userData.curl)*0.42;
+  var base=hand.userData.curl,side=hand.userData.side||1;
+  if(!hand.userData.digitCurl)hand.userData.digitCurl=[base,base,base,base,base];
+  for(var i=0;i<5;i++){
+    var target=perFinger&&perFinger[i]!==undefined?clamp(perFinger[i],0,1):base;
+    hand.userData.digitCurl[i]+=(target-hand.userData.digitCurl[i])*0.5;
+    var c=hand.userData.digitCurl[i],cp=Math.pow(c,1.25);
+    if(i<4){
+      var joints=hand.userData.fingers[i];
+      joints[0].rotation.z=-0.10-0.92*cp;
+      joints[0].rotation.y=(i-1.5)*0.055*(1-c)*side; /* spread when open */
+      joints[1].rotation.z=-0.06-1.02*cp;
+      joints[2].rotation.z=-0.04-0.72*cp;
+    }else{
+      var tj=hand.userData.thumbJoints;
+      tj[0].rotation.z=-0.08-0.55*cp;
+      tj[1].rotation.z=-0.05-0.62*cp;
+      tj[2].rotation.z=-0.04-0.45*cp;
+    }
+  }
 }
 var rightHand=makeHand(false);
 rightHand.position.set(-0.205,-0.115,0.012);rightHand.rotation.z=-0.32;setHandCurl(rightHand,0.85);
@@ -5181,7 +5293,7 @@ var shaftFly=new THREE.Group();
    sheen, catenary slack, current drift, and collision/wrap around rocks,
    rig legs, pilings, wreck and modules. Tension + cutting risk derive
    from fish power, reel load and how tangled the rope is. */
-var ROPE_N=26,ropePts=[],ropePrev=[],ropeSegs=[];
+var ROPE_N=36,ropePts=[],ropePrev=[],ropeSegs=[];
 var ropeMat=new THREE.MeshPhysicalMaterial({color:0xf2e3c2,roughness:0.34,
   clearcoat:0.65,clearcoatRoughness:0.35,envMapIntensity:0.9});
 (function(){
@@ -5245,7 +5357,7 @@ function updateRope(a,b,dt,slackM){
     ropeTmp.copy(p).sub(pr).multiplyScalar(0.92); /* water damping */
     pr.copy(p);
     p.add(ropeTmp);
-    p.y-=1.15*dt*dt; /* nylon sinks gently -> catenary sag */
+    p.y-=3.4*dt*dt; /* nylon sinks -> catenary sag/bend as shaft drops or diver rises */
     p.x+=currentState.vec.x*dt*dt*2.2;p.z+=currentState.vec.z*dt*dt*2.2;
   }
   var contacts=0,sharpContact=0,contactLabel="";
@@ -5343,6 +5455,30 @@ var aimLine=new THREE.Line(aimGeo,new THREE.ShaderMaterial({
   fragmentShader:"varying float vA;void main(){"+
     "gl_FragColor=vec4(vec3(0.75,0.95,0.97),vA);}"}));
 aimLine.visible=false;aimLine.frustumCulled=false;aimLine.renderOrder=8;scene.add(aimLine);
+/* Shaft ballistics in water: quadratic hydrodynamic drag (shaft +
+   trailing line), gravity reduced by hydrodynamic planing while the
+   shaft is fast and taking full effect as it slows — so it flies flat
+   inside effective range, then arcs down, tip dropping, until it
+   rests on the floor or hangs on the end of the line. It never
+   vanishes mid-flight. */
+function shaftStep(pos,vel,dt,lineOut,lineLen,tipPos){
+  var spd=vel.length();
+  var dragC=0.105+0.0016*Math.max(0,lineOut||0); /* line drag grows as it pays out */
+  vel.addScaledVector(vel,-dragC*spd*dt);
+  var planing=clamp(spd/26,0,1);
+  vel.y-=8.6*(1-0.82*planing)*dt; /* net steel-in-water gravity, planing lift while fast */
+  if(tipPos&&lineLen&&lineOut>lineLen){
+    /* line runs out: tension pulls back toward the muzzle, shaft
+       decelerates, swings and hangs/sinks on the line */
+    var tx=(tipPos.x-pos.x)/Math.max(lineOut,0.001),
+        ty=(tipPos.y-pos.y)/Math.max(lineOut,0.001),
+        tz=(tipPos.z-pos.z)/Math.max(lineOut,0.001);
+    var pull=Math.min(26,(lineOut-lineLen)*22);
+    vel.x+=tx*pull*dt;vel.y+=ty*pull*dt;vel.z+=tz*pull*dt;
+    vel.multiplyScalar(Math.max(0,1-dt*1.4));
+  }
+  pos.addScaledVector(vel,dt);
+}
 function updateAimGuide(){
   var show=state.aimGuide&&state.playing&&shot.state==="loaded"&&
     state.phase!=="surface"&&!controlsVisible&&!vrPaused&&!loadAnim.active;
@@ -5352,11 +5488,10 @@ function updateAimGuide(){
   gunWorld(p,d);
   var vel=d.multiplyScalar(state.gear.speed);
   var pos=aimGeo.attributes.position;
-  var step=(state.gear.range*1.12/state.gear.speed)/(AIM_PTS-1);
+  var muzzle=p.clone(),step=0.042;
   for(var i=0;i<AIM_PTS;i++){
     pos.setXYZ(i,p.x,p.y,p.z);
-    vel.y-=1.15*step; /* same shaft drop as the real shot */
-    p.addScaledVector(vel,step);
+    shaftStep(p,vel,step,p.distanceTo(muzzle),state.gear.line||24,muzzle);
   }
   pos.needsUpdate=true;
 }
@@ -5382,7 +5517,7 @@ function fire(){
       "Press T to slide the shaft back in, then hold L to load the bands.","Reload the shaft first");return}
   if(shot.state!=="loaded")return;
   if(state.phase==="surface"&&state.depth<0.4){
-    toast("Duck-dive first","You can't shoot from the surface — look down and push the right stick up, then stalk.");return}
+    toast("Duck-dive first","You can't shoot from the surface — look down and pull the LEFT stick down, then stalk.");return}
   var inMPA=Math.hypot(rig.position.x-MPA.x,rig.position.z-MPA.z)<MPA.r;
   if(inMPA){
     state.violations++;
@@ -5393,29 +5528,86 @@ function fire(){
     d.x+=rand(-0.006,0.006)*(1-supportBlend);
     d.y+=rand(-0.006,0.006)*(1-supportBlend);d.normalize();}
   shot.pos.copy(p);shot.vel.copy(d).multiplyScalar(state.gear.speed);
-  shot.dist=0;shot.state="flying";shot.fish=null;shot.tension=0;
+  shot.dist=0;shot.flyT=0;shot.settleT=0;shot.lineLen=state.gear.line||24;
+  shot.state="flying";shot.fish=null;shot.tension=0;
   shot.tangle=0;shot.cutRisk=0;shot.power=0;
   shaftFly.visible=true;resetRope(p,p);
   gunParts.shaft.visible=false;state.shots++;
   loadProgress=0;setBandProgress(0); /* bands snap slack to the muzzle */
   sfx("shot");spawnBubbles(p,7,0.08);
-  scareFish(p,9,1);
+  scareFish(p,10,0.85); /* perceived after a reaction delay — see scareFish */
   safeVibrate(35);
   pulseController(0.7,60);
 }
 function startReload(){
   if(shot.state==="loaded"||(shot.state==="fight"&&shot.fish)||
      loadAnim.active)return;
+  var lostInFish=shot.state==="fight"||shot.state==="dragged"||shot.state==="grab";
   shot.state="reloading";shot.reloadT=state.gear.reload;
-  shaftFly.visible=false;hideRope();shot.fish=null;shot.tangle=0;shot.cutRisk=0;
+  shot.reloadFrom=(!lostInFish&&shaftFly.visible)?shot.pos.clone():null;
+  if(!shot.reloadFrom){shaftFly.visible=false;hideRope()}
+  shot.fish=null;shot.tangle=0;shot.cutRisk=0;
   loadProgress=0;setBandProgress(0);
-  gunParts.shaft.visible=true; /* shaft slides back into the track */
+  gunParts.shaft.visible=!shot.reloadFrom; /* shaft slides back into the track */
+}
+/* Startle with inertia: a gunshot/splash is PERCEIVED after a neural
+   delay (bigger animal = slower reaction), then flee ramps up at a
+   size-scaled rate and velocity change is acceleration-capped in the
+   swim update. Nothing teleports: at 4 m the shaft arrives in ~0.15 s,
+   before most animals have even begun to move; the burst builds over
+   the following half-second like a real C-start / fluke stroke. */
+function fleeRampRate(f){
+  return (2.9/(1+(f.sizeCm||60)/170))*(0.65+((f.sp&&f.sp.burst)||0.5));
+}
+function raiseFlee(f,amt,dt){
+  f.fleeGoal=Math.max(f.fleeGoal||0,amt);
+  if(f.flee<f.fleeGoal)
+    f.flee=Math.min(f.fleeGoal,f.flee+fleeRampRate(f)*(dt||0.016));
+}
+function processFlee(f,dt){
+  if(f.startleT>0){
+    f.startleT-=dt;
+    if(f.startleT<=0){
+      f.fleeGoal=Math.max(f.fleeGoal||0,f.startleAmt||0);
+      f.startleAmt=0;
+    }
+  }
+  f.fleeGoal=Math.max(0,(f.fleeGoal||0)-dt*0.5);
+  var goal=f.fleeGoal||0;
+  if(f.flee<goal)f.flee=Math.min(goal,f.flee+fleeRampRate(f)*dt);
+  else f.flee=Math.max(goal,f.flee-dt*0.55);
 }
 function scareFish(center,radius,power){
   fishList.concat(wildlife).forEach(function(f){
+    if(f.dead||shot.fish===f)return;
     var d=f.group.position.distanceTo(center);
-    if(d<radius)f.flee=Math.max(f.flee,power*(1-d/radius)*2.2);
+    if(d>=radius)return;
+    var amt=power*(1-d/radius)*2.2;
+    if(amt<0.14)return;
+    /* sound crosses the gap at ~1500 m/s (negligible); the delay is
+       neural + muscle recruitment, slower in big animals, faster in
+       wary ones */
+    var delay=(0.085+(f.sizeCm||60)/100*0.032+Math.random()*0.035)*
+      (1.18-0.35*((f.sp&&f.sp.wary)||0.5));
+    delay=Math.min(delay,0.40);
+    if(!(f.startleT>0&&f.startleT<delay)||amt>(f.startleAmt||0)){
+      f.startleT=Math.min(f.startleT>0?f.startleT:delay,delay);
+      f.startleAmt=Math.max(f.startleAmt||0,amt);
+    }
   });
+}
+/* heading follows velocity through a turn-rate-limited slerp, so a
+   fish arcs into a turn (head leading) instead of snapping around */
+var orientTmp=new THREE.Object3D();
+function orientFish(f,dir,dt,rate,rollZ){
+  if(dir.lengthSq()<0.0016)return;
+  var p=f.group.position;
+  orientTmp.position.copy(p);
+  orientTmp.lookAt(p.x+dir.x,p.y+dir.y,p.z+dir.z);
+  orientTmp.rotateY(-Math.PI/2); /* fish forward is +x (head) */
+  if(rollZ)orientTmp.rotateZ(rollZ);
+  var r=rate||(3.4/(1+(f.sizeCm||60)/260))*(f.flee>0.25?1.9:1);
+  f.group.quaternion.slerp(orientTmp.quaternion,clamp(dt*r,0,1));
 }
 function landFish(f){
   var sp=f.sp;
@@ -5544,7 +5736,7 @@ function toggleDive(){
     state.phase="diving";sfx("splash");
     headForward(tmpV);player.vel.addScaledVector(tmpV,0.7);
     player.vel.y-=1.25; /* duck-dive impulse, then glide + drag take over */
-    hint("dive","Duck dive","Look where you want to go and push the right stick up — looking down dives you down-forward. Relax, glide, let the fish come to you.","Duck dive");
+    hint("dive","Duck dive","Relax, glide, let the fish come to you. In VR: look down + pull the LEFT stick down to duck-dive.","Duck dive");
   }else{
     state.phase="surfacing";toast("Heading up","Exhale the last metre. Buddy's watching.");
   }
@@ -5565,7 +5757,7 @@ var controllers=[],grips=[],vrButtonsPrev=[{},{}];
 var wristCanvas=document.createElement("canvas");wristCanvas.width=512;wristCanvas.height=512;
 var wristTex=new THREE.CanvasTexture(wristCanvas);wristTex.colorSpace=THREE.SRGBColorSpace;
 wristTex.anisotropy=MAX_ANISO;
-/* believable freedive watch/computer strapped over the camo left forearm:
+/* believable freedive watch/computer strapped over the left glove cuff:
    case, bezel, crown, strap and a live digital face */
 var wrist=new THREE.Group();
 (function(){
@@ -5573,7 +5765,7 @@ var wrist=new THREE.Group();
     metalness:0.55,envMapIntensity:0.9});
   var strapMat=new THREE.MeshStandardMaterial({map:watchCamoTex,color:0x8a9a7a,
     roughness:0.82,envMapIntensity:0.4});
-  var strap=new THREE.Mesh(new THREE.TorusGeometry(0.057,0.014,10,28),strapMat);
+  var strap=new THREE.Mesh(new THREE.TorusGeometry(0.050,0.013,10,28),strapMat);
   strap.rotation.y=Math.PI/2;strap.scale.set(1,1,1.25);wrist.add(strap);
   var strapTail=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.012,0.052),caseMat);
   strapTail.position.set(0.035,-0.062,0);strapTail.rotation.z=0.35;wrist.add(strapTail);
@@ -5592,7 +5784,7 @@ var wrist=new THREE.Group();
     var btn=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,0.012,10),caseMat);
     btn.rotation.x=Math.PI/2;btn.position.set(0.018,0.058,z*1.45);wrist.add(btn);
   });
-  wrist.position.set(-0.165,-0.012,0);wrist.scale.setScalar(1.32); /* over the camo forearm, readable raised */
+  wrist.position.set(-0.088,-0.010,0);wrist.scale.setScalar(1.02); /* strapped over the glove cuff at the wrist */
   leftHand.add(wrist);
 })();
 var comfortRing=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.4),
@@ -5737,12 +5929,12 @@ function assignVRHands(){
 /* Hand orientation comes from the TARGET-RAY space (ctrl), never the
    grip space. Grip-space axes are not "forward/up": -Z runs along the
    handle out past the thumb and +Y back along the arm, so mapping the
-   hand model (fingers +X, back of hand +Y, forearm -X) onto grip axes
-   put the forearms ahead of the face with fingers pointing back at
+   hand model (fingers +X, back of hand +Y, cuff -X) onto grip axes
+   put the hands ahead of the face with fingers pointing back at
    the diver. Target-ray axes are unambiguous (-Z = where the
    controller points, +Y up — the same space that aims the gun
    correctly): fingers +X -> -Z (forward, away from the face), back
-   of hand +Y -> up (watch readable on the left wrist), forearm -X ->
+   of hand +Y -> up (watch readable on the left wrist), cuff -X ->
    +Z (trailing back toward the body, under the eyes). Position still
    comes from the grip pose (centre of the fist). */
 var HAND_ORIENT_Q=new THREE.Quaternion()
@@ -5768,7 +5960,7 @@ function placeHandInZone(hand,side,dt){
     quat.multiply(HAND_ORIENT_Q);
   }else{
     /* fallback rest position in front of the face, fingers forward and
-       forearms trailing back toward the body. lookAt(eye=origin,
+       cuffs trailing back toward the body. lookAt(eye=origin,
        target=fwd) gives +Z=-fwd, so hand +X (fingers) -> -Z -> +fwd.
        The old code looked at -fwd, which flipped the rest hands 180
        degrees: arms ahead of the face, fingers pointing at the diver. */
@@ -5801,9 +5993,50 @@ function placeHandInZone(hand,side,dt){
   hand.visible=cs>0.02;
 }
 var supportBlend=0;
+/* Quest hand tracking: when the session exposes hand input sources
+   (hand-tracking feature), read real joint poses each frame and map
+   fingertip-to-wrist distance to per-digit curl. Falls back silently
+   to controller analog values when joints are unavailable. */
+var handTrackCurl={left:null,right:null};
+function readHandTracking(){
+  handTrackCurl.left=null;handTrackCurl.right=null;
+  var frame=window.__xrFrame,session=null;
+  try{session=renderer.xr.getSession()}catch(e){}
+  if(!frame||!session||!frame.getJointPose)return;
+  var refSpace=null;
+  try{refSpace=renderer.xr.getReferenceSpace()}catch(e){}
+  if(!refSpace)return;
+  var digits=["index","middle","ring","pinky","thumb"];
+  session.inputSources.forEach(function(src){
+    if(!src.hand||(src.handedness!=="left"&&src.handedness!=="right"))return;
+    try{
+      var wristJoint=src.hand.get("wrist");
+      var wristPose=wristJoint&&frame.getJointPose(wristJoint,refSpace);
+      if(!wristPose)return;
+      var wp=wristPose.transform.position,curls=[];
+      for(var i=0;i<5;i++){
+        var tip=src.hand.get(digits[i]+"-finger-tip");
+        var prox=src.hand.get(digits[i]+"-finger-phalanx-proximal");
+        var tipPose=tip&&frame.getJointPose(tip,refSpace);
+        var proxPose=prox&&frame.getJointPose(prox,refSpace);
+        if(!tipPose||!proxPose){curls.push(undefined);continue}
+        var tp=tipPose.transform.position,pp=proxPose.transform.position;
+        var dTip=Math.hypot(tp.x-wp.x,tp.y-wp.y,tp.z-wp.z);
+        var dProx=Math.max(0.02,Math.hypot(pp.x-wp.x,pp.y-wp.y,pp.z-wp.z));
+        curls.push(clamp((1.85-dTip/dProx)/0.78,0,1));
+      }
+      if(curls.some(function(c){return c!==undefined}))
+        handTrackCurl[src.handedness]=curls;
+    }catch(e){/* joints unavailable this frame: analog fallback */}
+  });
+}
 function updateVRHands(dt,vr){
   if(!state.inVR)return;
   assignVRHands(); /* live-session slot mapping, every frame */
+  readHandTracking();
+  if(handTrackCurl.left)setHandCurl(leftHand,0.5,handTrackCurl.left);
+  if(handTrackCurl.right&&!gunState.held)
+    setHandCurl(rightHand,0.5,handTrackCurl.right);
   placeHandInZone(leftHand,"left",dt);
   /* two-hand hold: left hand brought to the fore-stock supports the
      barrel — hand settles under it, watch up in the lower-left
@@ -5846,7 +6079,7 @@ function updateVRHands(dt,vr){
       vrHands.right.grip.add(gun);applyGearVisual();alignGunToHand();
     }
     /* right hand rides the gun handle whenever the gun is held —
-       fingers along the barrel, forearm trailing back to the body */
+       fingers along the barrel, cuff trailing back to the body */
     if(rightHand.parent!==gun&&!loadAnim.active){
       gun.add(rightHand);
       rightHand.position.set(-0.205,-0.115,0.012);
@@ -5882,7 +6115,7 @@ function enterVR(){
   resScale=1;applyQuality();
   if(!navigator.xr){toast("WebXR not available here","Open this page in the Quest 3 browser.");return}
   navigator.xr.requestSession("immersive-vr",{
-    optionalFeatures:["local-floor","bounded-floor"]
+    optionalFeatures:["local-floor","bounded-floor","hand-tracking"]
   }).then(function(session){
     renderer.xr.setReferenceSpaceType("local-floor");
     return renderer.xr.setSession(session);
@@ -5955,7 +6188,9 @@ function vrMenuChange(){
 function pollVR(dt){
   var session=renderer.xr.getSession();if(!session)return null;
   var move={x:0,y:0,z:0,turn:0,reel:false,breathe:false,
-    leftGrip:false,leftTrigger:false,rightGrip:false,leftX:0,leftY:0};
+    leftGrip:false,leftTrigger:false,rightGrip:false,leftX:0,leftY:0,
+    leftDown:0,leftTriggerVal:0,rightTriggerVal:0,
+    leftGripVal:0,rightGripVal:0};
   var byHeld=false;
   session.inputSources.forEach(function(src,idx){
     if(!src.gamepad)return;
@@ -5995,6 +6230,9 @@ function pollVR(dt){
          turn/lift pause while that radial is open. */
       if(!attractionState.menuOpen){move.turn+=sx;move.y+=-sy}
       move.leftX=sx;move.leftY=-sy;
+      move.leftDown=clamp(sy,0,1); /* pulled down = duck-dive input */
+      move.leftTriggerVal=btn[0]?btn[0].value||0:0;
+      move.leftGripVal=btn[1]?btn[1].value||0:0;
       move.leftGrip=pressed(1);move.leftTrigger=pressed(0);
       if(edge(3))equalize();             /* stick click */
       if(edge(4))equalize();             /* X: equalize */
@@ -6004,6 +6242,8 @@ function pollVR(dt){
          + strafe slide sideways left/right (no turning) */
       move.x+=sx;move.z+=-sy;
       move.rightGrip=pressed(1);
+      move.rightTriggerVal=btn[0]?btn[0].value||0:0;
+      move.rightGripVal=btn[1]?btn[1].value||0:0;
       if(edge(3))toggleTorch();          /* stick click: torch */
       if(edge(4))equalize();             /* A: equalize (torch = stick click / menu) */
       if(edge(5))reloadAll();            /* B tap: full reload */
@@ -6289,7 +6529,7 @@ function startPlay(vr){
   if(state.phase==="surface"&&state.breath<0.4)state.breath=0.55;
   if(vr)controlsVisible=true;
   hint("breathe",state.spot.name+" — breathe up first",
-    vr?"Hold either grip to breathe up, stop in the green zone, then look down and swim to duck-dive. You float shallow, go neutral ~"+(state.neutralDepth>=99?"30+":state.neutralDepth.toFixed(0))+" m, then freefall. Grip solid rock to hold/pull/push; open palm on solid structure pushes you off. Sand holds nothing.":
+    vr?"Hold either grip to breathe up, stop in the green zone, then look down + pull the LEFT stick down to duck-dive. You float shallow, go neutral ~"+(state.neutralDepth>=99?"30+":state.neutralDepth.toFixed(0))+" m, then freefall. Grip solid rock to hold/pull/push; open palm on solid structure pushes you off. Sand holds nothing.":
        "Hold B to breathe up, stop in the green zone, then press V to duck-dive. You float shallow, go neutral ~"+(state.neutralDepth>=99?"30+":state.neutralDepth.toFixed(0))+" m, then freefall. Hold G on solid rock to hold/pull/push (WASD drags you), Y pushes off. Sand holds nothing.",
     state.spot.name+" — breathe up, then dive");
   updateHUD();
@@ -6358,7 +6598,7 @@ $("dlReadme").addEventListener("click",function(){
     "2. Open the Pages URL in the Meta Quest Browser.\n3. Tap **Enter VR**.\n\n"+
     "WebXR requires HTTPS; GitHub Pages provides it.\n\n"+
     "## Controls (Quest)\n"+
-    "- At the surface your eyes sit ~10 cm above the water. Look where you want to go and push the RIGHT stick up to swim there (pitch included: look down = automatic duck-dive, up = surface). Right stick left/right smooth-turns; left stick strafes and trims rise/sink.\n"+
+    "- At the surface your eyes float ~10 cm above the water. DUCK-DIVE = look down + pull LEFT stick down together; nothing else submerges you and breath starts only once under. Underwater, RIGHT stick up swims where you look (pitch included).\n"+
     "- Right stick: swim fwd/back (gaze) + slide sideways. Left stick: turn + lift. Right trigger: fire. A/X: equalize. Right stick click: torch. B/Y tap: full reload (auto-reload on by default). B/Y hold: pause menu (Resume / Exit dive). Menu (three-lines) button: pull-up settings (spot/breath/spookiness/wildlife/lead/body/suit; X next row, A change) — thumbsticks never change settings.\n"+
     "- Target readout: point the gun at any animal to see species, estimated length/weight, distance and LEGAL/ILLEGAL to shoot here (no-take MPA, region regs, season, size/slot, bag). No fines; illegal takes are marked in the catch log. Wildlife (dolphins, orcas, whales, sharks, turtle, ray) are full fish-system entities: same hit zones, stoning where anatomy allows, blood, fight/run by size, tear-out, line physics, dispatch and catch log — but protected, so illegal here. A whale/orca cannot be reeled in: it drags you, snaps the line if you let go, rips the gun away if you hang on. Dolphins/orcas/sharks steal speared fish and raid the stringer.\n"+
     "- Load bands: reach the left hand forward, squeeze the left grip on the glowing band ring, pull to your chest; or hold the left trigger. Left trigger also grabs/dispatches fish and (tap) photographs the animal in your sights. Either grip held reels or breathes up. Left stick click equalizes, right stick click is the torch. A controls panel greets you in VR (B/Y dismisses). Hands are constrained to a forward zone in front of your face and retract if pulled behind; the released gun floats beside your body at your depth and a right-grip press draws it back into your hand.\n"+
@@ -6441,8 +6681,8 @@ ctrlPanel.visible=false;ctrlPanel.renderOrder=90;scene.add(ctrlPanel);
   g.fillStyle="#5eead4";g.font="800 34px system-ui";
   g.fillText("SPEARO — QUEST CONTROLS",36,56);
   g.fillStyle="#fff";g.font="700 27px system-ui";
-  g.fillText("Eyes ~10 cm above the water at the surface. LOOK where you want to go,",36,100);
-  g.fillText("push RIGHT STICK UP to swim there — look down to duck-dive, up to surface.",36,136);
+  g.fillText("Eyes float ~10 cm above the water. Look down to read the floor freely —",36,100);
+  g.fillText("DUCK-DIVE: look DOWN + pull LEFT STICK DOWN. Eyes float until then.",36,136);
   function col(x,title,rows){
     g.fillStyle="#38d6e8";g.font="900 30px system-ui";g.fillText(title,x,192);
     g.font="600 25px system-ui";
@@ -6481,7 +6721,7 @@ ctrlPanel.visible=false;ctrlPanel.renderOrder=90;scene.add(ctrlPanel);
    panel low in the view, non-blocking and fading */
 var vrHintCanvas=document.createElement("canvas");vrHintCanvas.width=900;vrHintCanvas.height=190;
 var vrHintTex=new THREE.CanvasTexture(vrHintCanvas);vrHintTex.colorSpace=THREE.SRGBColorSpace;
-var vrHint=new THREE.Mesh(new THREE.PlaneGeometry(1.05,0.22),
+var vrHint=new THREE.Mesh(new THREE.PlaneGeometry(0.60,0.127),
   new THREE.MeshBasicMaterial({map:vrHintTex,transparent:true,opacity:0,depthTest:false}));
 vrHint.visible=false;vrHint.renderOrder=91;scene.add(vrHint);
 var vrHintT=0;
@@ -6491,8 +6731,8 @@ var vrTargetCanvas=document.createElement("canvas");
 vrTargetCanvas.width=900;vrTargetCanvas.height=210;
 var vrTargetTex=new THREE.CanvasTexture(vrTargetCanvas);
 vrTargetTex.colorSpace=THREE.SRGBColorSpace;
-var vrTarget=new THREE.Mesh(new THREE.PlaneGeometry(0.92,0.215),
-  new THREE.MeshBasicMaterial({map:vrTargetTex,transparent:true,opacity:0.96,depthTest:false}));
+var vrTarget=new THREE.Mesh(new THREE.PlaneGeometry(0.56,0.131),
+  new THREE.MeshBasicMaterial({map:vrTargetTex,transparent:true,opacity:0.82,depthTest:false}));
 vrTarget.visible=false;vrTarget.renderOrder=92;scene.add(vrTarget);
 var vrTargetKey="";
 function drawVRTarget(title,line2,line3,legal){
@@ -6500,7 +6740,7 @@ function drawVRTarget(title,line2,line3,legal){
   if(key===vrTargetKey)return;vrTargetKey=key;
   var g=vrTargetCanvas.getContext("2d");
   g.clearRect(0,0,900,210);
-  g.fillStyle="rgba(3,26,36,0.88)";
+  g.fillStyle="rgba(3,26,36,0.52)";
   g.beginPath();g.roundRect(4,4,892,202,22);g.fill();
   g.strokeStyle=legal?"rgba(94,234,212,0.85)":"rgba(251,113,133,0.9)";
   g.lineWidth=4;g.stroke();
@@ -6517,7 +6757,7 @@ function showVRToast(msg,sub){
   if(!state.inVR)return;
   var g=vrHintCanvas.getContext("2d");
   g.clearRect(0,0,900,190);
-  g.fillStyle="rgba(3,26,36,0.88)";
+  g.fillStyle="rgba(3,26,36,0.52)";
   g.beginPath();g.roundRect(4,4,892,182,22);g.fill();
   g.strokeStyle="rgba(94,234,212,0.75)";g.lineWidth=3;g.stroke();
   g.textAlign="center";g.fillStyle="#fff";g.font="800 40px system-ui";
@@ -6532,7 +6772,7 @@ function showVRToast(msg,sub){
     lines.forEach(function(l,i){g.fillText(l,450,122+i*38)});
   }
   g.textAlign="left";
-  vrHintTex.needsUpdate=true;vrHintT=3.6;
+  vrHintTex.needsUpdate=true;vrHintT=2.4;
 }
 /* ============================== simulation ============================== */
 var clock={last:performance.now(),getDelta:function(){var n=performance.now();var d=(n-this.last)/1000;this.last=n;return d}};
@@ -6590,7 +6830,7 @@ function updateFish(dt){
       }
       if(f.wounded.t>f.wounded.dieAt+18)f.wounded=null; /* survived */
     }
-    f.retarget-=dt;f.flee=Math.max(0,f.flee-dt*0.55);
+    f.retarget-=dt;processFlee(f,dt);
     var toPlayer=tmpV.copy(tmpV3).sub(p);
     var distP=toPlayer.length();
     /* species behavior: detection is long-range, fleeing is gated by the
@@ -6627,13 +6867,13 @@ function updateFish(dt){
       var fleeNow=(0.30+prox*1.5+threat*0.9)*waryF;
       if(player.exertion<0.12&&closing<0.15&&aimDot<0.7)
         fleeNow*=0.45; /* aspetto stillness: they settle and inspect */
-      f.flee=Math.max(f.flee,clamp(fleeNow,0,2.0));
+      raiseFlee(f,clamp(fleeNow,0,2.0),dt);
     }
     /* buddy diver: a second silhouette spooks fish near him */
     if(typeof buddy!=="undefined"&&buddy.visible!==false){
       var distB=p.distanceTo(buddy.position);
       if(distB<spookM*0.95)
-        f.flee=Math.max(f.flee,clamp((1-distB/(spookM*0.95))*1.4*waryF,0,1.6));
+        raiseFlee(f,clamp((1-distB/(spookM*0.95))*1.4*waryF,0,1.6),dt);
     }
     /* flasher attraction: torch light / flash draws pelagics & jacks,
        barely registers for reef grazers */
@@ -6650,7 +6890,7 @@ function updateFish(dt){
       p.addScaledVector(f.vel,dt);
       if(distP<0.8&&Math.random()<dt*0.8){
         toast("Triggerfish bite!","You drifted over its nest. Back off slowly.");
-        sfx("bad");pulseController(0.8,90);f.flee=1.4;
+        sfx("bad");pulseController(0.8,90);f.fleeGoal=1.4;
       }
       tmpV.copy(p).add(f.vel);f.group.lookAt(tmpV);f.group.rotateY(-Math.PI/2);
       updateFishAnim(f,dt,{speed:f.vel.length(),stress:1.1});
@@ -6709,7 +6949,7 @@ function updateFish(dt){
         if(f.calmT>25)draw+=0.55; /* school reconvenes around you */
         if(f.flee>0.9)fishList.forEach(function(o){
           if(o.id==="striper"&&o!==f&&o.group.position.distanceTo(p)<14)
-            o.flee=Math.max(o.flee,0.95)}); /* the whole school explodes */
+            o.startleT=Math.min(o.startleT>0?o.startleT:0.12,0.12);o.startleAmt=Math.max(o.startleAmt||0,0.95)}); /* school explodes, with reaction lag */
       }
       if(f.id==="redgrouper"&&still)draw+=0.35; /* comes out to meet you */
       if(distP>2.2&&distP<15&&f.flee<0.12&&Math.random()<draw*0.55){
@@ -6806,7 +7046,7 @@ function updateFish(dt){
       if(f.sp.bait){
         fishList.forEach(function(o){
           if((o.id==="ca_barracuda"||o.id==="ca_yellowtail")&&
-             o.group.position.distanceToSquared(p)<49)f.flee=Math.max(f.flee,1.3);
+             o.group.position.distanceToSquared(p)<49)raiseFlee(f,1.3,dt);
         });
       }
       /* wounded schoolmates pull mahi/jacks in */
@@ -6825,8 +7065,7 @@ function updateFish(dt){
           spawnBlood(f.target,16,0.3,0.8);
           fishList.forEach(function(o){
             if(o.id===f.strikeTarget.id&&o.group.position.distanceTo(p)<5){
-              o.flee=1.6;
-              o.vel.copy(o.group.position).sub(p).normalize().multiplyScalar(3.4);
+              o.startleT=0.05;o.startleAmt=1.7; /* scatter with inertia, no instant velocity */
             }});
         }
         f.strikeTarget=null;f.retarget=0;
@@ -6889,7 +7128,16 @@ function updateFish(dt){
       if(distP<6&&!f.wedgeTold){f.wedgeTold=true;
         toast(f.sp.name+" wedged in","Gill plates flared, locked into the hole. A stone shot or nothing — don't tear it out by force.");}
     }else if(f.flee<0.1)f.wedgeTold=false;
-    f.vel.lerp(tmpV2.copy(desired).multiplyScalar(speed),clamp(dt*(f.flee>0.2?3.2:1.1),0,1));
+    /* acceleration-capped velocity: cruise turns arc gently, a fleeing
+       burst builds over ~0.3-0.6 s from the current velocity */
+    var dvx=desired.x*speed-f.vel.x,dvy=desired.y*speed-f.vel.y,
+        dvz=desired.z*speed-f.vel.z;
+    var dvLen=Math.hypot(dvx,dvy,dvz);
+    var accelMax=f.flee>0.2?
+      (4.5+(f.sp.burst||0.5)*10)/(1+(f.sizeCm||60)/220):
+      1.5+(f.sp.burst||0.5)*2.4;
+    var dvK=dvLen>accelMax*dt?(accelMax*dt)/Math.max(dvLen,0.0001):1;
+    f.vel.x+=dvx*dvK;f.vel.y+=dvy*dvK;f.vel.z+=dvz*dvK;
     p.addScaledVector(f.vel,dt);
     p.addScaledVector(currentState.vec,dt*((f.sp.bottom||0)<0.25?0.16:0.045));
     var floorY=terrainH(p.x,p.z)+(f.sp.flat?0.16:0.55);
@@ -6899,15 +7147,8 @@ function updateFish(dt){
     var rr=Math.hypot(p.x,p.z+4);
     if(rr>68){p.x*=68/rr;p.z=(p.z+4)*68/rr-4;f.retarget=0}
     /* orient + tail beat */
-    if(f.vel.lengthSq()>0.001){
-      tmpV.copy(p).add(f.vel);
-      f.group.lookAt(tmpV);
-      f.group.rotateY(-Math.PI/2); /* fish forward is +x */
-      if(feeding){
-        /* head-down scrape/nibble posture with a little bob */
-        f.group.rotateZ(-0.52+Math.sin(elapsed*6+f.ph)*0.13);
-      }
-    }
+    orientFish(f,f.vel,dt,null,
+      feeding?-0.52+Math.sin(elapsed*6+f.ph)*0.13:0);
     updateFishAnim(f,dt,{speed:f.vel.length(),
       stress:clamp(f.flee,0,1.2)+(striking?0.7:0)+(threat>0.42?0.3:0),
       feeding:feeding});
@@ -6941,7 +7182,7 @@ function updateFish(dt){
       }
       if(w.respawnT<=0){ /* a fresh animal takes its place */
         w.dead=false;w.gone=false;w.state="swim";w.stoned=false;
-        w.wounded=null;w.flee=0;w.blend=1;w.deadT=0;
+        w.wounded=null;w.flee=0;w.fleeGoal=0;w.blend=1;w.deadT=0;
         (w.wounds||[]).forEach(function(m){w.group.remove(m)});
         w.wounds=[];
         w.group.rotation.set(0,0,0);
@@ -6967,15 +7208,15 @@ function updateFish(dt){
     }
     /* spooking: close approach inside its spook distance, scaled by
        the spookiness setting — dolphins/orcas are curious, whales wary */
-    w.flee=Math.max(0,(w.flee||0)-dt*0.45);
+    processFlee(w,dt);
     if(state.playing&&state.phase!=="surface"){
       headWorldPos(tmpV);
       var distW=w.group.position.distanceTo(tmpV);
       var spookM=(w.sp.spook||5)*state.mode.wary;
       if(distW<spookM){
         var prox=1-distW/spookM;
-        w.flee=Math.max(w.flee,clamp(0.25+prox*1.6,0,2.0)*
-          (player.exertion<0.12?0.45:1)); /* stillness settles them */
+        raiseFlee(w,clamp(0.25+prox*1.6,0,2.0)*
+          (player.exertion<0.12?0.45:1),dt); /* stillness settles them */
       }
     }
     /* feeding attraction: chum and blood pull predators in */
@@ -6994,9 +7235,9 @@ function updateFish(dt){
       w.center.lerp(tmpV.set(0,-10,-16),clamp(dt*0.05,0,1));
       w.y=lerp(w.y,-10,clamp(dt*0.1,0,1));
     }
-    w.ph+=dt*w.speed*(1+w.flee*1.7)*(w.wounded?0.72:1);
+    w.ph+=dt*w.speed*(1+w.flee*0.8)*(w.wounded?0.72:1);
     var a=w.ph*2.4;
-    var rad=w.radius+w.flee*7;
+    var rad=w.radius+w.flee*2.0; /* flee widens the circuit gradually (flee itself ramps) */
     var px=w.center.x+Math.cos(a)*rad;
     var pz=w.center.z+Math.sin(a)*rad;
     var py=w.kind==="ray"?Math.max(w.y,terrainH(px,pz)+0.7):
@@ -7008,20 +7249,19 @@ function updateFish(dt){
     /* blend back onto the circuit after a fight/tear-out */
     w.blend=Math.min(1,(w.blend===undefined?1:w.blend)+dt*0.22);
     tmpV2.copy(w.group.position);
-    w.group.position.lerp(tmpV,clamp(dt*(0.35+w.blend*7),0,1));
+    w.group.position.lerp(tmpV,clamp(dt*(0.45+w.blend*2.6),0,1)); /* no positional teleport */
     if(w.fleeVel&&w.fleeVel.lengthSq()>0.001){
       w.group.position.addScaledVector(w.fleeVel,dt);
       w.fleeVel.multiplyScalar(Math.max(0,1-dt*0.55));
     }
     tmpV2.copy(w.group.position).sub(tmpV2);
     if(tmpV2.lengthSq()>0.000001){
-      tmpV.copy(w.group.position).add(tmpV2);
-      w.group.lookAt(tmpV);w.group.rotateY(-Math.PI/2);
+      orientFish(w,tmpV2,dt,2.4/(1+(w.sizeCm||200)/320));
       w.vel.copy(tmpV2).divideScalar(Math.max(dt,0.001));
     }
     if(w.kind==="ray"&&Math.random()<dt*0.7)
       spawnSand(w.group.position,10,1.3);
-    var swimSpd=rad*w.speed*2.4*(1+w.flee);
+    var swimSpd=rad*w.speed*2.4*(1+w.flee*0.8);
     updateFishAnim(w,dt,{speed:swimSpd,stress:clamp(w.flee,0,1.2)});
     if(w.kind==="dolphin"&&state.playing&&
        w.group.position.distanceTo(tmpV3)<26&&Math.random()<dt*1.4){
@@ -7186,12 +7426,12 @@ function tearOut(){
     var w=f.wounds[f.wounds.length-1];
     w.scale.x*=2.4;w.scale.y*=0.6; /* hole shreds open */
   }
-  f.state="swim";f.flee=2.2;f.stoned=false;f.blend=0;
+  f.state="swim";f.fleeGoal=2.2;f.flee=Math.max(f.flee||0,0.9);f.stoned=false;f.blend=0;
   if(f.fleeVel)f.fleeVel.copy(fp).sub(rig.position).normalize()
-    .multiplyScalar(2.6+(f.sp.burst||0.5)*2.4);
+    .multiplyScalar(1.4+(f.sp.burst||0.5)*1.6);
   f.wounded={severity:shot.zone==="soft"?0.55:0.85,t:0,
     dieAt:rand(24,55)};
-  f.vel.copy(fp).sub(rig.position).normalize().multiplyScalar(3.2);
+  f.vel.copy(fp).sub(rig.position).normalize().multiplyScalar(1.7); /* burst builds from here */
   toast("Tore out!","The shaft ripped free of the "+
     (f.sp.name||"fish")+" — it escapes wounded. Hold REEL to recover the dropped shaft.");
   sfx("bad");pulseController(0.6,80);
@@ -7205,16 +7445,26 @@ function updateShot(dt){
   var tipPos=tmpV3;gunTip.getWorldPosition(tipPos);
   if(shot.state==="flying"){
     var prevPos=shot.pos.clone();
-    shot.pos.addScaledVector(shot.vel,dt);
-    shot.vel.y-=1.15*dt; /* shaft drop */
+    shot.flyT=(shot.flyT||0)+dt;
+    var lineOut=tipPos.distanceTo(shot.pos);
+    /* substep so a fast shaft cannot tunnel through a fish/floor */
+    var subSteps=shot.vel.length()>14?3:2;
+    for(var ss=0;ss<subSteps;ss++)
+      shaftStep(shot.pos,shot.vel,dt/subSteps,lineOut,shot.lineLen||24,tipPos);
     shot.dist+=shot.vel.length()*dt;
     shaftFly.position.copy(shot.pos);
-    tmpV.copy(shot.pos).add(shot.vel);shaftFly.lookAt(tmpV);shaftFly.rotateY(-Math.PI/2);
+    /* shaft aligns to velocity; as it slows the tip drops first */
+    tmpV.copy(shot.pos).add(shot.vel)
+      .add(tmpV2.set(0,-clamp(1.6-shot.vel.length()*0.09,0,1.6),0));
+    shaftFly.lookAt(tmpV);shaftFly.rotateY(-Math.PI/2);
     var streakMesh=shaftFly.getObjectByName("streak");
-    if(streakMesh){streakMesh.visible=true;
-      streakMesh.material.opacity=clamp(shot.vel.length()/32,0.12,0.38)}
-    if(Math.random()<dt*55)spawnBubbles(shot.pos,1,0.03); /* bubble wake */
-    updateRope(tipPos,shot.pos,dt,0.22); /* line pays out behind the shaft */
+    if(streakMesh){streakMesh.visible=shot.vel.length()>3;
+      streakMesh.material.opacity=clamp(shot.vel.length()/40,0.05,0.34)}
+    if(shot.vel.length()>4&&Math.random()<dt*40)spawnBubbles(shot.pos,1,0.03);
+    /* line trails and bends behind the shaft; slack grows as it slows,
+       and the catenary re-forms if the diver floats up away from it */
+    updateRope(tipPos,shot.pos,dt,
+      clamp(0.42-shot.vel.length()*0.012,0.05,0.42));
     /* hit test: shaft segment vs per-fish hit zones */
     var all=fishList.concat(wildlife);
     for(var i=0;i<all.length;i++){
@@ -7306,11 +7556,33 @@ function updateShot(dt){
       pulseController(0.9,120);
       break;
     }
-    if(shot.state==="flying"&&(shot.dist>state.gear.range||shot.pos.y<terrainH(shot.pos.x,shot.pos.z)+0.1)){
-      shot.state="spent";
-      hint("shaft","Missed — reload the shaft",state.inVR?
-        "Tap B / Y (or hold grip to reel it in), then load the bands: left grip on the ring, pull to chest.":
-        "Press T (or hold R to reel it in), then hold L to load the bands.","Missed — tap B / Y to reload");
+    if(shot.state==="flying"){
+      var shaftFloor=terrainH(shot.pos.x,shot.pos.z)+0.09;
+      var onFloor=shot.pos.y<=shaftFloor;
+      if(onFloor){shot.pos.y=shaftFloor;
+        shot.vel.x*=Math.max(0,1-dt*6);shot.vel.z*=Math.max(0,1-dt*6);
+        shot.vel.y=Math.max(shot.vel.y,0);}
+      var embedded=false;
+      for(var ci3=0;ci3<structureColliders.length&&!embedded;ci3++){
+        var col=structureColliders[ci3];
+        if(col.cyl){
+          var cdx=shot.pos.x-col.x,cdz=shot.pos.z-col.z;
+          if(shot.pos.y>col.y0&&shot.pos.y<col.y1&&
+             cdx*cdx+cdz*cdz<col.r*col.r*0.55)embedded=true;
+        }else if(shot.pos.distanceToSquared(
+            tmpV.set(col.x,col.y,col.z))<col.r*col.r*0.4)embedded=true;
+      }
+      var hanging=lineOut>=(shot.lineLen||24)-0.05&&shot.vel.length()<1.1;
+      if(embedded||(onFloor&&shot.vel.length()<1.4)||hanging||shot.flyT>14){
+        shot.state="spent";shot.settleT=0;
+        if(embedded)shot.vel.set(0,0,0);
+        hint("shaft",embedded?"Shaft stuck in structure":
+            onFloor?"Missed — shaft on the bottom":"Missed — shaft hanging on the line",
+          state.inVR?
+          "Hold grip to reel it in, or tap B / Y to reload.":
+          "Hold R to reel it in, or press T to reload.",
+          "Missed — reel in / reload");
+      }
     }
   }else if(shot.state==="dropped"){
     /* torn-out shaft sinks tip-down on a slack line; reel to recover */
@@ -7323,7 +7595,7 @@ function updateShot(dt){
       if(dd<0.7){startReload();
         toast("Shaft recovered","Reload the bands and pick a better shot — core, behind the gill plate.")}
     }else{
-      shot.vel.y=Math.max(shot.vel.y-2.3*dt,-1.25); /* steel sinks */
+      shot.vel.y=Math.max(shot.vel.y-3.2*dt,-1.6); /* steel sinks tip-down */
       shot.vel.x*=Math.max(0,1-dt*1.4);shot.vel.z*=Math.max(0,1-dt*1.4);
     }
     shot.pos.addScaledVector(shot.vel,dt);
@@ -7336,14 +7608,45 @@ function updateShot(dt){
   }else if(shot.state==="spent"){
     var spentStreak=shaftFly.getObjectByName("streak");
     if(spentStreak)spentStreak.visible=false;
+    shot.settleT=(shot.settleT||0)+dt;
+    var spentFloor=terrainH(shot.pos.x,shot.pos.z)+0.09;
+    if(shot.reelHeld){
+      /* reel the shaft back along the line to the muzzle */
+      tmpV.copy(tipPos).sub(shot.pos);
+      var reelDist=tmpV.length();
+      shot.vel.lerp(tmpV.normalize().multiplyScalar(3.0),clamp(dt*4,0,1));
+      shot.pos.addScaledVector(shot.vel,dt);
+      if(reelDist<0.75)startReload();
+    }else if(shot.pos.y>spentFloor+0.02&&
+             tipPos.distanceTo(shot.pos)<(shot.lineLen||24)){
+      /* hanging in the water column: steel keeps sinking to the floor,
+         line bending after it (and re-bending if you float up) */
+      shot.vel.y=Math.max(shot.vel.y-3.2*dt,-1.5);
+      shot.vel.x*=Math.max(0,1-dt*1.6);shot.vel.z*=Math.max(0,1-dt*1.6);
+      shot.pos.addScaledVector(shot.vel,dt);
+      if(shot.pos.y<spentFloor){shot.pos.y=spentFloor;shot.vel.set(0,0,0)}
+    }
+    shaftFly.position.copy(shot.pos);
+    tmpV.copy(shot.pos).add(shot.vel).add(tmpV2.set(0,-0.55,0));
+    shaftFly.lookAt(tmpV);shaftFly.rotateY(-Math.PI/2);
     updateRope(tipPos,shot.pos,dt,0.85); /* slack catenary */
-    if(shot.reelHeld)startReload();
   }else if(shot.state==="reloading"){
     shot.reloadT-=dt;
-    /* shaft slides back into the track */
+    /* shaft reels back along the line, then slides into the track —
+       it never just vanishes */
     var slide=clamp(shot.reloadT/Math.max(0.01,state.gear.reload),0,1);
+    if(shot.reloadFrom){
+      shot.pos.lerpVectors(tipPos,shot.reloadFrom,slide*slide);
+      shaftFly.position.copy(shot.pos);
+      tmpV.copy(shot.pos).add(tmpV2.copy(tipPos).sub(shot.pos));
+      shaftFly.lookAt(tmpV);shaftFly.rotateY(-Math.PI/2);
+      updateRope(tipPos,shot.pos,dt,0.25);
+      if(slide<0.12){shot.reloadFrom=null;shaftFly.visible=false;
+        hideRope();gunParts.shaft.visible=true}
+    }
     gunParts.shaft.position.x=0.24+slide*0.5;
     if(shot.reloadT<=0){
+      shot.reloadFrom=null;shaftFly.visible=false;hideRope();
       shot.state="bands";gunParts.shaft.visible=true;gunParts.shaft.position.x=0.24;
       loadProgress=0;setBandProgress(0,true);
       tone(520,760,0.1,"triangle",0.1);
@@ -7384,7 +7687,7 @@ function updateShot(dt){
     if(shot.tear>=1){
       tearOut();
     }else if(!shot.reelHeld&&shot.dragT>0.35){
-      af.state="swim";af.blend=0;af.flee=2.4;
+      af.state="swim";af.blend=0;af.fleeGoal=2.4;af.flee=Math.max(af.flee||0,1.2);
       af.wounded={severity:0.7,t:0,dieAt:rand(30,70)};
       if(af.fleeVel)af.fleeVel.copy(tmpV).multiplyScalar(runSpeed);
       toast("Line snapped","You let go in time and kept your gun. The "+
@@ -7393,7 +7696,7 @@ function updateShot(dt){
       $("tensionWrap").classList.add("hidden");
     }else if(shot.dragT>2.6){
       gunState.held=false; /* gun ripped from your hand */
-      af.state="swim";af.blend=0;af.flee=2.4;
+      af.state="swim";af.blend=0;af.fleeGoal=2.4;af.flee=Math.max(af.flee||0,1.2);
       af.wounded={severity:0.7,t:0,dieAt:rand(30,70)};
       if(af.fleeVel)af.fleeVel.copy(tmpV).multiplyScalar(runSpeed);
       toast("Gun ripped away!","The "+af.sp.name+
@@ -7567,13 +7870,13 @@ function updateShot(dt){
       "LINE TENSION — HOLD REEL";
     if(shot.state==="fight"&&shot.cutRisk>=1){
       toast("Line cut through!","It sawed through on the "+(shot.tangleLabel||"structure")+". Unwrap before you pull.");
-      sfx("bad");f2.state="swim";f2.blend=0;f2.flee=2;
+      sfx("bad");f2.state="swim";f2.blend=0;f2.fleeGoal=2;f2.flee=Math.max(f2.flee||0,1);
       f2.wounded={severity:0.65,t:0,dieAt:rand(24,55)};
       shot.fish=null;startReload();
       $("tensionWrap").classList.add("hidden");
     }else if(shot.state==="fight"&&shot.tension>=1){
       toast("Line snapped!","Ease off when it surges — tension kills gear.");
-      sfx("bad");f2.state="swim";f2.blend=0;f2.flee=2;
+      sfx("bad");f2.state="swim";f2.blend=0;f2.fleeGoal=2;f2.flee=Math.max(f2.flee||0,1);
       f2.wounded={severity:0.65,t:0,dieAt:rand(24,55)};
       shot.fish=null;startReload();
       $("tensionWrap").classList.add("hidden");
@@ -7585,7 +7888,7 @@ function updateShot(dt){
         "Hold G / LOAD. Press X to release the gun, K for the knife — two hands dispatch faster.","Hold left trigger / G to string it");
     }else if(shot.state==="fight"&&dist>state.gear.range+10+power*8){
       toast("It tore off","Too much line out. Work fish in sooner — big fish run far.");
-      f2.state="swim";f2.blend=0;f2.flee=2;
+      f2.state="swim";f2.blend=0;f2.fleeGoal=2;f2.flee=Math.max(f2.flee||0,1);
       f2.wounded={severity:0.65,t:0,dieAt:rand(24,55)};
       shot.fish=null;startReload();
       $("tensionWrap").classList.add("hidden");
@@ -7878,13 +8181,9 @@ function updateTargeting(){
   if(bestF){
     targetFish=bestF;
     var leg=legality(bestF);
-    if(!leg.legal&&(!hintCooldown.protected||elapsed-hintCooldown.protected>14)){
-      hintCooldown.protected=elapsed;
-      hint("protected","Illegal to shoot here — "+leg.reason,state.inVR?
-        "The readout under your aim shows species, size, weight, distance and legality. Tap the left trigger to photograph it instead.":
-        "The readout under your aim shows species, size, weight, distance and legality. Press P / tap LOAD to photograph it instead.",
-        "Illegal here — "+leg.reason);
-    }
+    /* no toast here: the peripheral readout already shows ILLEGAL +
+       reason; a notice over the animal is exactly what the owner
+       asked to remove */
     var name=bestF.sp.name||bestF.name;
     var cm=Math.round(bestF.sizeCm);
     var inRange=bestDist<=state.gear.range+(bestF.len||0)*0.5;
@@ -8107,8 +8406,9 @@ function updateBandLoading(dt,vr){
     }
   }
   if(SETTINGS.autoReload&&state.playing&&
-     (shot.state==="spent"||shot.state==="bands")&&!bandPull.auto)
-    reloadAll(); /* auto-reload: shaft + bands, short animation */
+     ((shot.state==="spent"&&(shot.settleT||0)>1.6)||shot.state==="bands")&&
+     !bandPull.auto)
+    reloadAll(); /* auto-reload after the shaft has settled/reels back */
   var loadHeld=!!keys.KeyL||!!touchBtn.load||!!(vr&&vr.leftTrigger);
   prevLoadHeld=loadHeld;
   if(shot.state!=="bands"){bandPull.grabbing=false;
@@ -8242,30 +8542,43 @@ function updatePlayer(dt){
   var suppressSwim=updateHandInteractions(dt,vr);
   if(suppressSwim){move.x=0;move.z=0}
   var hardKick=keys.ShiftLeft||keys.ShiftRight;
-  /* look-directed swimming: forward is exactly where the head points,
-     pitch included — look down + push forward = dive down-forward,
-     look up + push forward = swim to the surface. Right-stick up/down
-     (move.y) stays as a vertical trim on top. */
+  /* look-directed swimming underwater: forward is where the head
+     points, pitch included. At the surface the duck-dive gate above
+     owns submersion; right-stick swim stays horizontal there. */
   headForward(tmpV);
   var fwd=tmpV.clone();
-  if(state.phase==="surface"&&move.z>0.22&&fwd.y<-0.12&&!controlsVisible){
+  /* DUCK DIVE (owner spec): submerge ONLY when looking well down AND
+     the LEFT stick is pulled down, together. Otherwise the eyes stay
+     floating above the water — look down all you like to read the
+     floor, no breath-hold starts until you actually go under.
+     Flat fallback: look down + C / touch-down, or the V / DIVE button. */
+  var duckCombo=fwd.y<-0.55&&(vr?vr.leftDown>0.55:move.y<-0.5);
+  if(state.phase==="surface"&&duckCombo&&!controlsVisible){
     if(state.breath>=0.35){
       state.phase="diving";sfx("splash");
-      player.vel.addScaledVector(fwd,0.85); /* duck-dive glide */
+      player.vel.addScaledVector(fwd,0.9); /* duck-dive glide */
+      player.vel.y-=0.85;
       scareFish(rig.position,11,0.75); /* splash + silhouette spook fish */
-      hint("dive","Duck dive","You are swimming where you look. Ease off, glide, let the fish come to you.","Duck dive");
+      hint("dive","Duck dive","Ease off, glide, let the fish come to you. Breath runs from now — surface before it ends.","Duck dive");
     }else if(!hintCooldown.breathe||elapsed-hintCooldown.breathe>4){
       hintCooldown.breathe=elapsed;
-      toast("Breathe up first",state.inVR?"Hold either grip, stop in the green zone, then look down and swim.":"Hold B, stop in the green zone, then look down and swim.");
+      toast("Breathe up first",state.inVR?"Hold either grip, stop in the green zone, then look down + left stick down.":"Hold B, stop in the green zone, then look down + C (or V).");
     }
   }
   var right=new THREE.Vector3(1,0,0).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));
   right.y=0;
   if(right.lengthSq()<0.01)right.set(1,0,0);else right.normalize();
+  var swimFwd=fwd;
+  if(state.phase==="surface"){
+    /* surface swimming is horizontal: looking down to observe the
+       floor never drags the eyes under */
+    swimFwd=fwd.clone();swimFwd.y=Math.max(swimFwd.y,-0.04);
+    if(swimFwd.lengthSq()>0.01)swimFwd.normalize();
+  }
   var wish=new THREE.Vector3()
-    .addScaledVector(fwd,move.z)
+    .addScaledVector(swimFwd,move.z)
     .addScaledVector(right,move.x)
-    .add(new THREE.Vector3(0,move.y,0));
+    .add(new THREE.Vector3(0,state.phase==="surface"?Math.max(move.y,0):move.y,0));
   var wishLen=wish.length();
   if(wishLen>1)wish.normalize();
   /* Water inertia: fin-kick thrust vs hydrodynamic drag.
@@ -8370,15 +8683,16 @@ function updatePlayer(dt){
     var bobAmp=(state.reducedBob?0.3:1)*(1-0.55*kelpInside); /* canopy flattens chop */
     var bobY=(Math.sin(elapsed*0.9)*0.035+Math.sin(elapsed*1.37+1.7)*0.025)*bobAmp;
     var surfBuoy=netBuoyancyKg(0);
-    var floatY=clamp(surfBuoy*0.028-0.055,-0.42,0)+bobY;
+    var floatY=clamp(surfBuoy*0.028-0.055,-0.04,0)+bobY; /* eyes stay above the waterline */
     if(move.y>0.25||(move.z>0.25&&fwd.y>0.25))floatY=Math.max(floatY,-0.02);
     rig.position.y=lerp(rig.position.y,floatY,clamp(dt*2.2,0,1));
     player.vel.y=lerp(player.vel.y,0,clamp(dt*4,0,1));
-    if(surfBuoy<-0.6&&rig.position.y<-0.30&&move.y<=0.25){
-      state.phase="diving";
-      hint("overweight","Overweighted — sinking at the surface",
-        "Net "+buoyLabel(surfBuoy)+" with full lungs. Fin up, or surface-menu / menu: drop lead or thicken the suit. Neutral depth is what keeps you alive.",
-        "Overweighted — fin up / drop lead");
+    if(surfBuoy<-0.6){
+      /* overweighting warns but never submerges you on its own:
+         only the duck-dive combo puts your eyes under */
+      hint("overweight","Overweighted at the surface",
+        "Net "+buoyLabel(surfBuoy)+" with full lungs — you sit awash. Menu: drop lead or thicken the suit. Neutral depth is what keeps you alive.",
+        "Overweighted — drop lead");
     }else if(surfBuoy<0.7&&surfBuoy>=-0.6)
       hint("awash","Sitting awash — marginal weighting",
         "Barely positive at the surface ("+buoyLabel(surfBuoy)+"). A wave or an exhale puts you under; "+
@@ -8511,12 +8825,25 @@ function updatePlayer(dt){
   var rightCurl=gunState.held?0.9:
     (grabState.anchored&&grabState.hand==="right")?0.97:
     (contactState.right.near&&contactState.right.near.dist<0.34)?0.04:0.4;
-  setHandCurl(rightHand,rightCurl);
+  if(vr&&!handTrackCurl.right){
+    /* analog fingers: trigger drives the index, grip the rest */
+    var rGrip=gunState.held?Math.max(0.82,vr.rightGripVal||0):(vr.rightGripVal||0);
+    setHandCurl(rightHand,rightCurl,
+      [clamp(0.25+(vr.rightTriggerVal||0)*0.75,0,1),rGrip,rGrip,rGrip,
+       Math.max(0.4,rGrip*0.85)]);
+  }else if(!handTrackCurl.right||gunState.held)
+    setHandCurl(rightHand,rightCurl);
   var leftCurl=(grabState.anchored&&grabState.hand==="left")||grabState.heldPickup||
       shot.state==="bands"||gunState.knife?0.95:
     (contactState.left.near&&contactState.left.near.dist<0.34)?0.04:
     attractionState.menuOpen?0.2:0.5;
-  setHandCurl(leftHand,leftCurl);
+  if(vr&&!handTrackCurl.left){
+    var lGrip=Math.max(leftCurl>0.9?0.95:0,vr.leftGripVal||0);
+    setHandCurl(leftHand,leftCurl,
+      [clamp(0.2+(vr.leftTriggerVal||0)*0.8,0,1),
+       Math.max(lGrip,leftCurl*0.8),Math.max(lGrip,leftCurl*0.8),
+       Math.max(lGrip,leftCurl*0.8),Math.max(0.35,lGrip*0.85)]);
+  }else if(!handTrackCurl.left)setHandCurl(leftHand,leftCurl);
   updateHeldPickup();
   updateBandLoading(dt,vr);
   /* torch follows gun */
@@ -8555,7 +8882,7 @@ function dynamicResolution(dt){
   try{renderer.xr.setFramebufferScaleFactor((state.quality?1.3:1.0)*resScale)}catch(e){}
 }
 function animate(){
-  renderer.setAnimationLoop(function(){
+  renderer.setAnimationLoop(function(time,xrFrame){window.__xrFrame=xrFrame||null;
     var rawDt=clock.getDelta();
     var dt=Math.min(rawDt,0.05);
     elapsed+=dt;causticUniform.value=elapsed;
@@ -8690,24 +9017,25 @@ function animate(){
           });
         }
       }
-      /* VR hint panel low in the view, fading */
+      /* VR notices: small, translucent, pinned to the lower corners
+         of the view — never over the aim point or the animal */
+      var fh=headForward(tmpV2);fh.y=0;
+      if(fh.lengthSq()<0.01)fh.set(0,0,-1);fh.normalize();
+      var vrRight=new THREE.Vector3().crossVectors(fh,new THREE.Vector3(0,1,0)).normalize();
       if(state.inVR&&vrHintT>0&&!controlsVisible){
         vrHintT-=dt;
         vrHint.visible=true;
-        vrHint.material.opacity=clamp(vrHintT/0.6,0,1)*0.96;
-        var fh=headForward(tmpV2);fh.y=0;
-        if(fh.lengthSq()<0.01)fh.set(0,0,-1);fh.normalize();
-        vrHint.position.copy(tmpV).addScaledVector(fh,1.45);
-        vrHint.position.y=tmpV.y-0.42;
+        vrHint.material.opacity=clamp(vrHintT/0.6,0,1)*0.82;
+        vrHint.position.copy(tmpV).addScaledVector(fh,1.6)
+          .addScaledVector(vrRight,-0.66);
+        vrHint.position.y=tmpV.y-0.54;
         vrHint.lookAt(tmpV);
       }else vrHint.visible=false;
-      /* VR target readout under the aim point */
       if(state.inVR&&targetFish&&state.playing&&!controlsVisible){
         vrTarget.visible=true;
-        var fh2=headForward(tmpV2);fh2.y=0;
-        if(fh2.lengthSq()<0.01)fh2.set(0,0,-1);fh2.normalize();
-        vrTarget.position.copy(tmpV).addScaledVector(fh2,1.5);
-        vrTarget.position.y=tmpV.y-0.34-(vrHint.visible?0.24:0);
+        vrTarget.position.copy(tmpV).addScaledVector(fh,1.6)
+          .addScaledVector(vrRight,0.64);
+        vrTarget.position.y=tmpV.y-0.52;
         vrTarget.lookAt(tmpV);
       }else vrTarget.visible=false;
       dynamicResolution(Math.min(rawDt,0.5));
@@ -8781,7 +9109,7 @@ if(VIEW)setTimeout(function(){
       hero.group.position.copy(hp).addScaledVector(hf,2.35).addScaledVector(hr,0.15);
       hero.group.position.y-=0.08;
       hero.group.rotation.set(0,player.yaw+Math.PI/2+0.35,0);
-      hero.state="posed";hero.flee=0;
+      hero.state="posed";hero.flee=0;hero.fleeGoal=0;
       hero.beatPhase=1.2;hero.bend.phase.value=1.2;hero.bend.amp.value=0.03;
       hero.tail.rotation.y=0.35;
     }
@@ -8804,7 +9132,7 @@ if(VIEW)setTimeout(function(){
       seenN[f.id]=true;f.group.visible=true;
       f.group.position.set(-7+idx*2,-6.2,-2+(idx%2)*0.0);
       f.group.rotation.set(0,0,0); /* broadside, head +x */
-      f.state="posed";f.flee=0;
+      f.state="posed";f.flee=0;f.fleeGoal=0;
       var L=Math.max(0.85,Math.min(1.5,f.sizeCm/100));
       f.group.scale.setScalar(L);
     });
