@@ -3953,6 +3953,13 @@ var wildlife=[];
   }
   /* shaped fin: extruded planform with thickness, not a squashed sphere.
      Local +X = leading edge root->tip sweep, shape in XY, thickness Z. */
+  function orientFin(mesh,tip,normal){
+    var x=new THREE.Vector3(tip[0],tip[1],tip[2]).normalize();
+    var z=new THREE.Vector3(normal[0],normal[1],normal[2]);
+    z.addScaledVector(x,-z.dot(x)).normalize();
+    var y=new THREE.Vector3().crossVectors(z,x);
+    mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));
+  }
   function finGeo(len,wid,sweep,thick){
     var sh=new THREE.Shape();
     sh.moveTo(0,0);
@@ -3996,7 +4003,7 @@ var wildlife=[];
     [-1,1].forEach(function(side){
       var pec=new THREE.Mesh(finGeo(0.30,0.105,0.45,0.010),finMat);
       pec.position.set(0.24,-0.085,side*0.055);
-      pec.rotation.set(side*0.95,side*-0.35,-2.55);
+      orientFin(pec,[-0.52,-0.42,side*0.85],[0.15,1,side*0.25]);
       grp.add(pec);
       var eye=new THREE.Mesh(eyeGeo,eyeMat);
       eye.scale.setScalar(1.15);
@@ -4005,10 +4012,10 @@ var wildlife=[];
     var tailPivot=new THREE.Group();tailPivot.position.x=-0.47;grp.add(tailPivot);
     var tailMat=addFishBend(finMat.clone(),bend,-0.47,"tail");
     var upper=new THREE.Mesh(finGeo(0.34,0.13,0.5,0.011),tailMat);
-    upper.rotation.z=Math.PI/2+0.62;upper.position.set(-0.02,0.01,0);
+    orientFin(upper,[-0.58,1,0],[0,0,1]);upper.position.set(-0.02,0.01,0);
     tailPivot.add(upper);
     var lower=new THREE.Mesh(finGeo(0.20,0.10,0.4,0.010),tailMat);
-    lower.rotation.z=-Math.PI/2-0.55;lower.position.set(-0.02,-0.01,0);
+    orientFin(lower,[-0.52,-1,0],[0,0,1]);lower.position.set(-0.02,-0.01,0);
     tailPivot.add(lower);
     grp.userData.tail=tailPivot;grp.userData.bend=bend;
     grp.userData.beatPhase=bend.phase.value;
@@ -4070,15 +4077,15 @@ var wildlife=[];
       if(kind==="whale"){
         pec=new THREE.Mesh(finGeo(0.34,0.075,0.25,0.012),whiteMat);
         pec.position.set(0.22,-0.10,side*0.085);
-        pec.rotation.set(side*1.15,side*-0.25,-2.35);
+        orientFin(pec,[-0.30,-0.55,side*0.95],[0.1,1,side*0.3]);
       }else if(kind==="orca"){
         pec=new THREE.Mesh(finGeo(0.21,0.13,0.15,0.014),finMat);
         pec.position.set(0.24,-0.12,side*0.09);
-        pec.rotation.set(side*1.0,side*-0.3,-2.5);
+        orientFin(pec,[-0.45,-0.50,side*0.85],[0.15,1,side*0.25]);
       }else{
         pec=new THREE.Mesh(finGeo(0.20,0.085,0.5,0.009),finMat);
         pec.position.set(0.24,-0.09,side*0.06);
-        pec.rotation.set(side*1.0,side*-0.35,-2.55);
+        orientFin(pec,[-0.55,-0.42,side*0.82],[0.15,1,side*0.25]);
       }
       grp.add(pec);
     });
@@ -4090,8 +4097,7 @@ var wildlife=[];
         finGeo(kind==="whale"?0.30:0.24,kind==="whale"?0.11:0.095,0.55,0.010),
         finMat);
       blade.position.set(-0.015,0,side*0.012);
-      blade.rotation.set(Math.PI/2,0,side>0?-2.75:2.75);
-      if(side<0)blade.scale.y=-1;
+      orientFin(blade,[-0.34,0.02,side*1],[0,1,0]);
       flukePivot.add(blade);
     });
     if(kind==="dolphin"){ /* beak + melon already in the loft profile */
@@ -4368,7 +4374,7 @@ function makeHand(mirror){
      generated reference sheet: camo forearm, glove back, textured palm.
      Hand local axes: +X fingers, +Y back of hand, forearm extends -X. */
   var hand=new THREE.Group();
-  var camo=new THREE.MeshStandardMaterial({map:camoTex,bumpMap:camoTex,
+  var camo=new THREE.MeshStandardMaterial({map:camoTex,bumpMap:camoTex,color:0x9fc4d8,
     bumpScale:0.10,roughness:0.78,envMapIntensity:0.52});
   var gloveBack=new THREE.MeshStandardMaterial({map:gloveBackTex,bumpMap:gloveBackTex,
     bumpScale:0.06,roughness:0.82,envMapIntensity:0.48});
@@ -4658,12 +4664,12 @@ function updateGunState(dt,vr){
   }else gunState.cutT=Math.max(0,gunState.cutT-dt*2);
 }
 /* flat-screen placement: lower right, angled in, left hand steadying the stock */
-var gunFlatPos=new THREE.Vector3(0.27,-0.25,-0.6);
+var gunFlatPos=new THREE.Vector3(0.235,-0.295,-0.54);
 function attachGunFlat(){
   loadAnim.active=false;gunState.held=true;
   camera.add(gun);
   gun.position.copy(gunFlatPos);
-  gun.rotation.set(-0.015,Math.PI/2-0.055,0.015); /* stock +x -> camera -z, barrel level */
+  gun.rotation.set(0.045,Math.PI/2-0.10,0.03); /* low in frame, angled up toward centre; never centre-screen or overhead */
   gun.scale.setScalar(state.gear.scale*0.94);
   gun.add(rightHand);
   rightHand.position.set(-0.205,-0.115,0.012);rightHand.rotation.set(0,0,-0.32);
@@ -4940,6 +4946,9 @@ function fire(){
     toast("No-take MPA! −$"+fine,"Yellow buoys mark the reserve. Shot confiscated — swim out.");
     sfx("bad");updateHUD();return}
   var p=new THREE.Vector3(),d=new THREE.Vector3();gunWorld(p,d);
+  if(state.inVR&&supportBlend<0.5){ /* one-handed: muzzle wander */
+    d.x+=rand(-0.006,0.006)*(1-supportBlend);
+    d.y+=rand(-0.006,0.006)*(1-supportBlend);d.normalize();}
   shot.pos.copy(p);shot.vel.copy(d).multiplyScalar(state.gear.speed);
   shot.dist=0;shot.state="flying";shot.fish=null;shot.tension=0;
   shot.tangle=0;shot.cutRisk=0;shot.power=0;
@@ -5280,9 +5289,30 @@ function placeHandInZone(hand,side,dt){
   hand.scale.setScalar(Math.max(0.001,cs));
   hand.visible=cs>0.02;
 }
+var supportBlend=0;
 function updateVRHands(dt){
   if(!state.inVR)return;
   if(!loadAnim.active)placeHandInZone(leftHand,"left",dt);
+  /* two-hand hold: left hand brought to the fore-stock supports the
+     barrel — hand settles under it, watch up in the lower-left
+     foreground, sway dies and the shot goes where it points */
+  var supporting=false;
+  if(gunState.held&&!loadAnim.active&&!gunState.knife&&
+     !grabState.anchored&&!grabState.heldPickup){
+    var barrel=new THREE.Vector3(0.40,-0.07,0);
+    gun.localToWorld(barrel);
+    var lh=new THREE.Vector3();leftHand.getWorldPosition(lh);
+    supporting=lh.distanceTo(barrel)<0.34;
+    if(supporting){
+      if(leftHand.parent!==scene)scene.add(leftHand);
+      leftHand.position.lerp(barrel,clamp(dt*10,0,1));
+      leftHand.visible=true;leftHand.scale.setScalar(1);
+      setHandCurl(leftHand,0.55);
+      if(!updateVRHands._supHint){updateVRHands._supHint=true;
+        hint("support","Two-hand hold","Left hand under the fore-stock steadies the gun — sway drops and the shaft flies true. Watch stays readable on that wrist.","Two-hand hold — steadied");}
+    }
+  }
+  supportBlend+=((supporting?1:0)-supportBlend)*clamp(dt*6,0,1);
   if(gunState.held){
     rightHand.visible=true;rightHand.scale.setScalar(1);
     if(!gripPoseLive("right")&&!loadAnim.active){
@@ -6540,6 +6570,16 @@ function updateShot(dt){
       shot.dragT=0;shot.depredT=0;shot.depredAt=rand(10,22);
       shot.threatShown=false;
       shot.hold=hit.hold;shot.tear=0;shot.pen=hit.pen;
+      /* pass-through: unless the fish is really big, the shaft punches
+         clean through, the line follows through the fish, and the
+         flopper toggles open on the far side. The shaft then hangs
+         as a weighted body on the line through the fish. */
+      shot.through=hit.pen>0.5&&hit.zone!=="soft"&&(f.sizeCm||60)<145;
+      shot.shaftPos=shot.pos.clone();shot.shaftVel=shot.vel.clone()
+        .multiplyScalar(0.35);
+      shot.fishMass=Math.max(0.25,Math.pow((f.sizeCm||60)/100,3)*11);
+      var flopMesh=shaftFly.children[2];
+      if(flopMesh)flopMesh.rotation.z=shot.through?1.35:0.55; /* toggled */
       f.state="hooked";f.hitZone=hit.zone;
       f.stoned=(hit.zone==="brain"||hit.zone==="spine")&&!f.protected;
       f.paralyzed=hit.zone==="paralysis";
@@ -6748,10 +6788,55 @@ function updateShot(dt){
       quiver:f2.stoned?clamp((f2.quiverT||0)/2.5,0,1):0,
       dead:f2.stoned&&(f2.quiverT||0)<=0});
     shot.pos.copy(fp2);
-    shaftFly.position.copy(fp2);
     var fightStreak=shaftFly.getObjectByName("streak");
     if(fightStreak)fightStreak.visible=false;
-    updateRope(tipPos,fp2,dt,(1-shot.tension)*1.15);
+    if(shot.through&&shot.shaftPos){
+      /* weighted shaft hanging on the line through the fish:
+         steel sinks, pendulum constraint at the wound, tension
+         transfer by mass ratio — a small fish gets dragged down
+         by the shaft, a big fish drags the shaft behind it */
+      var sp=shot.shaftPos,sv=shot.shaftVel;
+      sv.y-=2.05*dt; /* steel in water */
+      sv.multiplyScalar(Math.max(0,1-dt*1.15)); /* drag */
+      sv.x+=currentState.vec.x*dt*0.6;sv.z+=currentState.vec.z*dt*0.6;
+      sp.addScaledVector(sv,dt);
+      var hangLen=0.62;
+      tmpV.copy(sp).sub(fp2);
+      var hd=tmpV.length();
+      if(hd>hangLen){ /* line through the fish goes taut */
+        tmpV.multiplyScalar(1/hd);
+        sp.copy(fp2).addScaledVector(tmpV,hangLen);
+        var radial=sv.dot(tmpV);
+        if(radial>0)sv.addScaledVector(tmpV,-radial);
+        /* tension transfer: shaft weight vs fish mass */
+        var dragK=0.45/(shot.fishMass+0.45);
+        fp2.y-=dt*1.9*dragK*(f2.stoned?1.6:1);
+        fp2.addScaledVector(tmpV,-dt*0.55*dragK);
+        if(!f2.stoned)f2.stamina-=dt*0.05*dragK; /* fighting the shaft */
+      }
+      var shaftFloor=terrainH(sp.x,sp.z)+0.10;
+      if(sp.y<shaftFloor){sp.y=shaftFloor;sv.y=Math.max(sv.y,0);
+        shot.tension=clamp(shot.tension+dt*0.12,0,1)} /* snagged on bottom */
+      /* shaft tangling in kelp/structure */
+      if(typeof kelpDensityAt==="function"&&kelpDensityAt(sp.x,sp.z)>0.55){
+        sv.multiplyScalar(Math.max(0,1-dt*3));
+        shot.tension=clamp(shot.tension+dt*0.10,0,1);
+        if(!hintCooldown.shaftKelp||elapsed-hintCooldown.shaftKelp>8){
+          hintCooldown.shaftKelp=elapsed;
+          hint("shaftkelp","Shaft tangled in kelp","The hanging shaft has wrapped a stipe. Ease off and swim to it — knife cuts kelp clean.","Shaft tangled in kelp");}
+      }
+      shaftFly.position.copy(sp);
+      tmpV.copy(sp).add(sv).add(tmpV2.set(0,-0.5,0));
+      shaftFly.lookAt(tmpV);shaftFly.rotateY(-Math.PI/2);
+      updateRope(tipPos,sp,dt,(1-shot.tension)*1.15); /* line through fish */
+    }else{
+      /* embedded in a big fish: shaft sticks out of the entry side
+         and rides with the fish, flopper buried */
+      shaftFly.position.copy(fp2);
+      tmpV.copy(fp2).add(tmpV2);shaftFly.lookAt(tmpV);
+      shaftFly.rotateY(-Math.PI/2);shaftFly.rotateZ(0.5);
+      updateRope(tipPos,fp2,dt,(1-shot.tension)*1.15);
+    }
     /* tangled line on sharp structure + high tension = cutting risk */
     if(shot.tangle>0.35&&shot.tension>0.5)
       shot.cutRisk=clamp(shot.cutRisk+dt*shot.tangle*shot.tension*
@@ -6862,6 +6947,64 @@ function updateShot(dt){
       }
     }
   }
+  /* grouper depredation: a big grouper lurking by structure lunges
+     at your speared fish, vacuums it in whole, and holes up with it,
+     dragging your line into the reef. It will also raid the bag. */
+  (function(){
+    var big=null;
+    for(var gi=0;gi<fishList.length;gi++){
+      var gf2=fishList[gi];
+      if(gf2.id==="grouper"&&!gf2.dead&&(gf2.sizeCm||0)>=68&&
+         gf2.state!=="hooked"){big=gf2;break}
+    }
+    if(!big)return;
+    var gp=big.group.position;
+    if(shot.state==="fight"&&shot.fish&&!shot.fish.protected&&
+       shot.fish.id!=="grouper"){
+      var fp3=shot.fish.group.position;
+      var gd=gp.distanceTo(fp3);
+      if(gd<17&&(bloodLevel>0.22||shot.depredT>4)){
+        shot.gDepredT=(shot.gDepredT||0)+dt*(0.5+bloodLevel);
+        if(shot.gDepredT>3&&gd>2.2){
+          /* ambush lunge from its hole toward your fish */
+          tmpV.copy(fp3).sub(gp).normalize();
+          gp.addScaledVector(tmpV,dt*4.6);
+          big.group.lookAt(fp3);big.group.rotateY(-Math.PI/2);
+          big.state="posed";
+          if(!shot.gWarned){shot.gWarned=true;
+            toast("Grouper incoming!","A big grouper has locked onto your fish — land it NOW or it vacuums it in and holes up with your line.");
+            sfx("bad");}
+        }else if(shot.gDepredT>3&&gd<=2.2){
+          /* vacuum inhale: fish swallowed whole, line now leads
+             into the grouper as it retreats to its cave */
+          var eaten2=shot.fish,ep2=eaten2.group.position.clone();
+          spawnBlood(ep2,60,eaten2.len||0.6,0.9);
+          var idx4=fishList.indexOf(eaten2);
+          if(idx4>=0){fishGroup.remove(eaten2.group);
+            disposeFishGroup(eaten2.group);fishList.splice(idx4,1);
+            var entry4=state.spot.species[eaten2.id];
+            if(entry4)makeFish(eaten2.id,[entry4[1],entry4[2]]);}
+          shot.fish=big;big.state="hooked";big.hitZone="body";
+          shot.zone="body";shot.through=false;
+          shot.power=clamp((big.sizeCm/82)*1.15,0.6,2.4);
+          shot.hold=0.55;shot.tear=0.25;
+          shot.tangle=0.8;shot.tangleLabel="grouper hole";
+          shot.gDepredT=0;shot.gWarned=false;
+          toast("Swallowed whole!","The grouper inhaled your "+eaten2.sp.name+
+            " and is holing up with it — your line now runs into the reef. Ease off, swim to the hole, or cut it free.");
+          sfx("bad");pulseController(1,200);
+        }
+      }
+    }else if(state.catch.length>0&&state.playing){
+      headWorldPos(tmpV);
+      if(gp.distanceTo(tmpV)<5.5&&Math.random()<dt*0.05){
+        var stolen=state.catch.pop();
+        toast("Bag raided!","A big grouper just vacuumed the "+stolen.name+
+          " off your stringer and vanished into its hole.");
+        sfx("bad");pulseController(0.9,160);updateHUD();
+      }
+    }
+  })();
   /* band loading is handled in updateBandLoading (gesture + fallback) */
   photoCooldown=Math.max(0,photoCooldown-dt);
   if(shot.state!=="fight")$("tensionWrap").classList.add("hidden");
@@ -7524,7 +7667,7 @@ function updatePlayer(dt){
   /* gun sway (flat) + left hand draws the band while loading */
   if(!state.inVR&&gunState.held){
     var bob=state.reducedBob?0.25:1;
-    var swayAmp=bob*(grabState.anchored?0.3:1+currentState.strength*1.5);
+    var swayAmp=bob*(grabState.anchored?0.3:1+currentState.strength*1.5)*0.42; /* two-hand hold */
     gun.position.y=gunFlatPos.y+Math.sin(elapsed*1.7)*0.006*swayAmp-player.exertion*0.012;
     gun.position.x=gunFlatPos.x+Math.sin(elapsed*1.15)*0.005*swayAmp;
     gun.rotation.z=0.015+Math.sin(elapsed*1.35)*0.008*swayAmp;
@@ -7830,17 +7973,18 @@ if(VIEW)setTimeout(function(){
     setTorch(true);
   }else if(VIEW==="wildlife"){
     /* close-up QA lineup: dolphin, orca, whale, shark broadside */
-    rig.position.set(0,-6,10);player.yaw=0;player.pitch=-0.02;
+    rig.position.set(0,-6,7);player.yaw=0;player.pitch=-0.02;
+    gun.visible=false;leftHand.visible=false;rightHand.visible=false;
     var kinds=["dolphin","orca","whale","shark"],seen={};
     wildlife.forEach(function(w){
       if(kinds.indexOf(w.kind)<0||seen[w.kind]){w.group.visible=false;return}
       seen[w.kind]=true;w.group.visible=true;
       var idx=kinds.indexOf(w.kind);
-      w.center.set(-7.5+idx*5,-6.2,-2);w.radius=0.01;w.y=-6.2;w.speed=0;
+      w.center.set(-6+idx*4,-6.2,-2);w.radius=0.01;w.y=-6.2;w.speed=0;
       w.group.position.copy(w.center);
       w.group.rotation.set(0,0,0);
-      if(w.kind==="whale")w.group.scale.setScalar(0.42);
-      if(w.kind==="orca")w.group.scale.setScalar(0.62);
+      if(w.kind==="whale")w.group.scale.setScalar(5.4);
+      if(w.kind==="orca")w.group.scale.setScalar(4.1);
     });
   }else if(VIEW==="kelp"){
     rig.position.set(7.5,-9.2,7.5);player.yaw=Math.atan2(11.5,15.5);player.pitch=-0.08;
@@ -7859,7 +8003,7 @@ if(VIEW)setTimeout(function(){
     rig.position.set(7.5,-10.2,7.5);player.yaw=Math.atan2(11.5,15.5);player.pitch=-0.13;
   }
   rig.rotation.y=player.yaw;
-},110);
+},720);
 </script>
 </body>
 </html>
