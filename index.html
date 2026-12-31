@@ -5559,7 +5559,7 @@ function applySpot(){
   scene.fog.density=baseFogD;
   domeMat.uniforms.mid.value.setHex(night?0x04222f:s.water);
   domeMat.uniforms.top.value.setHex(s.water).lerp(new THREE.Color(0xc4f2f8),0.5);
-  domeMat.uniforms.bot.value.setHex(night?0x010a12:0x03222e);
+  domeMat.uniforms.bot.value.setHex(night?0x010a12:0x0a4258);
   domeMat.uniforms.uNight.value=night?1:0;
   surfaceMat.uniforms.uCol.value.setHex(s.water).lerp(new THREE.Color(0xbfeef5),0.62);
   surfaceMat.uniforms.uFog.value.copy(scene.fog.color);
