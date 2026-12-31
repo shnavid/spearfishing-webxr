@@ -4664,7 +4664,7 @@ function updateGunState(dt,vr){
   }else gunState.cutT=Math.max(0,gunState.cutT-dt*2);
 }
 /* flat-screen placement: lower right, angled in, left hand steadying the stock */
-var gunFlatPos=new THREE.Vector3(0.235,-0.295,-0.54);
+var gunFlatPos=new THREE.Vector3(0.225,-0.265,-0.62);
 function attachGunFlat(){
   loadAnim.active=false;gunState.held=true;
   camera.add(gun);
@@ -7954,7 +7954,7 @@ if(VIEW)setTimeout(function(){
     }
   }else if(VIEW==="gun"||VIEW==="hands"){
     rig.position.set(2,-8.2,8.5);player.yaw=0.4;player.pitch=-0.16;
-    gun.position.set(0.16,-0.17,-0.52);
+    gun.position.copy(gunFlatPos);
   }else if(VIEW==="watch"){
     rig.position.set(2,-11.8,8.5);player.yaw=0.4;player.pitch=-0.10;
     state.depth=12.4;diveWatch.diving=true;diveWatch.diveStart=elapsed-47;
