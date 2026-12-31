@@ -3317,6 +3317,20 @@ function getFishTex(id){
   }
   return fishTexCache[id];
 }
+/* dorsal pattern sheets for priority species (generated renders,
+   dorsal band cropped): blended over the back in the body shader so
+   fish read correctly from above, not just from the flank */
+var TOP_TEX_IDS={grouper:1,hogfish:1,tuna:1,snapper:1},topTexCache={};
+function getTopTex(id){
+  if(!TOP_TEX_IDS[id])return null;
+  if(!topTexCache[id]){
+    var t=new THREE.TextureLoader().load("assets/fish_"+id+"_top.jpg");
+    t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=MAX_ANISO;
+    t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
+    topTexCache[id]=t;
+  }
+  return topTexCache[id];
+}
 /* lofted fish bodies: rings along the spine, UV u = tail->snout,
    v = belly->back, so painted markings land on the flank where they belong */
 var FISH_TYPES={
@@ -3550,7 +3564,7 @@ function makeBend(style,type){
     pecY:{value:-T.depth*0.14},
     pecZ:{value:fishWidthAt(type||"standard",0.76)/2*0.92}};
 }
-function addFishBend(mat,uniforms,offset,kind){
+function addFishBend(mat,uniforms,offset,kind,blend){
   kind=kind||"body";
   mat.onBeforeCompile=function(sh){
     sh.uniforms.uPhase=uniforms.phase;sh.uniforms.uAmp=uniforms.amp;
@@ -3560,11 +3574,18 @@ function addFishBend(mat,uniforms,offset,kind){
     sh.uniforms.uPecAngle=uniforms.pecAngle;sh.uniforms.uPecLift=uniforms.pecLift;
     sh.uniforms.uPecY=uniforms.pecY;sh.uniforms.uPecZ=uniforms.pecZ;
     sh.uniforms.uBendOff={value:offset};
+    if(blend){
+      sh.uniforms.uDorsalCol={value:blend.dorsal};
+      sh.uniforms.uBellyCol={value:blend.belly};
+      sh.uniforms.uTopTex={value:blend.topTex||null};
+      sh.uniforms.uHasTop={value:blend.topTex?1:0};
+    }
     var decl="#include <common>\nuniform float uPhase;uniform float uAmp;"+
       "uniform float uWave;uniform float uStiff;uniform float uBreath;"+
       "uniform float uGill;uniform float uFinAmp;uniform float uPecAngle;"+
       "uniform float uPecLift;uniform float uPecY;uniform float uPecZ;"+
-      "uniform float uBendOff;"+(kind==="fin"?"attribute float aFin;":"");
+      "uniform float uBendOff;"+(kind==="fin"?"attribute float aFin;":"")+
+      (blend?"varying vec3 vFishPos;varying vec3 vFishNorm;":"");
     var body="#include <begin_vertex>\n"+
       "{float bx=position.x+uBendOff;"+
       "float bw=pow(clamp(0.58-bx,0.0,1.0),uStiff);"+
@@ -3593,11 +3614,39 @@ function addFishBend(mat,uniforms,offset,kind){
         "transformed=pivot+rel;}";
     }
     body+="}";
+    if(blend)body+="vFishPos=position;vFishNorm=normal;";
     sh.vertexShader=sh.vertexShader
       .replace("#include <common>",decl)
       .replace("#include <begin_vertex>",body);
+    if(blend){
+      /* triplanar-style blend: flank sheet on the sides (mirrored,
+         fish are bilaterally symmetric), dorsal pattern/colour over
+         the top, pale countershaded belly underneath, head shading
+         at the front — correct from above/below/front, not just side */
+      sh.fragmentShader=sh.fragmentShader
+        .replace("#include <common>",
+          "#include <common>\nvarying vec3 vFishPos;varying vec3 vFishNorm;"+
+          "uniform vec3 uDorsalCol;uniform vec3 uBellyCol;"+
+          "uniform sampler2D uTopTex;uniform float uHasTop;")
+        .replace("#include <map_fragment>",
+          "#include <map_fragment>\n{"+
+          "vec3 fn=normalize(vFishNorm);"+
+          "float dW=smoothstep(0.18,0.82,fn.y);"+
+          "float bW=1.0-smoothstep(-0.82,-0.18,fn.y);"+
+          "vec3 dorsal=uDorsalCol;"+
+          "if(uHasTop>0.5){vec2 tuv=vec2(clamp(vFishPos.x+0.5,0.02,0.98),"+
+          "clamp(0.5+vFishPos.z*2.4,0.03,0.97));"+
+          "dorsal=texture2D(uTopTex,tuv).rgb;}"+
+          "else{float mott=0.82+0.18*sin(vFishPos.x*46.0+sin(vFishPos.z*60.0)*2.0)"+
+          "*sin(vFishPos.z*52.0+vFishPos.x*18.0);dorsal*=mott;}"+
+          "diffuseColor.rgb=mix(diffuseColor.rgb,dorsal,dW*0.92);"+
+          "diffuseColor.rgb=mix(diffuseColor.rgb,uBellyCol,bW*0.88);"+
+          "float headW=smoothstep(0.34,0.52,vFishPos.x)*abs(fn.x);"+
+          "diffuseColor.rgb=mix(diffuseColor.rgb,dorsal*0.85,headW*0.45);"+
+          "}");
+    }
   };
-  mat.customProgramCacheKey=function(){return "fishbend-"+kind};
+  mat.customProgramCacheKey=function(){return "fishbend-"+kind+(blend?"-blend":"")};
   return mat;
 }
 /* One animation update for every fish state (cruise, flee, feeding,
@@ -3677,7 +3726,10 @@ function makeFish(id,depthBand){
   var swim=swimStyleFor(id);
   var bend=makeBend(swim,type);
   var bodyMat=addFishBend(new THREE.MeshStandardMaterial({
-    map:getFishTex(id),roughness:0.3,metalness:0.14,envMapIntensity:0.95}),bend,0,"body");
+    map:getFishTex(id),roughness:0.3,metalness:0.14,envMapIntensity:0.95}),bend,0,"body",{
+    dorsal:new THREE.Color(sp.col2).lerp(new THREE.Color(sp.col),0.25),
+    belly:new THREE.Color(sp.col).lerp(new THREE.Color(0xf2f4ee),0.72),
+    topTex:getTopTex(id)});
   var body=new THREE.Mesh(fishBodyGeo(type),bodyMat);
   body.castShadow=true;g.add(body);
   /* individual variation: 3 tint variants per species + continuous
