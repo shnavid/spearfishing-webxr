@@ -175,7 +175,8 @@
     <p class="sub">Breathe up, duck-dive on one breath, stalk wary fish over a living reef, and shoot
       selectively — size limits and protected species count. Land your fish on the reel before your breath runs out.</p>
 
-    <div class="card"><h2>Dive spot</h2><div class="pills" id="spots"></div></div>
+    <div class="card"><h2>Dive spot</h2><div class="pills" id="spots"></div>
+      <p class="note" id="conditions" style="margin-top:10px"></p></div>
     <div class="card"><h2>Mode</h2><div class="pills" id="modes"></div></div>
     <div class="card"><h2>Gear — you start with $5,000</h2><div class="pills" id="gears"></div></div>
 
@@ -191,13 +192,16 @@
           <input type="range" id="rTotal" min="50" max="124" step="0.5" value="79.5" disabled></label>
       </div>
       <p class="note" id="weightReadout"></p>
-      <div class="dlrow"><button class="dl" id="autoWeight">Auto-weight me neutral at ~10 m</button></div>
+      <div class="dlrow"><button class="dl" id="autoWeight">Auto-weight me neutral at ~10 m</button>
+      <button class="dl" id="kelpWeight">California kelp weighting — neutral ~5.5 m (18 ft)</button></div>
       <p class="note" style="margin-top:8px">Gravity works underwater too: full lungs + neoprene make you
         <b>float at the surface and in the shallows</b>, pressure compresses both as you descend, you pass
         <b>neutral buoyancy</b>, then you <b>sink in freefall</b> deeper. Too much lead moves neutral dangerously
         shallow (hard to stay up, hard to surface); too little and you fight to get down and stay down.
         In shallow water that positive buoyancy is exactly why you <b>hold solid rock / coral / structure</b>
-        for aspetto — <b>sand and seagrass will not hold you</b>. In VR you can also re-weight at the surface
+        for aspetto — <b>sand and seagrass will not hold you</b>. California kelp divers weight shallower —
+        <b>neutral at 15–20 ft, floating at eye level on half a breath</b> — so they can work the canopy and
+        mid-water stipes and still ascend through the canopy gaps; use the kelp weighting button for that. In VR you can also re-weight at the surface
         menu (B / Y): left stick ↑↓ lead, right stick ↑↓ body weight, left grip cycles the wetsuit.</p>
     </div>
 
@@ -296,6 +300,22 @@
         then <b>push</b>: your body glides backward away from the surface, perfect for backing out from under a
         ledge or a wreck entrance. The right hand pushes/holds once the gun is released; the left once the knife
         is sheathed. The same left grip picks up shells/gear.
+        <b>Kelp forest (California):</b> three storeys — <b>holdfasts</b> gripping the rock (lobster, moray and
+        octopus shelter in them), <b>stipes</b> with blades and air bladders, and a <b>surface canopy</b> that
+        filters the light into a dim cathedral, cuts the current by half or more inside, flattens the surface
+        chop, and traps particulate so vis drops but fish hold tighter and bolder. <b>Canopy:</b> bright orange
+        <b>garibaldi — fully protected, never shoot</b> (photograph it), halfmoon, opaleye, señorita cleaners and
+        anchovy bait. <b>Mid-water:</b> calico patrolling the stipes, sheephead in loose groups, blue/olive
+        rockfish hovering in schools. <b>Floor:</b> halibut camouflaged on the sand patches (scan slowly — eyes
+        and outline give them away), vermilion at the overhangs, horn sharks in alcoves, white seabass along the
+        sandy transitions, and the big territorial male sheephead on the prominent rock. <b>Edges</b> are where
+        barracuda and yellowtail cruise; deep inside is reef-fish water. A pale patch of bare rock covered in
+        <b>purple urchins with no kelp</b> is an urchin barren — a biological desert, almost no fish; move on.
+        Giant black seabass are protected too. <b>Entanglement:</b> push fast through dense stipes and kelp wraps
+        your fins, gun and float line, slowing you — <b>never fight it</b>: stop and it unwraps, or draw the knife
+        and cut through. Ascend through the <b>light gaps</b> in the canopy. Canopy health is seasonal (winter
+        storms thin it, summer is peak biomass, fall is best) and the conditions check under Dive spot reads
+        vis, swell and fish probability before you commit.
         <b>Current:</b> bridge pilings and the wall run hardest; it pushes and rocks you, sways your aim and burns breath faster. Your <b>left-wrist freedive watch</b> shows depth, dive time, surface interval, max depth, water temp, breath and current; raise/rotate your left hand to read it.
         Hold <b>B / Y</b> for a second to pause; hold again to resume. A faint <b>aim guide</b> traces the shaft's real arc (drop included) from the muzzle, fading with distance — toggle it under Ocean &amp; comfort.</p>
     </div>
@@ -344,7 +364,12 @@
         sheephead, lionfish, cabezon, queen triggerfish, cubera snapper,
         African pompano and lingcod — are clean generated lateral renders,
         whole head-to-tail with margin (photo cutout masking failed on
-        camouflaged/reflective species, so those sheets were regenerated). Granite, limestone, coral-encrusted rock
+        camouflaged/reflective species, so those sheets were regenerated).
+        The California kelp additions — garibaldi, halfmoon, opaleye, señorita,
+        anchovy, blue/olive and vermilion rockfish, halibut, California
+        yellowtail, giant black seabass and horn shark — use painted
+        procedural flanks in their true colours. Kelp ecology follows
+        SpearFactor's California beginner's guide and kelp-forest primer. Granite, limestone, coral-encrusted rock
         and rippled-sand textures are likewise generated, mirror-tiled seamless. The reef/kelp-camo
         wetsuit, glove back/palm and watch-strap textures are also generated
         reference renders, cropped and mapped onto the arms/hands. Full file links are
@@ -438,15 +463,20 @@ var SPOTS=[
   habitat:"reef_wall",edges:"wall ledges + cave mouths",floor:[12,60],currentVec:[0.52,-0.20],temp:26,fog:0x07466e,fogD:0.013,water:0x0a66a0,sun:0xffffff,pelagic:0.35,
   species:{grouper:[4,16,30],snapper:[5,14,28],jack:[6,18,32],hogfish:[3,10,20],yellowtail:[8,10,26],
    trigger:[3,12,26],barracuda:[2,8,20],wahoo:[1,8,24],lionfish:[2,14,30]}},
- {id:"kelp",name:"Kelp Forest",sub:"Giant kelp + rocky reef · 8–16 m · calico & sheephead",region:"socal",
-  habitat:"kelp_forest",edges:"rocky_boulders under canopy",floor:[8,16],currentVec:[0.27,0.11],temp:16,fog:0x0c4a40,fogD:0.021,water:0x17705e,sun:0xeaffdf,kelp:true,pelagic:0.05,
-  species:{calico:[11,5,16],seabass:[4,8,16],perch:[14,4,13],sheephead:[6,6,16],lingcod:[3,10,16],cabezon:[4,6,15]}},
+ {id:"kelp",name:"Kelp Forest",sub:"Holdfast → stipes → canopy · garibaldi above, calico mid-water, halibut on the sand",region:"socal",
+  habitat:"kelp_forest",edges:"canopy edge + urchin barren + sand channel",floor:[8,16],currentVec:[0.27,0.11],temp:16,fog:0x0c4a40,fogD:0.021,water:0x17705e,sun:0xeaffdf,kelp:true,pelagic:0.05,
+  species:{garibaldi:[6,1,4],halfmoon:[6,1,4],opaleye:[5,1,4],senorita:[5,1,5],
+   anchovy:[14,1,3],perch:[8,2,6],calico:[9,3,12],rockfish:[7,5,12],
+   sheephead:[5,6,16],ca_barracuda:[2,2,8],ca_yellowtail:[2,2,10],
+   seabass:[3,10,16],lingcod:[2,10,16],cabezon:[3,6,15],vermilion:[3,11,16],
+   halibut:[2,11,16],hornshark:[1,11,16],blackseabass:[1,8,15]}},
  {id:"blue",name:"Bluewater Kelp Paddy",sub:"No bottom · mahi, wahoo & tuna under the mat",region:"bluewater",
   habitat:"bluewater",edges:"kelp_paddy mat + bait underneath",floor:[0,999],currentVec:[0.34,-0.10],temp:24,fog:0x05426e,fogD:0.0105,water:0x0868ac,sun:0xffffff,pelagic:0.8,prop:"paddy",
   species:{mahi:[8,1,14],tuna:[5,6,24],wahoo:[3,3,18],jack:[6,8,26]}},
  {id:"cold",name:"Cold Rocky Reef",sub:"Granite boulders, bull kelp · 8–20 m · lingcod",region:"socal",
   habitat:"rocky_boulders",edges:"cold_rocky + urchin barrens, no caves",floor:[8,20],currentVec:[0.22,0.08],temp:13,fog:0x0c443c,fogD:0.024,water:0x1a5c50,sun:0xd8ecd8,kelp:true,pelagic:0.02,
-  species:{calico:[9,6,18],perch:[12,4,14],seabass:[2,10,18],sheephead:[4,8,18],lingcod:[4,10,20]}},
+  species:{calico:[9,6,18],perch:[12,4,14],seabass:[2,10,18],sheephead:[4,8,18],lingcod:[4,10,20],
+   cabezon:[3,6,18],rockfish:[6,6,16],vermilion:[3,12,20],halibut:[2,12,20],garibaldi:[3,2,6]}},
  {id:"wreck",name:"The Wreck",sub:"Hull on sand · 16–26 m · snapper & grouper in the structure",region:"caribbean",
   habitat:"wreck",edges:"sand_flat + artificial_reef scour",floor:[16,26],currentVec:[0.30,-0.12],temp:26,fog:0x08445e,fogD:0.0155,water:0x0c6484,sun:0xfff2d8,pelagic:0.1,prop:"wreck",
   species:{snapper:[7,14,26],grouper:[5,16,26],grunts:[10,14,24],jack:[6,16,26],trigger:[3,14,26],
@@ -510,11 +540,11 @@ var SPECIES={
   burst:0.50,spook:6,curiosity:0.65,flasher:0.45,aggression:0.30,schooling:0.90,holeUp:0.70,bottom:0.6},
  jack:{name:"Amberjack",min:50,lo:42,hi:110,price:7,wary:0.7,speed:2.6,col:"#9db4bd",col2:"#42565f",pat:"jack",depth:[-40,-18],
   burst:0.70,spook:5,curiosity:0.95,flasher:0.85,aggression:0.70,schooling:0.70,holeUp:0.65,bottom:0.25},
- calico:{name:"Calico bass",min:35,lo:24,hi:52,price:6,wary:0.6,speed:1.4,col:"#8a7a52",col2:"#3d3420",pat:"blotch",depth:[-16,-4],
+ calico:{name:"Calico bass",min:35,lo:24,hi:52,price:6,wary:0.6,speed:1.4,col:"#8a7a52",col2:"#3d3420",pat:"blotch",depth:[-16,-4],layer:"mid",
   burst:0.45,spook:5,curiosity:0.65,flasher:0.20,sanding:0.55,aggression:0.20,schooling:0.40,holeUp:0.60,bottom:0.8},
- seabass:{name:"White seabass",min:70,bag:1,lo:55,hi:130,price:12,wary:0.95,speed:2.2,col:"#b9c4c9",col2:"#5a6b72",pat:"jack",depth:[-16,-6],
+ seabass:{name:"White seabass",min:70,bag:1,lo:55,hi:130,price:12,wary:0.95,speed:2.2,col:"#b9c4c9",col2:"#5a6b72",pat:"jack",depth:[-16,-6],layer:"sand",
   burst:0.70,spook:14,curiosity:0.25,flasher:0.25,aggression:0.05,schooling:0.60,holeUp:0.30,bottom:0.35},
- perch:{name:"Kelp perch",min:0,lo:14,hi:26,price:1,wary:0.3,speed:1.2,col:"#a8793f",col2:"#5a3d16",pat:"bars",depth:[-13,-3],school:true,
+ perch:{name:"Kelp perch",min:0,lo:14,hi:26,price:1,wary:0.3,speed:1.2,col:"#a8793f",col2:"#5a3d16",pat:"bars",depth:[-13,-3],layer:"canopy",school:true,
   burst:0.35,spook:3,curiosity:0.50,flasher:0.10,aggression:0.10,schooling:0.85,holeUp:0.40,bottom:0.5},
  mahi:{name:"Mahi-mahi",min:50,lo:55,hi:125,price:10,wary:0.65,speed:3.4,col:"#3fae5a",col2:"#1d5ed8",pat:"mahi",depth:[-15,0],
   burst:0.75,spook:4,curiosity:0.95,flasher:0.85,aggression:0.75,schooling:0.90,holeUp:0,bottom:0},
@@ -526,22 +556,52 @@ var SPECIES={
   burst:0.75,spook:11,curiosity:0.60,flasher:0.60,aggression:0.20,schooling:0.95,holeUp:0.15,bottom:0.3},
  mangrove:{name:"Mangrove snapper",min:25,lo:24,hi:52,price:7,wary:0.8,speed:1.8,col:"#9a6a58",col2:"#5a3226",pat:"bars",depth:[-26,-3],
   burst:0.60,spook:11,curiosity:0.55,flasher:0.50,aggression:0.35,schooling:0.65,holeUp:0.85,bottom:0.65},
- barracuda:{name:"Great barracuda",min:38,lo:45,hi:120,price:4,wary:0.45,speed:2.8,col:"#aebfc4",col2:"#3d4c52",pat:"bars",depth:[-22,-3],
+ barracuda:{name:"Great barracuda",min:38,lo:45,hi:120,price:4,wary:0.45,speed:2.8,col:"#aebfc4",col2:"#3d4c52",pat:"bars",depth:[-22,-3],layer:"edge",
   burst:0.85,spook:3,curiosity:0.85,flasher:0.75,aggression:0.65,schooling:0.15,holeUp:0.10,bottom:0.2},
  wahoo:{name:"Wahoo",min:0,lo:70,hi:160,price:14,wary:0.8,speed:4.6,col:"#4a6a9a",col2:"#22365e",pat:"bars",depth:[-24,-3],
   burst:1.0,spook:9,curiosity:0.80,flasher:0.95,aggression:0.65,schooling:0.25,holeUp:0,bottom:0},
  lionfish:{name:"Lionfish (invasive)",min:0,lo:18,hi:38,price:5,wary:0.15,speed:0.7,col:"#e8d8c8",col2:"#8a2a1c",pat:"bars",depth:[-30,-5],
   burst:0.15,spook:0.8,curiosity:0.10,flasher:0.02,aggression:0.05,schooling:0.15,holeUp:0.90,bottom:0.9},
- sheephead:{name:"California sheephead",min:30,lo:30,hi:75,price:8,wary:0.6,speed:1.4,col:"#c84a3a",col2:"#1c1c22",pat:"hog",depth:[-20,-6],
+ sheephead:{name:"California sheephead",min:30,lo:30,hi:75,price:8,wary:0.6,speed:1.4,col:"#c84a3a",col2:"#1c1c22",pat:"hog",depth:[-20,-6],layer:"floor",
   burst:0.40,spook:4,curiosity:0.85,flasher:0.15,sanding:0.85,aggression:0.40,schooling:0.35,holeUp:0.70,bottom:0.85},
- cabezon:{name:"Cabezon",min:38,lo:30,hi:65,price:6,wary:0.25,speed:0.9,col:"#8a4a3a",col2:"#4a241c",pat:"blotch",depth:[-20,-4],
+ cabezon:{name:"Cabezon",min:38,lo:30,hi:65,price:6,wary:0.25,speed:0.9,col:"#8a4a3a",col2:"#4a241c",pat:"blotch",depth:[-20,-4],layer:"floor",
   burst:0.20,spook:1.0,curiosity:0.20,flasher:0.10,aggression:0.30,schooling:0.05,holeUp:0.80,bottom:1},
- lingcod:{name:"Lingcod",min:55,bag:2,lo:50,hi:110,price:10,wary:0.3,speed:1.2,col:"#6a7a62",col2:"#33402e",pat:"blotch",depth:[-25,-9],
+ lingcod:{name:"Lingcod",min:55,bag:2,lo:50,hi:110,price:10,wary:0.3,speed:1.2,col:"#6a7a62",col2:"#33402e",pat:"blotch",depth:[-25,-9],layer:"floor",
   burst:0.40,spook:1.5,curiosity:0.45,flasher:0.35,aggression:0.35,schooling:0.05,holeUp:0.70,bottom:0.95},
  cubera:{name:"Cubera snapper",min:30,bag:2,lo:55,hi:130,price:13,wary:0.9,speed:2.0,col:"#8a4638",col2:"#4a241c",pat:"bars",depth:[-40,-18],
   burst:0.65,spook:15,curiosity:0.35,flasher:0.40,aggression:0.75,schooling:0.05,holeUp:0.95,bottom:0.7},
  pompano:{name:"African pompano",min:0,lo:45,hi:110,price:12,wary:0.75,speed:2.4,col:"#c8d4d8",col2:"#6a7f8a",pat:"jack",depth:[-50,-20],
-  burst:0.60,spook:10,curiosity:0.55,flasher:0.60,aggression:0.35,schooling:0.20,holeUp:0.35,bottom:0.15}
+  burst:0.60,spook:10,curiosity:0.55,flasher:0.60,aggression:0.35,schooling:0.20,holeUp:0.35,bottom:0.15},
+ /* --- California kelp forest, layered per SpearFactor guide ---
+    canopy 0–3 m / mid-water stipes 3–12 m / reef floor 12 m+ / edges */
+ garibaldi:{name:"Garibaldi (protected)",min:0,lo:22,hi:35,price:0,wary:0.2,speed:1.1,
+  col:"#ff7a1a",col2:"#e85a08",pat:"plain",depth:[-4,-1],protected:true,layer:"canopy",territorial:true,
+  burst:0.35,spook:2,curiosity:0.7,flasher:0.05,aggression:0.65,schooling:0.1,holeUp:0.5,bottom:0.45},
+ halfmoon:{name:"Halfmoon",min:0,lo:20,hi:35,price:2,wary:0.45,speed:1.5,col:"#5a7a9a",col2:"#2e4a66",pat:"jack",depth:[-4,-1],layer:"canopy",school:true,
+  burst:0.5,spook:4,curiosity:0.4,flasher:0.15,aggression:0.1,schooling:0.8,holeUp:0.3,bottom:0.3},
+ opaleye:{name:"Opaleye",min:0,lo:25,hi:45,price:2,wary:0.5,speed:1.3,col:"#6a8a5a",col2:"#33502e",pat:"blotch",depth:[-4,-1],layer:"canopy",grazes:true,
+  burst:0.45,spook:4,curiosity:0.35,flasher:0.1,sanding:0.3,aggression:0.15,schooling:0.55,holeUp:0.45,bottom:0.55},
+ senorita:{name:"Señorita (cleaner)",min:0,lo:12,hi:25,price:0,wary:0.25,speed:1.4,col:"#c88a4a",col2:"#6a3d16",pat:"stripes",depth:[-5,-1],layer:"canopy",cleaner:true,
+  burst:0.4,spook:2,curiosity:0.8,flasher:0.1,aggression:0.05,schooling:0.4,holeUp:0.3,bottom:0.35},
+ anchovy:{name:"Anchovy (bait)",min:0,lo:9,hi:15,price:0,wary:0.7,speed:1.9,col:"#c8d8dc",col2:"#5a7a8a",pat:"stripes",depth:[-3,-1],layer:"canopy",school:true,bait:true,
+  burst:0.65,spook:5,curiosity:0.1,flasher:0.3,aggression:0,schooling:1,holeUp:0,bottom:0.05},
+ rockfish:{name:"Blue/olive rockfish",min:0,lo:20,hi:38,price:5,wary:0.55,speed:1.0,col:"#6a7a8a",col2:"#33424e",pat:"blotch",depth:[-12,-5],layer:"mid",school:true,hover:true,
+  burst:0.4,spook:5,curiosity:0.4,flasher:0.2,aggression:0.15,schooling:0.75,holeUp:0.55,bottom:0.45},
+ vermilion:{name:"Vermilion rockfish",min:0,lo:30,hi:55,price:7,wary:0.5,speed:0.9,col:"#c83a2a",col2:"#6e1a12",pat:"blotch",depth:[-16,-11],layer:"floor",hover:true,
+  burst:0.35,spook:4,curiosity:0.35,flasher:0.15,aggression:0.2,schooling:0.3,holeUp:0.8,bottom:0.85},
+ halibut:{name:"California halibut",min:56,lo:35,hi:95,price:14,wary:0.65,speed:0.5,col:"#8a7a5c",col2:"#4c3f2a",pat:"blotch",depth:[-16,-11],layer:"sand",flat:true,
+  burst:0.8,spook:3.5,curiosity:0.05,flasher:0.05,sanding:0.2,aggression:0.3,schooling:0.05,holeUp:0.2,bottom:1},
+ ca_yellowtail:{name:"California yellowtail",min:61,lo:45,hi:110,price:12,wary:0.85,speed:3.2,col:"#b8c8cc",col2:"#3d5a6e",pat:"jack",depth:[-10,-2],layer:"edge",
+  burst:0.85,spook:11,curiosity:0.7,flasher:0.85,aggression:0.65,schooling:0.6,holeUp:0,bottom:0.1},
+ ca_barracuda:{name:"California barracuda",min:71,lo:45,hi:105,price:5,wary:0.5,speed:2.6,
+  col:"#a8b8bc",col2:"#46545a",pat:"bars",depth:[-8,-2],layer:"edge",
+  burst:0.85,spook:4,curiosity:0.8,flasher:0.75,aggression:0.65,schooling:0.35,holeUp:0.05,bottom:0.15},
+ blackseabass:{name:"Giant black seabass (protected)",min:0,lo:120,hi:220,price:0,wary:0.4,speed:1.0,
+  col:"#4a4a52",col2:"#1e1e26",pat:"blotch",depth:[-15,-8],protected:true,layer:"floor",
+  burst:0.45,spook:6,curiosity:0.55,flasher:0.1,aggression:0.2,schooling:0.05,holeUp:0.4,bottom:0.6},
+ hornshark:{name:"Horn shark (protected)",min:0,lo:60,hi:110,price:0,wary:0.15,speed:0.6,
+  col:"#8a7a62",col2:"#4a3d2a",pat:"blotch",depth:[-16,-11],protected:true,layer:"floor",
+  burst:0.3,spook:1.2,curiosity:0.1,flasher:0.02,aggression:0.1,schooling:0.02,holeUp:0.9,bottom:1}
 };
 var state={spot:SPOTS[0],gear:GEARS[1],owned:{pole:true,reef110:true},credits:5000,
   abund:2,clar:2,quality:1,snapTurn:false,playing:false,inVR:false,
@@ -622,6 +682,58 @@ var diveWatch={prevPhase:"surface",diveStart:0,surfaceStart:0,diveTime:0,
   surfaceInterval:0,maxDepth:0,lastMaxDepth:0,lastDiveTime:0,temp:27,diving:false};
 var ABUND=[0.45,0.75,1.15,1.6],ABUND_L=["Sparse","Moderate","Plenty","Aquarium"];
 var CLAR=[1.7,1.25,1,0.68],CLAR_L=["Murky","Hazy","Clear","Gin-clear"];
+/* ================= kelp forest ecology (SpearFactor CA guide) =================
+   Giant kelp in three storeys: holdfast (haptera gripping rock, sheltering
+   lobster/octopus/moray) -> dozens of stipes with blades + pneumatocyst
+   bladders -> surface canopy mat. Dense canopy cuts current 50–70% inside,
+   drops bottom light 80–90% (dim cathedral), traps particulate (lower vis)
+   but fish hold tighter and bolder; it also dampens surface chop. Thick
+   healthy canopy = fish; an urchin barren (bare rock, purple urchins, no
+   kelp) is a biological desert. Work the edges for pelagics, deep inside
+   for reef species. Seasons: winter/spring storms thin the canopy (better
+   vis), summer peak biomass + warm species, fall best overall. */
+var KELP_GROVES=[[-22,-20],[-8,-20],[6,-20],[20,-20],[-22,-8],[-8,-8],[6,-8],[20,-8],
+  [-22,4],[-8,4],[6,4],[20,4]];
+var KELP_BARREN={x:25,z:16,r:10.5};
+var kelpSnag={level:0,hintT:0,cutTold:false};
+var kelpInside=0; /* 0 open water .. 1 deep inside the forest (player) */
+function isKelpSpot(){return state.spot.habitat==="kelp_forest"||
+  state.spot.habitat==="rocky_boulders"}
+function kelpDensityAt(x,z){
+  if(!isKelpSpot())return 0;
+  var d=0;
+  for(var i=0;i<KELP_GROVES.length;i++){
+    var dx=x-KELP_GROVES[i][0],dz=z-KELP_GROVES[i][1];
+    d+=Math.exp(-(dx*dx+dz*dz)/98); /* sigma ~7 m groves, lanes between */
+  }
+  d=clamp(d,0,1);
+  var bx=x-KELP_BARREN.x,bz=z-KELP_BARREN.z,bd=Math.sqrt(bx*bx+bz*bz);
+  d*=clamp((bd-KELP_BARREN.r*0.55)/(KELP_BARREN.r*0.7),0,1); /* barren: no kelp */
+  return d;
+}
+function kelpSeason(){
+  var m=new Date().getMonth(); /* 0 Jan */
+  if(m===11||m<=1)return{name:"winter",canopy:0.62,vis:1.25,swell:1.1,warm:0.45,health:0.62,
+    label:"Winter — storms thinned the canopy, vis is up, reef fish hold deep"};
+  if(m<=4)return{name:"spring",canopy:0.72,vis:1.15,swell:0.8,warm:0.6,health:0.74,
+    label:"Spring — canopy rebuilding after the storms, vis still good"};
+  if(m<=7)return{name:"summer",canopy:1.0,vis:0.85,swell:0.45,warm:1.6,health:1.0,
+    label:"Summer — peak biomass, thick canopy, warm-water fish on the edges"};
+  return{name:"fall",canopy:0.92,vis:1.1,swell:0.5,warm:1.15,health:0.95,
+    label:"Fall — best overall: healthy canopy, good vis, fish everywhere"};
+}
+function kelpConditions(){
+  var se=kelpSeason();
+  var vis=Math.round(clamp(14*se.vis/CLAR[state.clar],4,30));
+  var fishP=Math.round(clamp(38+52*se.health*(0.6+0.4*ABUND[state.abund]/1.15),5,97));
+  return{season:se,vis:vis,swell:se.swell,fishP:fishP,
+    text:"Conditions check — "+se.label+". Vis ~"+vis+" m · swell ~"+
+      se.swell.toFixed(1)+" m (canopy flattens it inside) · canopy "+
+      (se.health>0.9?"thick & healthy":se.health>0.7?"patchy":"thin")+
+      " · fish probability "+fishP+"%. "+
+      (se.health<0.7?"Thin canopy, thin fishing — work the remaining groves and edges."
+        :"Thick canopy means fish: garibaldi up top, calico in the stipes, halibut on the sand.")};
+}
 
 /* ============================== helpers ============================== */
 function $(id){return document.getElementById(id)}
@@ -1626,10 +1738,17 @@ var coralRockMat=addCaustics(new THREE.MeshStandardMaterial({map:coralRockTex,
     function(s,i){return st2[i%st2.length]},false,detailGroup);
   perfDetail.push(im2);
 })();
-/* kelp forest (SoCal spots): dense stipes to a surface canopy,
-   pneumatocyst floats, understory rock/urchins from the habitat groups */
+/* kelp forest (SoCal spots) in three distinct storeys:
+   1) holdfast — finger-like haptera gripping rock, a 1 ft+ mass that
+      shelters lobster, octopus, moray and small rockfish;
+   2) stipes — dozens of cords per plant with blades and pneumatocyst
+      bladders pulling the plant up toward the light;
+   3) surface canopy — a rafting mat that filters light, dampens chop.
+   Plus understory algae at the base and one readable urchin barren:
+   bare pale rock + purple urchins, no kelp, almost no fish. */
 var kelpGroup=new THREE.Group();kelpGroup.visible=false;scene.add(kelpGroup);
-var kelpIM=null,canopyIM=null;
+var kelpIM=null,canopyIM=null,kelpCritters=[],kelpBarrenDisc=null;
+var kelpSnagFronds=null;
 (function(){
   var blade=new THREE.PlaneGeometry(0.62,11.5,4,14);blade.translate(0,5.75,0);
   var p=blade.attributes.position;
@@ -1642,14 +1761,27 @@ var kelpIM=null,canopyIM=null;
   var mat=new THREE.MeshStandardMaterial({map:kelpTex,transparent:true,alphaTest:0.36,
     side:THREE.DoubleSide,roughness:0.62,envMapIntensity:0.55});
   addSway(mat,"0.55","0.55");
-  var spots=scatter(300,4,46,-0.1);
-  /* cluster into groves with swim-through lanes between them */
+  var spots=scatter(320,4,46,-0.1);
+  /* cluster into groves with swim-through lanes (canopy light gaps)
+     between them; nothing grows in the urchin barren */
   spots.forEach(function(s){
-    if(Math.random()<0.72){
-      var gx=[-22,-8,6,20][Math.floor(rand(0,4))],gz=[-20,-8,4][Math.floor(rand(0,3))];
-      s.x=gx+rand(-7,7);s.z=gz+rand(-6,6);s.y=terrainH(s.x,s.z)-0.1;
+    if(Math.random()<0.78){
+      var g=KELP_GROVES[Math.floor(rand(0,KELP_GROVES.length))];
+      s.x=g[0]+rand(-7,7);s.z=g[1]+rand(-6,6);
     }
+    var bx=s.x-KELP_BARREN.x,bz=s.z-KELP_BARREN.z,bd=Math.hypot(bx,bz);
+    if(bd<KELP_BARREN.r+1.5){
+      var push=(KELP_BARREN.r+1.5)/Math.max(0.5,bd);
+      s.x=KELP_BARREN.x+bx*push;s.z=KELP_BARREN.z+bz*push;
+    }
+    s.y=terrainH(s.x,s.z)-0.1;
   });
+  function registerKelp(im,spots2,transforms){
+    im.userData.full=spots2.length;
+    scatterRegistry.push({im:im,spots:spots2,transforms:transforms,tag:"kelp",full:spots2.length});
+    kelpGroup.add(im);return im;
+  }
+  /* --- storey 2a: blades --- */
   var im=new THREE.InstancedMesh(blade,mat,spots.length);
   var kTransforms=[];
   spots.forEach(function(s,i){
@@ -1660,39 +1792,227 @@ var kelpIM=null,canopyIM=null;
     im.setMatrixAt(i,dummy.matrix);
     var v=rand(0.8,1.15);im.setColorAt(i,new THREE.Color(v*0.95,v,v*0.82));
   });
-  im.userData.full=spots.length;kelpIM=im;
-  scatterRegistry.push({im:im,spots:spots,transforms:kTransforms,tag:"kelp",full:spots.length});
-  kelpGroup.add(im);
-  /* surface canopy: horizontal fronds rafting just under the surface */
-  var canopyGeo=new THREE.PlaneGeometry(3.4,1.5,6,2);
+  kelpIM=registerKelp(im,spots,kTransforms);
+  /* --- storey 2b: stipe cords, the ropes the blades hang from --- */
+  var stipeGeo=new THREE.CylinderGeometry(0.016,0.034,11.5,5);
+  stipeGeo.translate(0,5.75,0);
+  var stipeMat=new THREE.MeshStandardMaterial({color:0x6a7d2e,roughness:0.55,envMapIntensity:0.5});
+  var stipes=new THREE.InstancedMesh(stipeGeo,stipeMat,spots.length);
+  var stTransforms=[];
+  spots.forEach(function(s,i){
+    var sc=rand(0.85,1.4),lean=rand(-0.09,0.09);
+    stTransforms.push({rot:[lean,rand(0,6.28),lean],sc:[1,sc,1],yOff:-0.1});
+    dummy.position.set(s.x,s.y,s.z);dummy.rotation.set(lean,0,lean);
+    dummy.scale.set(1,sc,1);dummy.updateMatrix();
+    stipes.setMatrixAt(i,dummy.matrix);
+  });
+  registerKelp(stipes,spots,stTransforms);
+  /* --- storey 1: holdfasts — haptera fingers gripping the rock --- */
+  var hfParts=[];
+  var hfCore=new THREE.SphereGeometry(0.34,12,9);hfCore.scale(1.25,0.55,1.25);
+  hfCore.translate(0,0.10,0);hfParts.push(hfCore);
+  for(var hfi=0;hfi<14;hfi++){
+    var hang=hfi/14*Math.PI*2+rand(-0.15,0.15);
+    var finger=new THREE.CylinderGeometry(0.028,0.075,0.62,6);
+    finger.translate(0,0.31,0);
+    var m4=new THREE.Matrix4()
+      .makeRotationY(hang)
+      .multiply(new THREE.Matrix4().makeRotationZ(rand(0.85,1.25)));
+    finger.applyMatrix4(m4);
+    finger.translate(Math.cos(hang)*0.10,0.16,-Math.sin(hang)*0.10);
+    hfParts.push(finger);
+  }
+  var hfGeo=THREE.BufferGeometryUtils.mergeGeometries(hfParts);
+  var hfMat=new THREE.MeshStandardMaterial({color:0x5c4a26,roughness:0.85,envMapIntensity:0.35});
+  var hfSpots=spots.filter(function(s,i){return i%3===0});
+  var holdfasts=new THREE.InstancedMesh(hfGeo,hfMat,hfSpots.length);
+  var hfTransforms=[];
+  hfSpots.forEach(function(s,i){
+    var sc=rand(0.9,1.9); /* a mature holdfast mass runs a foot and more */
+    hfTransforms.push({rot:[0,rand(0,6.28),0],sc:[sc,sc*0.85,sc],yOff:-0.04});
+    dummy.position.set(s.x,s.y+0.06,s.z);dummy.rotation.set(0,hfTransforms[i].rot[1],0);
+    dummy.scale.set(sc,sc*0.85,sc);dummy.updateMatrix();
+    holdfasts.setMatrixAt(i,dummy.matrix);
+    var hv=rand(0.75,1.15);
+    holdfasts.setColorAt(i,new THREE.Color(hv,hv*0.92,hv*0.78));
+  });
+  holdfasts.castShadow=true;holdfasts.receiveShadow=true;
+  registerKelp(holdfasts,hfSpots,hfTransforms);
+  /* understory: short broad algae fronds shading the forest floor */
+  var underGeo=new THREE.PlaneGeometry(0.95,2.7,3,6);underGeo.translate(0,1.35,0);
+  var up=underGeo.attributes.position;
+  for(var ui=0;ui<up.count;ui++)
+    up.setZ(ui,Math.sin(up.getY(ui)*1.6)*0.14*(up.getY(ui)/2.7));
+  underGeo.computeVertexNormals();
+  var underSpots=scatter(230,3,44,-0.05);
+  underSpots.forEach(function(s){
+    if(Math.random()<0.8){
+      var g2=KELP_GROVES[Math.floor(rand(0,KELP_GROVES.length))];
+      s.x=g2[0]+rand(-8,8);s.z=g2[1]+rand(-7,7);
+    }
+    var bx2=s.x-KELP_BARREN.x,bz2=s.z-KELP_BARREN.z;
+    if(Math.hypot(bx2,bz2)<KELP_BARREN.r){s.x-=14;s.z-=10}
+    s.y=terrainH(s.x,s.z)-0.05;
+  });
+  var under=new THREE.InstancedMesh(underGeo,mat,underSpots.length);
+  var underTransforms=[];
+  underSpots.forEach(function(s,i){
+    var sc2=rand(0.7,1.5),rotY2=rand(0,6.28);
+    underTransforms.push({rot:[rand(-0.15,0.15),rotY2,0],sc:[sc2,sc2,sc2],yOff:-0.05});
+    dummy.position.set(s.x,s.y,s.z);dummy.rotation.set(0,rotY2,0);
+    dummy.scale.set(sc2,sc2,sc2);dummy.updateMatrix();
+    under.setMatrixAt(i,dummy.matrix);
+    var uv=rand(0.42,0.68); /* dim understory green */
+    under.setColorAt(i,new THREE.Color(uv*0.85,uv,uv*0.7));
+  });
+  registerKelp(under,underSpots,underTransforms);
+  /* --- storey 3: surface canopy mat rafting just under the surface --- */
+  var canopyGeo=new THREE.PlaneGeometry(3.6,1.6,6,2);
   canopyGeo.rotateX(-Math.PI/2);
   var cp=canopyGeo.attributes.position;
   for(var ci2=0;ci2<cp.count;ci2++)
     cp.setY(ci2,Math.sin(cp.getX(ci2)*1.8)*0.09+Math.cos(cp.getZ(ci2)*2.4)*0.07);
   canopyGeo.computeVertexNormals();
-  canopyIM=new THREE.InstancedMesh(canopyGeo,mat,130);
-  for(var cj=0;cj<130;cj++){
+  canopyIM=new THREE.InstancedMesh(canopyGeo,mat,200);
+  for(var cj=0;cj<200;cj++){
     var cs=spots[Math.floor(rand(0,spots.length))];
-    dummy.position.set(cs.x+rand(-1.6,1.6),rand(-2.4,-0.7),cs.z+rand(-1.6,1.6));
+    dummy.position.set(cs.x+rand(-1.8,1.8),rand(-1.9,-0.35),cs.z+rand(-1.8,1.8));
     dummy.rotation.set(rand(-0.16,0.16),rand(0,6.28),rand(-0.16,0.16));
-    var csc=rand(0.8,1.7);dummy.scale.set(csc,1,csc);dummy.updateMatrix();
+    var csc=rand(0.9,1.9);dummy.scale.set(csc,1,csc);dummy.updateMatrix();
     canopyIM.setMatrixAt(cj,dummy.matrix);
-    var cv=rand(0.85,1.2);canopyIM.setColorAt(cj,new THREE.Color(cv*0.95,cv,cv*0.8));
+    var cv=rand(0.9,1.25);canopyIM.setColorAt(cj,new THREE.Color(cv*0.98,cv,cv*0.8));
   }
-  canopyIM.userData.full=130;
+  canopyIM.userData.full=200;
   kelpGroup.add(canopyIM);
-  var bulbGeo=new THREE.SphereGeometry(0.09,10,8);bulbGeo.scale(1,1.5,1);
-  var bulbMat=new THREE.MeshStandardMaterial({color:0x8a9b3a,roughness:0.45,envMapIntensity:0.7});
-  var bulbs=new THREE.InstancedMesh(bulbGeo,bulbMat,spots.length*2);
+  /* pneumatocysts: gas bladders along the upper stipes, pulling up */
+  var bulbGeo=new THREE.SphereGeometry(0.10,10,8);bulbGeo.scale(1,1.55,1);
+  var bulbMat=new THREE.MeshStandardMaterial({color:0x93a83e,roughness:0.4,envMapIntensity:0.75});
+  var bulbs=new THREE.InstancedMesh(bulbGeo,bulbMat,spots.length*3);
   spots.forEach(function(s,i){
-    for(var k=0;k<2;k++){
-      dummy.position.set(s.x+rand(-0.3,0.3),s.y+rand(4.5,9.5),s.z+rand(-0.3,0.3));
-      dummy.rotation.set(0,0,rand(-0.4,0.4));dummy.scale.setScalar(rand(0.8,1.4));
-      dummy.updateMatrix();bulbs.setMatrixAt(i*2+k,dummy.matrix);
+    for(var k=0;k<3;k++){
+      dummy.position.set(s.x+rand(-0.35,0.35),s.y+rand(5.5,10.5),s.z+rand(-0.35,0.35));
+      dummy.rotation.set(0,0,rand(-0.4,0.4));dummy.scale.setScalar(rand(0.8,1.5));
+      dummy.updateMatrix();bulbs.setMatrixAt(i*3+k,dummy.matrix);
     }
   });
   kelpGroup.add(bulbs);
+  /* --- urchin barren: bare pale rock, purple urchins, no kelp --- */
+  var barrenGeo=new THREE.CircleGeometry(KELP_BARREN.r,42);
+  barrenGeo.rotateX(-Math.PI/2);
+  kelpBarrenDisc=new THREE.Mesh(barrenGeo,new THREE.MeshStandardMaterial({
+    color:0xb8b0a0,roughness:0.95,envMapIntensity:0.25}));
+  kelpBarrenDisc.position.set(KELP_BARREN.x,0,KELP_BARREN.z);
+  kelpBarrenDisc.receiveShadow=true;
+  kelpGroup.add(kelpBarrenDisc);
+  var urchinParts=[new THREE.SphereGeometry(0.085,10,8)];
+  for(var ui2=0;ui2<30;ui2++){
+    var th=rand(0,6.28),ph2=rand(0.15,1.35);
+    var dir=new THREE.Vector3(Math.cos(th)*Math.sin(ph2),Math.cos(ph2),Math.sin(th)*Math.sin(ph2));
+    var spike=new THREE.ConeGeometry(0.012,0.17,4);spike.translate(0,0.085,0);
+    spike.applyQuaternion(new THREE.Quaternion()
+      .setFromUnitVectors(new THREE.Vector3(0,1,0),dir));
+    spike.translate(dir.x*0.06,dir.y*0.06,dir.z*0.06);
+    urchinParts.push(spike);
+  }
+  var urchinGeo=THREE.BufferGeometryUtils.mergeGeometries(urchinParts);
+  var urchinMat=new THREE.MeshStandardMaterial({color:0x5a2a72,roughness:0.6,envMapIntensity:0.5});
+  var urchinSpots=[];
+  for(var ui3=0;ui3<190;ui3++){
+    var ua=rand(0,6.28),ur=Math.sqrt(Math.random())*(KELP_BARREN.r-0.6);
+    var ux=KELP_BARREN.x+Math.cos(ua)*ur,uz=KELP_BARREN.z+Math.sin(ua)*ur;
+    urchinSpots.push({x:ux,z:uz,y:terrainH(ux,uz)+0.05});
+  }
+  var urchins=new THREE.InstancedMesh(urchinGeo,urchinMat,urchinSpots.length);
+  var urchinTransforms=[];
+  urchinSpots.forEach(function(s,i){
+    var sc3=rand(0.8,1.7);
+    urchinTransforms.push({rot:[0,rand(0,6.28),0],sc:[sc3,sc3,sc3],yOff:0.05});
+    dummy.position.set(s.x,s.y,s.z);dummy.rotation.set(0,urchinTransforms[i].rot[1],0);
+    dummy.scale.set(sc3,sc3,sc3);dummy.updateMatrix();
+    urchins.setMatrixAt(i,dummy.matrix);
+    var pv=rand(0.7,1.25);
+    urchins.setColorAt(i,new THREE.Color(pv,pv*0.75,pv*1.15));
+  });
+  registerKelp(urchins,urchinSpots,urchinTransforms);
+  /* --- holdfast life: moray heads, spiny lobster, octopus --- */
+  var morayMat=new THREE.MeshStandardMaterial({color:0x6a5a38,roughness:0.6,envMapIntensity:0.5});
+  var lobsterMat=new THREE.MeshStandardMaterial({color:0x7a3a26,roughness:0.55,envMapIntensity:0.6});
+  var octoMat=new THREE.MeshStandardMaterial({color:0x9a5a48,roughness:0.7,envMapIntensity:0.45});
+  function critterAt(kind,idx){
+    var s=hfSpots[Math.floor(rand(0,hfSpots.length))];
+    var g3=new THREE.Group();
+    g3.position.set(s.x+rand(-0.5,0.5),0,s.z+rand(-0.5,0.5));
+    g3.rotation.y=rand(0,6.28);
+    g3.userData={kind:kind,ph:rand(0,6.28),x:g3.position.x,z:g3.position.z};
+    if(kind==="moray"){
+      var neck=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.085,0.55,8),morayMat);
+      neck.position.set(0,0.28,0);neck.rotation.z=0.35;g3.add(neck);
+      var head=new THREE.Mesh(new THREE.SphereGeometry(0.085,12,9),morayMat);
+      head.scale.set(1.7,0.8,0.8);head.position.set(0.22,0.52,0);g3.add(head);
+      var jaw=new THREE.Mesh(new THREE.SphereGeometry(0.06,10,7),morayMat);
+      jaw.scale.set(1.8,0.45,0.7);jaw.position.set(0.24,0.45,0);g3.add(jaw);
+      g3.userData.head=head;g3.userData.jaw=jaw;g3.userData.neck=neck;
+    }else if(kind==="lobster"){
+      var bodyL=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.085,0.42,8),lobsterMat);
+      bodyL.rotation.z=Math.PI/2-0.25;bodyL.position.y=0.13;g3.add(bodyL);
+      var tailL=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.22,8),lobsterMat);
+      tailL.rotation.z=Math.PI/2+0.5;tailL.position.set(-0.28,0.16,0);g3.add(tailL);
+      var ants=[];
+      [-1,1].forEach(function(side){
+        var ant=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.002,0.85,4),lobsterMat);
+        ant.position.set(0.42,0.30,side*0.10);
+        ant.rotation.z=-1.05;ant.rotation.y=side*0.35;g3.add(ant);ants.push(ant);
+        for(var leg=0;leg<3;leg++){
+          var legM=new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.004,0.3,4),lobsterMat);
+          legM.position.set(0.10-leg*0.11,0.07,side*0.13);
+          legM.rotation.x=side*0.9;g3.add(legM);
+        }
+      });
+      g3.userData.ants=ants;
+    }else{ /* octopus tucked into the holdfast */
+      var mantle=new THREE.Mesh(new THREE.SphereGeometry(0.17,14,11),octoMat);
+      mantle.scale.set(1,1.15,1);mantle.position.y=0.20;g3.add(mantle);
+      for(var arm=0;arm<8;arm++){
+        var aa=arm/8*Math.PI*2;
+        var armM=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.045,0.42,6),octoMat);
+        armM.position.set(Math.cos(aa)*0.20,0.05,Math.sin(aa)*0.20);
+        armM.rotation.z=Math.cos(aa)*1.25;armM.rotation.x=-Math.sin(aa)*1.25;
+        g3.add(armM);
+      }
+      g3.userData.mantle=mantle;
+    }
+    kelpGroup.add(g3);kelpCritters.push(g3);
+  }
+  for(var mi=0;mi<6;mi++)critterAt("moray",mi);
+  for(var li=0;li<7;li++)critterAt("lobster",li);
+  for(var oi=0;oi<3;oi++)critterAt("octopus",oi);
+  /* entanglement fronds that drape across the view when stipes wrap you */
+  kelpSnagFronds=new THREE.Group();
+  var snagMat=new THREE.MeshStandardMaterial({map:kelpTex,transparent:true,opacity:0,
+    alphaTest:0.05,side:THREE.DoubleSide,roughness:0.6,depthWrite:false});
+  [[-0.42,-0.30,-0.75,0.7],[0.45,-0.36,-0.8,-0.6],[0.05,-0.52,-0.7,0.15]].forEach(function(cfg){
+    var frond=new THREE.Mesh(new THREE.PlaneGeometry(0.30,1.15,2,6),snagMat);
+    frond.position.set(cfg[0],cfg[1],cfg[2]);frond.rotation.z=cfg[3];
+    frond.renderOrder=8;kelpSnagFronds.add(frond);
+  });
+  kelpSnagFronds.visible=false;
+  camera.add(kelpSnagFronds);
 })();
+/* conform the barren disc + critters to the active habitat floor */
+function layoutKelpFloor(){
+  if(kelpBarrenDisc){
+    var pos=kelpBarrenDisc.geometry.attributes.position;
+    for(var i=0;i<pos.count;i++){
+      var wx=KELP_BARREN.x+pos.getX(i),wz=KELP_BARREN.z+pos.getZ(i);
+      pos.setY(i,terrainH(wx,wz)+0.07);
+    }
+    pos.needsUpdate=true;
+    kelpBarrenDisc.geometry.computeVertexNormals();
+  }
+  kelpCritters.forEach(function(g){
+    g.position.y=terrainH(g.userData.x,g.userData.z)+0.10;
+  });
+}
 /* surface seen from below: Snell-window sparkle fading to fog at distance */
 var surfaceMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,
   uniforms:{uTime:causticUniform,uCol:{value:new THREE.Color(0x9fe4f2)},
@@ -2200,6 +2520,12 @@ function refreshCurrent(){
   var surge=0.82+0.30*Math.sin(elapsed*0.43+state.spot.id.length*1.7)
     +0.12*Math.sin(elapsed*1.13+1.3);
   currentState.vec.copy(currentState.base).multiplyScalar(Math.max(0.35,surge));
+  /* dense kelp canopy cuts the current 50–70% inside the forest;
+     the edges and lanes still run */
+  if(typeof rig!=="undefined"&&isKelpSpot()){
+    kelpInside=kelpDensityAt(rig.position.x,rig.position.z);
+    currentState.vec.multiplyScalar(1-0.62*kelpInside);
+  }else kelpInside=0;
   currentState.strength=currentState.vec.length();
   return currentState.vec;
 }
@@ -2932,10 +3258,16 @@ var fishTexCache={};
 /* flank textures: verified CC0/PD/CC-BY photos where the angle was true
    lateral (credits in the menu + README), generated lateral renders where
    photo licensing/angle was poor; painted texture is the fallback */
+var PAINTED_ONLY={garibaldi:1,halfmoon:1,opaleye:1,senorita:1,anchovy:1,
+  rockfish:1,vermilion:1,halibut:1,ca_yellowtail:1,blackseabass:1,hornshark:1};
 function getFishTex(id){
   if(!fishTexCache[id]){
     var painted=fishTex(id,SPECIES[id]);
-    var t=new THREE.TextureLoader().load("assets/fish_"+id+".jpg",undefined,undefined,
+    if(PAINTED_ONLY[id]){ /* kelp species: painted flank, no asset file */
+      painted.wrapS=painted.wrapT=THREE.ClampToEdgeWrapping;
+      fishTexCache[id]=painted;return painted;
+    }
+    var t=new THREE.TextureLoader().load("assets/fish_"+(id==="ca_barracuda"?"barracuda":id)+".jpg",undefined,undefined,
       function(){t.image=painted.image;t.needsUpdate=true});
     t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=MAX_ANISO;
     t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
@@ -2955,13 +3287,17 @@ var FISH_TYPES={
   trigger:{depth:0.62,width:0.105,tail:"round",tailS:0.8},
   tuna:{depth:0.33,width:0.155,tail:"lunate",tailS:1.1},
   cuda:{depth:0.24,width:0.11,tail:"fork",tailS:0.9},
-  lion:{depth:0.46,width:0.14,tail:"round",tailS:1.05}
+  lion:{depth:0.46,width:0.14,tail:"round",tailS:1.05},
+  flat:{depth:0.13,width:0.58,tail:"round",tailS:0.7} /* halibut pancake */
 };
 var SPECIES_TYPE={hogfish:"hog",snapper:"deep",grouper:"standard",parrot:"deep",
   grunts:"grunt",jack:"slim",calico:"standard",seabass:"slim",perch:"grunt",
   mahi:"mahi",trigger:"trigger",tuna:"tuna",yellowtail:"slim",mangrove:"deep",
   barracuda:"cuda",wahoo:"slim",lionfish:"lion",sheephead:"standard",
-  lingcod:"standard",cabezon:"standard"};
+  lingcod:"standard",cabezon:"standard",cubera:"deep",pompano:"deep",
+  garibaldi:"deep",halfmoon:"deep",opaleye:"standard",senorita:"hog",
+  anchovy:"cuda",rockfish:"standard",vermilion:"standard",halibut:"flat",
+  ca_yellowtail:"slim",ca_barracuda:"cuda",blackseabass:"standard",hornshark:"slim"};
 /* Per-species swim style + breathing. Carangiform pelagics: stiff
    front body, fast tail, fins fold in a glide. Labriform reef fish:
    pectoral rowing at low speed, tail only for bursts. Anguilliform
@@ -3000,7 +3336,16 @@ var SPECIES_SWIM={
  grunts:{style:"labriform",breath:1.05,mouth:0.7},
  lingcod:{style:"anguilliform",breath:0.45,mouth:1.05},
  cabezon:{style:"anguilliform",breath:0.42,mouth:1.1},
- lionfish:{style:"hover",breath:0.35}
+ lionfish:{style:"hover",breath:0.35},
+ garibaldi:{style:"labriform",breath:0.9},halfmoon:{style:"labriform",breath:1.0},
+ opaleye:{style:"labriform",breath:0.9,mouth:0.6},senorita:{style:"labriform",breath:1.2,mouth:0.6},
+ anchovy:{style:"carangiform",breath:1.6,mouth:0.5},
+ rockfish:{style:"hover",breath:0.55},vermilion:{style:"hover",breath:0.5},
+ halibut:{style:"anguilliform",breath:0.4,mouth:1.0},
+ ca_yellowtail:{style:"carangiform",breath:1.3},
+ ca_barracuda:{style:"carangiform",breath:0.85,mouth:0.8},
+ blackseabass:{style:"subcarangiform",breath:0.35,mouth:1.3},
+ hornshark:{style:"anguilliform",breath:0.3,mouth:0.8}
 };
 function swimStyleFor(id){
   var def=SPECIES_SWIM[id]||{style:"subcarangiform"};
@@ -3333,6 +3678,34 @@ function makeFish(id,depthBand){
   var py=-depthM;
   if(sp.bottom>0.55)py=Math.max(py,terrainH(px,pz)+rand(0.6,2.2));
   if(py>-1.4)py=-1.4-rand(0,1.5);
+  /* kelp layers: canopy fish up in the mat, mid-water among the stipes,
+     floor fish on the reef, pelagics cruising the grove edges, halibut
+     and white seabass on the sand patches / sandy transitions */
+  var kelpLayer=null,grove=null;
+  if(isKelpSpot()&&sp.layer){
+    kelpLayer=sp.layer;
+    grove=KELP_GROVES[Math.floor(rand(0,KELP_GROVES.length))];
+    if(kelpLayer==="canopy"){
+      px=grove[0]+rand(-7,7);pz=grove[1]+rand(-6,6);py=-rand(0.9,3.1);
+    }else if(kelpLayer==="mid"){
+      px=grove[0]+rand(-7,7);pz=grove[1]+rand(-6,6);py=-depthM;
+    }else if(kelpLayer==="floor"){
+      px=grove[0]+rand(-6,6);pz=grove[1]+rand(-5,5);
+      py=terrainH(px,pz)+rand(0.5,1.9);
+    }else if(kelpLayer==="edge"){
+      var ea=rand(0,6.28),er=rand(9.5,13.5);
+      px=grove[0]+Math.cos(ea)*er;pz=grove[1]+Math.sin(ea)*er;py=-depthM;
+    }else if(kelpLayer==="sand"){
+      px=15+rand(-3.5,3.5);pz=rand(-16,18); /* sand channel by the reef */
+      py=terrainH(px,pz)+(sp.flat?0.16:rand(0.7,1.6));
+    }
+    /* the barren holds almost no fish — nudge residents back to kelp */
+    var bdx=px-KELP_BARREN.x,bdz=pz-KELP_BARREN.z;
+    if(Math.hypot(bdx,bdz)<KELP_BARREN.r&&kelpLayer!=="sand"){
+      px=grove[0]+rand(-5,5);pz=grove[1]+rand(-4,4);
+      if(kelpLayer==="floor")py=terrainH(px,pz)+rand(0.5,1.9);
+    }
+  }
   g.position.set(px,py,pz);
   fishGroup.add(g);
   var f={id:id,sp:sp,type:type,group:g,tail:tailPivot,fins:fins,sizeCm:sizeCm,len:len,bend:bend,
@@ -3343,7 +3716,8 @@ function makeFish(id,depthBand){
     vel:new THREE.Vector3(rand(-1,1),0,rand(-1,1)).normalize().multiplyScalar(sp.speed*0.5),
     target:g.position.clone(),retarget:rand(0,4),ph:rand(0,6.28),
     state:"swim",stamina:0,home:g.position.clone(),flee:0,depthBand:band,
-    curiosityT:0,inspect:0};
+    curiosityT:0,inspect:0,protected:!!sp.protected,name:sp.name,
+    kelpLayer:kelpLayer,grove:grove,edgeAngle:rand(0,6.28)};
   fishList.push(f);return f;
 }
 function disposeFishGroup(g){
@@ -3358,11 +3732,36 @@ function clearFish(){
 function stockFish(){
   clearFish();
   var mult=ABUND[state.abund];
+  /* kelp health = productivity: thick canopy holds fish, a storm-thinned
+     winter forest is emptier; warm species (barracuda/yellowtail) arrive
+     with summer water */
+  var kelpMult=1,warmMult=1;
+  if(isKelpSpot()){
+    var se=kelpSeason();
+    kelpMult=0.68+0.5*se.health;warmMult=se.warm;
+  }
   Object.keys(state.spot.species).forEach(function(id){
     var e=state.spot.species[id];
-    var n=Math.max(1,Math.round(e[0]*mult));
+    var m=mult*kelpMult;
+    if(id==="ca_barracuda"||id==="ca_yellowtail")m*=warmMult;
+    var n=Math.max(id==="blackseabass"?1:1,Math.round(e[0]*m));
+    if(id==="blackseabass"&&Math.random()<0.45)n=0; /* a rare giant */
     for(var i=0;i<n;i++)makeFish(id,[e[1],e[2]]);
   });
+  /* the big male sheephead: territorial on a prominent grove rock */
+  if(isKelpSpot()){
+    var alpha=null;
+    fishList.forEach(function(f){
+      if(f.id==="sheephead"&&(!alpha||f.sizeCm>alpha.sizeCm))alpha=f});
+    if(alpha){
+      alpha.alpha=true;alpha.sizeCm=Math.max(alpha.sizeCm,62);
+      alpha.len=alpha.sizeCm/100;
+      alpha.group.scale.set(alpha.len,alpha.len,alpha.len);
+      alpha.home.set(6,terrainH(6,-8)+1.1,-8);
+      alpha.group.position.copy(alpha.home);
+      alpha.target.copy(alpha.home);
+    }
+  }
   /* rig fish hold on the legs at their depths; pelagics orbit outside */
   if(state.spot.habitat==="oil_rig"&&window.__rigLegs){
     fishList.forEach(function(f,i){
@@ -4865,12 +5264,26 @@ function applySpot(){
   seagrassGroup.visible=gf.seagrass>0;
   if(typeof kelpIM!=="undefined"&&kelpIM){
     kelpGroup.visible=gf.kelp>0;
-    kelpIM.count=Math.floor(kelpIM.userData.full*gf.kelp);
+    /* seasonal canopy: winter storms thin it, summer peak biomass */
+    var canopyF=isKelpSpot()?kelpSeason().canopy:1;
+    kelpIM.count=Math.floor(kelpIM.userData.full*gf.kelp*(0.55+0.45*canopyF));
     if(typeof canopyIM!=="undefined"&&canopyIM)
-      canopyIM.count=Math.floor(canopyIM.userData.full*gf.kelp);
+      canopyIM.count=Math.floor(canopyIM.userData.full*gf.kelp*canopyF);
+    if(gf.kelp>0&&typeof layoutKelpFloor==="function")layoutKelpFloor();
   }
+  /* conditions check (vis / swell / fish probability) for kelp spots */
+  var condEl=$("conditions");
+  if(condEl){
+    condEl.textContent=isKelpSpot()?kelpConditions().text:
+      "Conditions — vis ~"+Math.round(16/CLAR[state.clar])+" m · water "+
+      (s.temp||26)+" °C · current "+Math.hypot(s.currentVec?s.currentVec[0]:0,
+      s.currentVec?s.currentVec[1]:0).toFixed(1)+" m/s.";
+  }
+  if(isKelpSpot()&&state.playing)
+    setTimeout(function(){toast("Kelp conditions",kelpConditions().text)},700);
   scene.fog.color.setHex(night?0x02141f:s.fog);
-  baseFogD=(night?Math.max(s.fogD,0.024):s.fogD)*CLAR[state.clar];
+  baseFogD=(night?Math.max(s.fogD,0.024):s.fogD)*CLAR[state.clar]*
+    (isKelpSpot()?1/Math.max(0.6,kelpSeason().vis):1);
   scene.fog.density=baseFogD;
   domeMat.uniforms.mid.value.setHex(night?0x04222f:s.water);
   domeMat.uniforms.top.value.setHex(s.water).lerp(new THREE.Color(0xc4f2f8),0.5);
@@ -5002,6 +5415,14 @@ $("autoWeight").addEventListener("click",function(){
   tone(660,990,0.12,"triangle",0.1);
   toast("Weighted neutral at ~10 m","Lead "+state.leadKg.toFixed(1)+
     " kg for "+state.bodyKg+" kg body in a "+state.suitMm+" mm suit.");});
+/* California kelp weighting (SpearFactor guide): neutral at 15–20 ft,
+   floating at eye level on half a breath — work the canopy/mid-water
+   and still ascend through the canopy gaps */
+$("kelpWeight").addEventListener("click",function(){
+  state.leadKg=suggestedLeadKg(5.5);syncWeightSliders();audio();
+  tone(660,990,0.12,"triangle",0.1);
+  toast("Kelp weighting — neutral ~5.5 m (18 ft)","Lead "+state.leadKg.toFixed(1)+
+    " kg. Float at eye level on half a breath; sink naturally past 15–20 ft.");});
 
 function updateHUD(){
   $("depth").textContent=state.depth.toFixed(1);
@@ -5120,7 +5541,7 @@ $("dlReadme").addEventListener("click",function(){
     "## Habitats & species (depth-gated, region packs never mixed)\n"+
     "- Tropical Patch Reef (patch_reef+seagrass, 6-18 m): hogfish, mutton, black grouper (deep), rainbow parrotfish, French grunt, yellowtail, queen triggerfish, barracuda, lionfish.\n"+
     "- Bahamas Wall (reef_wall, top 12 m face to 60 m+): black grouper, mutton, amberjack, hogfish, yellowtail, triggerfish, barracuda, wahoo, lionfish at wall depths.\n"+
-    "- Kelp Forest (kelp_forest, 8-16 m): calico, white seabass, kelp perch, sheephead, lingcod, cabezon. Cold Rocky Reef: same SoCal pack, lingcod/cabezon deeper.\n"+
+    "- Kelp Forest (kelp_forest, 8-16 m), layered per SpearFactor's California guide: holdfasts (haptera, lobster/moray/octopus) -> stipes+blades+pneumatocysts -> surface canopy. Canopy 0-3 m: garibaldi (protected, territorial), halfmoon, opaleye, senorita cleaners, anchovy bait, kelp perch. Mid-water: calico patrolling/ambushing from stipes, blue/olive rockfish hovering in schools. Floor: halibut camouflaged on sand patches (scan for eyes/outline), vermilion at overhangs, horn shark (protected) in alcoves, white seabass on sandy transitions, territorial alpha male sheephead, lingcod, cabezon, giant black seabass (protected, rare). Edges: barracuda + California yellowtail. Dense canopy cuts current 50-70% inside, drops floor light 80-90%, traps particulate (lower vis, bolder fish), dampens surface chop. Urchin barren (bare rock + purple urchins, no kelp) = almost no fish. Seasonal canopy (winter thin/better vis, summer peak + warm species, fall best) drives a conditions check (vis/swell/fish probability) and fish abundance. Entanglement: fast finning through stipes wraps fins/gun/float line (fronds drape the view, thrust/drag penalty) — stop to unwrap, knife cuts; ascend through canopy light gaps. Kelp weighting button: neutral ~5.5 m (15-20 ft), float at eyes on half a breath. Cold Rocky Reef: same SoCal pack, lingcod/cabezon deeper.\n"+
     "- Bluewater Kelp Paddy (no bottom): mahi, yellowfin, wahoo, amberjack only.\n"+
     "- Wreck (16-26 m): mutton, black grouper, grunt, amberjack, triggerfish, mangrove snapper, barracuda, lionfish. Swim-through Cave (cave + rocky_caves, enterable interior): grouper, mutton, grunt, hogfish, triggerfish, mangrove, lionfish + nurse shark inside. Bridge Pilings: mangrove, grunt, mutton, barracuda, lionfish. Night Reef: parrotfish, mutton, grouper, grunt, triggerfish, lionfish, mangrove.\n"+
     "- Reef Flat & Seagrass (reef_flat + seagrass/sand_flat, 3-9 m): hogfish, parrotfish, yellowtail, barracuda, mangrove, grunt. Mangrove Edge (mangrove + seagrass, 1-5 m): juvenile mangrove snapper, grunt, barracuda, lionfish, yellowtail. Artificial Reef (artificial_reef + sand_flat, 14-28 m): grouper, mangrove, amberjack, triggerfish, lionfish, barracuda, mutton. Oil Rig (oil_rig legs/cross-bracing, 18-38 m): amberjack, cubera, mangrove, barracuda, triggerfish, lionfish on the legs; African pompano, yellowtail, wahoo around it. Cold Rocky Reef uses rocky_boulders + cold_rocky (no caves); Bluewater uses bluewater + kelp_paddy (no floor).\n\n"+
@@ -5256,10 +5677,12 @@ function updateFish(dt){
   if(strikeCooldown<=0){
     strikeCooldown=rand(7,15);
     var preds=fishList.filter(function(f){
-      return f.state==="swim"&&(f.sp.aggression||0)>=0.55&&(f.sp.burst||0)>=0.55&&
+      return f.state==="swim"&&(((f.sp.aggression||0)>=0.55&&(f.sp.burst||0)>=0.55)||
+        (f.id==="calico"&&isKelpSpot()))&& /* calico ambush from the stipes */
         f.group.position.distanceTo(tmpV3)<26});
     var prey=fishList.filter(function(f){
-      return f.state==="swim"&&(f.id==="grunts"||f.id==="perch"||f.id==="yellowtail")});
+      return f.state==="swim"&&(f.id==="grunts"||f.id==="perch"||f.id==="yellowtail"||
+        f.id==="anchovy"||f.id==="halfmoon"||f.id==="senorita")});
     if(preds.length&&prey.length){
       var pred=preds[Math.floor(rand(0,preds.length))];
       var best=null,bd=1e9;
@@ -5306,10 +5729,13 @@ function updateFish(dt){
       headForward(tmpV2);
       aimDot=tmpV2.dot(tmpV.copy(p).sub(tmpV3).normalize());
     }
-    var spookM=(f.sp.spook||7)*state.mode.wary;
+    /* inside the kelp the light is dim and the stipes are cover: fish
+       hold tighter and let you closer than in open water */
+    var kelpCover=f.kelpLayer?kelpDensityAt(p.x,p.z):0;
+    var spookM=(f.sp.spook||7)*state.mode.wary*(1-0.34*kelpCover);
     var approach=clamp(1-distP/Math.max(2,spookM*1.7),0,1);
     var threat=approach*(0.30+player.exertion*0.85+(aimDot>0.94?0.8:aimDot>0.7?0.3:0))
-      *(state.phase==="surface"?0.35:1);
+      *(state.phase==="surface"?0.35:1)*(1-0.38*kelpCover);
     if(state.phase!=="surface"&&distP<spookM&&threat>0.42)
       f.flee=Math.max(f.flee,threat*1.7);
     /* flasher attraction: torch light / flash draws pelagics & jacks,
@@ -5406,6 +5832,73 @@ function updateFish(dt){
       if(f.caveResident&&Math.random()<0.65){
         f.target.copy(f.home).add(tmpV2.set(rand(-1.6,1.6),rand(-0.4,0.7),rand(-1.6,1.6)));
       }
+      /* kelp layers hold their storey: canopy grazers in the mat,
+         calico/rockfish among the stipes, floor fish on the reef,
+         pelagics patrolling the grove edge, halibut on the sand */
+      if(f.kelpLayer&&f.flee<0.4){
+        var band2=f.depthBand||[3,12];
+        if(f.kelpLayer==="canopy"){
+          f.target.set(f.home.x+rand(-6,6),-rand(0.9,3.1),f.home.z+rand(-5,5));
+        }else if(f.kelpLayer==="mid"){
+          var hoverR=f.sp.hover?2.2:6;
+          f.target.set(f.home.x+rand(-hoverR,hoverR),
+            -rand(band2[0],band2[1]),f.home.z+rand(-hoverR,hoverR));
+        }else if(f.kelpLayer==="floor"){
+          f.target.set(f.home.x+rand(-4.5,4.5),0,f.home.z+rand(-4.5,4.5));
+          f.target.y=terrainH(f.target.x,f.target.z)+rand(0.5,1.8);
+          /* sheephead work the urchins at the barren edge */
+          if(f.id==="sheephead"&&!f.alpha&&Math.random()<0.3){
+            var ba=rand(0,6.28);
+            f.target.set(KELP_BARREN.x+Math.cos(ba)*(KELP_BARREN.r-1.5),0,
+              KELP_BARREN.z+Math.sin(ba)*(KELP_BARREN.r-1.5));
+            f.target.y=terrainH(f.target.x,f.target.z)+0.6;
+            f.feedT=Math.max(f.feedT||0,2.5);
+          }
+        }else if(f.kelpLayer==="edge"&&f.grove){
+          f.edgeAngle+=rand(0.5,1.1)*(Math.random()<0.5?1:-1);
+          var er2=rand(9.5,13.5);
+          f.target.set(f.grove[0]+Math.cos(f.edgeAngle)*er2,
+            -rand(band2[0],band2[1]),f.grove[1]+Math.sin(f.edgeAngle)*er2);
+        }else if(f.kelpLayer==="sand"){
+          /* halibut barely shuffle; seabass cruise the transition */
+          var shuffle=f.sp.flat?1.4:6;
+          f.target.set(f.home.x+rand(-shuffle,shuffle),0,
+            f.home.z+rand(-shuffle,shuffle));
+          f.target.y=terrainH(f.target.x,f.target.z)+(f.sp.flat?0.16:rand(0.7,1.5));
+        }
+        /* señorita cleaners attend a client fish */
+        if(f.sp.cleaner){
+          var client=null,cd=1e9;
+          fishList.forEach(function(o){
+            if(o!==f&&(o.id==="calico"||o.id==="sheephead"||o.id==="garibaldi")){
+              var d2=o.group.position.distanceToSquared(p);
+              if(d2<cd){cd=d2;client=o}}});
+          if(client&&cd<220)
+            f.target.copy(client.group.position)
+              .add(tmpV2.set(rand(-0.5,0.5),rand(-0.2,0.35),rand(-0.5,0.5)));
+        }
+        /* territorial garibaldi + alpha sheephead chase intruders
+           off their patch, then return to the home rock */
+        if(f.sp.territorial||f.alpha){
+          var intruder=null,id2=1e9;
+          fishList.forEach(function(o){
+            if(o!==f&&o.state==="swim"&&
+               o.group.position.distanceToSquared(f.home)<30){
+              var d3=o.group.position.distanceToSquared(p);
+              if(d3<id2){id2=d3;intruder=o}}});
+          if(intruder&&f.flee<0.2)
+            f.target.copy(intruder.group.position);
+          else f.target.copy(f.home)
+            .add(tmpV2.set(rand(-1.6,1.6),rand(-0.3,0.6),rand(-1.6,1.6)));
+        }
+      }
+      /* anchovy bait balls under the canopy scatter from edge predators */
+      if(f.sp.bait){
+        fishList.forEach(function(o){
+          if((o.id==="ca_barracuda"||o.id==="ca_yellowtail")&&
+             o.group.position.distanceToSquared(p)<49)f.flee=Math.max(f.flee,1.3);
+        });
+      }
       /* wounded schoolmates pull mahi/jacks in */
       if(shot.state==="fight"&&shot.fish&&shot.fish.id===f.id&&
          (f.sp.schooling||0)>0.6&&Math.random()<0.6){
@@ -5470,12 +5963,22 @@ function updateFish(dt){
     if(f.wounded)speed*=Math.max(0.35,1-f.wounded.t*0.02);
     if(feeding)speed=Math.min(speed,0.42);
     if(striking)speed=burstSpeed*1.25;
+    /* halibut: invisible shuffle on the sand, then an explosive burst
+       that kicks up a sand cloud when you get too close */
+    if(f.sp.flat){
+      if(f.flee>0.55){
+        speed=2.6;
+        if(Math.random()<dt*14)spawnSand(p,10,1.4);
+      }else speed=Math.min(speed,0.22);
+    }
+    if(f.alpha&&f.flee<0.2)speed=Math.max(speed,1.15); /* patrol pace */
     f.vel.lerp(tmpV2.copy(desired).multiplyScalar(speed),clamp(dt*(f.flee>0.2?3.2:1.1),0,1));
     p.addScaledVector(f.vel,dt);
     p.addScaledVector(currentState.vec,dt*((f.sp.bottom||0)<0.25?0.16:0.045));
-    var floorY=terrainH(p.x,p.z)+0.55;
+    var floorY=terrainH(p.x,p.z)+(f.sp.flat?0.16:0.55);
     if(p.y<floorY)p.y=floorY;
-    if(p.y>-1.2)p.y=-1.2;
+    var ceilY=f.kelpLayer==="canopy"?-0.55:-1.2; /* bait up in the mat */
+    if(p.y>ceilY)p.y=ceilY;
     var rr=Math.hypot(p.x,p.z+4);
     if(rr>52){p.x*=52/rr;p.z=(p.z+4)*52/rr-4;f.retarget=0}
     /* orient + tail beat */
@@ -6487,6 +6990,38 @@ function updatePlayer(dt){
   if(state.inVR)camera.rotation.set(0,0,0);
   refreshCurrent();
   updateGunState(dt,vr);
+  /* kelp entanglement: finning fast through dense stipes wraps kelp
+     around fins, gun and float line. Never fight it — stop and it
+     unwraps calmly; a drawn knife cuts straight through. */
+  if(isKelpSpot()&&state.phase!=="surface"){
+    var swimSpeed=player.vel.length();
+    if(kelpInside>0.42&&swimSpeed>0.85&&!grabState.anchored)
+      kelpSnag.level=clamp(kelpSnag.level+
+        dt*(swimSpeed-0.7)*kelpInside*0.55,0,1);
+    else
+      kelpSnag.level=clamp(kelpSnag.level-
+        dt*(gunState.knife?0.6:0.24),0,1);
+    if(gunState.knife&&kelpSnag.level>0.12&&!kelpSnag.cutTold){
+      kelpSnag.cutTold=true;
+      toast("Knife through the stipes","Clean cut — you're free. Slow down in the thick stuff.");
+    }
+    if(kelpSnag.level<0.05)kelpSnag.cutTold=false;
+    if(kelpSnag.level>0.32)
+      hint("kelpsnag","Kelp wrapping you — don't fight it",
+        "Stipes on your fins, gun and float line. Stop finning and unwrap calmly, "+
+        "or draw the knife (hand to hip + grip / K) and cut through. "+
+        "Ascend through the light gaps in the canopy.",
+        "Kelp snag — stop, unwrap, or cut");
+    if(state.phase==="surfacing"&&kelpInside>0.5)
+      hint("kelpgap","Head for a light gap",
+        "The canopy mat will hold you under — swim for a bright lane between groves, "+
+        "then roll onto your back at the surface.","Surface through a canopy gap");
+    if(state.depth>9&&kelpInside>0.55)
+      hint("holdfast","Holdfast country",
+        "Finger-like haptera gripping the rock shelter lobster, moray and octopus — "+
+        "and the floor fish hold right here. Garibaldi up top are protected; photograph, don't shoot.",
+        "Holdfasts — lobster, moray, floor fish");
+  }else kelpSnag.level=clamp(kelpSnag.level-dt*0.5,0,1);
   var suppressSwim=updateHandInteractions(dt,vr);
   if(suppressSwim){move.x=0;move.z=0}
   var hardKick=keys.ShiftLeft||keys.ShiftRight;
@@ -6527,7 +7062,8 @@ function updatePlayer(dt){
   var massFactor=clamp(84/totalMassKg(),0.72,1.28);
   var thrust=(state.phase==="surface"?0.95:(hardKick?2.55:1.55))*massFactor;
   if(grabState.anchored)thrust*=0.25; /* fins assist, arm does the work */
-  player.exertion=clamp(wishLen*(hardKick?1.5:0.85),0,1.6);
+  thrust*=1-0.52*kelpSnag.level; /* wrapped stipes hold you back */
+  player.exertion=clamp(wishLen*(hardKick?1.5:0.85)+kelpSnag.level*0.35,0,1.6);
   if(grabState.anchored)
     player.exertion=Math.min(player.exertion,0.08+grabState.armAccel*0.16);
   else if(currentState.strength>0.35&&state.phase!=="surface")
@@ -6586,7 +7122,8 @@ function updatePlayer(dt){
   var waterVel=currentState.vec.clone();
   if(state.phase==="surface")waterVel.multiplyScalar(0.45);
   var relVel=player.vel.clone().sub(waterVel);
-  var dragK=(shot.state==="fight"?0.32:(shot.state==="loaded"?0.23:0.18))*massFactor;
+  var dragK=(shot.state==="fight"?0.32:(shot.state==="loaded"?0.23:0.18))*massFactor
+    +0.5*kelpSnag.level; /* kelp drag while wrapped */
   if(state.phase==="surface")dragK=0.30*massFactor;
   if(grabState.anchored)dragK=1.05; /* arm + body drag, spring does the holding */
   var relSpeed=relVel.length();
@@ -6612,7 +7149,7 @@ function updatePlayer(dt){
     /* float height from weighting: normally eyes ~10 cm over the
        waterline; marginal weighting sits awash; overweighting sinks
        unless you fin / breathe up (fuller lungs = more lift) */
-    var bobAmp=state.reducedBob?0.3:1;
+    var bobAmp=(state.reducedBob?0.3:1)*(1-0.55*kelpInside); /* canopy flattens chop */
     var bobY=(Math.sin(elapsed*0.9)*0.035+Math.sin(elapsed*1.37+1.7)*0.025)*bobAmp;
     var surfBuoy=netBuoyancyKg(0);
     var floatY=clamp(surfBuoy*0.028-0.055,-0.42,0)+bobY;
@@ -6806,10 +7343,12 @@ function animate(){
       updateAimGuide();
       /* float follows you on the surface, line down to your belt */
       headWorldPos(tmpV);
+      /* canopy dampens surface chop inside; a wrapped float line drags */
+      var floatFollow=clamp(dt*1.6*(1-0.65*kelpSnag.level),0,1);
       floatBall.position.set(
-        lerp(floatBall.position.x,rig.position.x,clamp(dt*1.6,0,1)),
-        0.07+Math.sin(elapsed*1.4)*0.06,
-        lerp(floatBall.position.z,rig.position.z,clamp(dt*1.6,0,1)));
+        lerp(floatBall.position.x,rig.position.x,floatFollow),
+        0.07+Math.sin(elapsed*1.4)*0.06*(1-0.55*kelpInside),
+        lerp(floatBall.position.z,rig.position.z,floatFollow));
       floatFlag.position.copy(floatBall.position).add(tmpV2.set(0,0.42,0));
       floatFlag.rotation.y=elapsed*0.7;
       setLine(floatLine,floatBall.position,tmpV);
@@ -6872,6 +7411,45 @@ function animate(){
           hint("cave","Inside the cave","Torch on (right stick click) — grouper, lionfish and a nurse shark shelter in here. The tunnel loops out the far mouth.","Cave — torch on");
         }
       }else hemi.intensity=nightNow?0.3:0.68;
+      /* kelp cathedral: canopy filters 80–90% of light at the floor,
+         traps particulate (vis down inside), god rays live in the gaps */
+      if(isKelpSpot()&&!nightNow){
+        var kelpLight=kelpInside*clamp(state.depth/11,0,1)*
+          (0.45+0.55*kelpSeason().canopy);
+        sun.intensity*=1-0.80*kelpLight;
+        hemi.intensity*=1-0.42*kelpLight;
+        scene.fog.density*=1+0.38*kelpInside;
+        causticStrength.value=1-0.72*kelpLight;
+        rayMat.uniforms.uStrength.value=0.35+1.25*(1-kelpInside);
+      }else if(!nightNow){
+        causticStrength.value=1;
+      }
+      /* holdfast critters: moray sway + jaw, lobster antennae, octopus pulse */
+      if(kelpGroup.visible){
+        kelpCritters.forEach(function(g){
+          var u=g.userData,t2=elapsed*0.9+u.ph;
+          if(u.kind==="moray"){
+            g.rotation.z=Math.sin(t2)*0.10;
+            if(u.jaw)u.jaw.position.y=0.45-Math.max(0,Math.sin(t2*0.7))*0.035;
+          }else if(u.kind==="lobster"&&u.ants){
+            u.ants[0].rotation.y=-0.35+Math.sin(t2*1.3)*0.22;
+            u.ants[1].rotation.y=0.35-Math.cos(t2*1.1)*0.22;
+          }else if(u.kind==="octopus"&&u.mantle){
+            var pulse=1+Math.sin(t2*0.8)*0.07;
+            u.mantle.scale.set(pulse,1.15*pulse,pulse);
+          }
+        });
+      }
+      /* entanglement fronds drape in as stipes wrap you */
+      if(kelpSnagFronds){
+        kelpSnagFronds.visible=kelpSnag.level>0.04&&state.playing;
+        if(kelpSnagFronds.visible){
+          kelpSnagFronds.children.forEach(function(fr,i){
+            fr.material.opacity=kelpSnag.level*0.9;
+            fr.rotation.z=[0.7,-0.6,0.15][i]+Math.sin(elapsed*1.4+i*2)*0.16*kelpSnag.level;
+          });
+        }
+      }
       /* VR hint panel low in the view, fading */
       if(state.inVR&&vrHintT>0&&!controlsVisible){
         vrHintT-=dt;
