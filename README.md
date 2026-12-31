@@ -1,42 +1,61 @@
 # Spearo: Blue Water WebXR
 
 Freedive spearfishing for Meta Quest 3 (WebXR) and desktop/mobile browsers.
-Breathe up, duck-dive on one breath, stalk wary fish, shoot selectively
-(size limits, bag limits, MPAs and protected species count), fight fish on
-the reel, then grab, dispatch and string them.
+Play it at https://shnavid.github.io/spearfishing-webxr/ — open in the
+Meta Quest Browser and tap **Enter VR** (WebXR needs HTTPS; Pages provides it).
 
-## Play on Quest 3
-1. Enable GitHub Pages for this repo (Settings -> Pages -> `main` branch, root).
-   Note: this repo is private; Pages on a private repo needs a paid plan, or
-   make the repo public.
-2. Open the Pages URL in the Meta Quest Browser (WebXR needs HTTPS).
-3. Tap **Enter VR**.
+## Controls (Quest)
+- Eyes ~10 cm above the water at the surface. Look where you want to go and
+  push the left stick up to swim there (pitch included). Right stick
+  smooth-turns by default (snap 30° comfort option) and trims rise/sink.
+  Movement has water inertia: thrust vs quadratic drag, glide on release,
+  buoyancy positive shallow / neutral mid-depth / negative deeper.
+- Right trigger fire. A/X duck-dive/surface. B/Y tap reload shaft / surface
+  menu. B/Y hold pause. Left stick click equalize, right stick click torch.
+- Load bands: reach left hand forward, squeeze left grip on the glowing
+  band ring, pull to chest; or hold left trigger.
+- Attract fish: underwater away from rock, hold left grip, point left stick
+  (up call/grunt, right flasher, down sanding, left chum), release to use.
+- Current + grab: per-spot current (bridge/wall strongest) pushes/rocks you,
+  sways aim, burns breath. Squeeze left grip near rock/structure to anchor;
+  release to let go. Same grip picks up shells/gear.
+- Left wrist: freedive watch over reef/kelp-camo wetsuit — depth, dive time,
+  surface interval, max depth, water temp, breath, current/anchored state.
+- Desktop: WASD + mouse, F fire, R reel, B breathe, V dive, L load bands,
+  G grab rock/pick up, Q attraction menu, 1-4 attraction, E equalize,
+  H torch, P photo, Esc menu.
 
-## Spots & modes
-Spots: Tropical Reef, Bahamas Wall, Kelp Forest, Bluewater Kelp Paddy,
-Cold Rocky Reef, The Wreck, Cave Mouth, Bridge Pilings (current), Night Dive.
-Modes: Freedive, Chill, Hardcore, Real Breath, Night.
+## Habitats & species (depth-gated, region packs never mixed)
+- Tropical Patch Reef (patch_reef+seagrass/sand_flat, 6-18 m): hogfish,
+  mutton, black grouper, parrotfish, grunt, yellowtail, triggerfish,
+  barracuda, lionfish.
+- Bahamas Wall (reef_wall, top 12 m to 60 m+): grouper, mutton, amberjack,
+  hogfish, yellowtail, triggerfish, barracuda, wahoo, lionfish.
+- Kelp Forest (kelp_forest+rocky_boulders, 8-16 m): calico, white seabass,
+  kelp perch, sheephead, lingcod, cabezon. Cold Rocky Reef:
+  rocky_boulders+cold_rocky, no caves.
+- Bluewater Kelp Paddy (bluewater+kelp_paddy, no floor): mahi, yellowfin,
+  wahoo, amberjack.
+- Wreck / Artificial Reef (14-28 m): snapper, grouper, grunt, amberjack,
+  triggerfish, mangrove, barracuda, lionfish.
+- Swim-through Cave (cave+rocky_caves, enterable interior): grouper, mutton,
+  grunt, hogfish, triggerfish, mangrove, lionfish + nurse shark inside.
+- Bridge Pilings, Reef Flat & Seagrass, Mangrove Edge, Night Reef as in game.
 
-## Controls
-- Quest: left stick swim, right stick turn/rise/sink, right trigger fire,
-  grip reel/breathe-up, left trigger (hold) load bands / grab-dispatch-string,
-  left trigger (tap, aiming at protected species) photograph, A/X dive/surface,
-  B/Y reload (at surface: VR menu), stick clicks equalize/torch.
-  Depth, breath and target are on your left wrist.
-- Desktop: WASD + mouse drag, F/click fire, hold R reel, hold B breathe,
-  V dive, hold L load bands, hold G dispatch, E equalize, H torch, P photo.
-- Gamepad supported on desktop.
+## Texture credits
+Fish flanks cropped/mapped from verified CC0/PD/CC-BY photos (Wikimedia
+Commons): barracuda Joao D'Andretta CC BY 4.0; black grouper R Vasconcellos
+CC BY 4.0; French grunt Brian Gratwicke CC BY 2.0; lingcod Will Sides
+CC BY 4.0; mangrove snapper Clinton & Charles Robertson CC BY 2.0; rainbow
+parrotfish Williams et al. CC BY 2.5; wahoo Bommerer CC BY 4.0; calico bass
+and kelp perch Steve Lonhart/MBNMS PD; mutton and yellowtail snapper NOAA PD.
+Hogfish, mahi, yellowfin, amberjack, white seabass, sheephead, lionfish,
+cabezon, queen triggerfish: generated lateral renders. Reef/kelp-camo
+wetsuit, glove back/palm, watch strap: generated reference renders.
+Seabed/reef/teak PBR: Poly Haven CC0.
 
 ## Files
-- `index.html` - the whole game (classic script, no build step)
-- `assets/three.min.js` - three.js classic build (global `THREE`)
-- `assets/*.jpg` - photographic CC0 PBR texture sets from Poly Haven
-  (diffuse + OpenGL normal + roughness). CC0 1.0, no attribution required.
-
-Dynamic resolution and a Best/Balanced quality switch keep Quest 3
-standalone frame rate up; comfort options include snap/smooth turn,
-vignette, seated offset and reduced bobbing.
-
-## Graphics
-- Photographic CC0 PBR textures from Poly Haven: `coast_sand_01` (seabed), `coral_ground_02` (reef rock), `teak_veneer` (speargun stock) — 2K diffuse, 1K normal/roughness, in `assets/`.
-- Best quality is the default; dynamic resolution protects Quest 3 frame rate. Photo views for checking the scene up close: `?view=reef|fish|gun|surface|kelp|wreck|night`.
+- `index.html` — the whole game (classic script, no build step)
+- `assets/three.min.js` — three.js classic build
+- `assets/fish_*.jpg`, `assets/camo_wetsuit.jpg`, `assets/glove_*.jpg`,
+  `assets/watch_camo.jpg`, `assets/*_diff/nor/rough.jpg`
