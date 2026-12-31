@@ -188,6 +188,8 @@
           <input type="range" id="rNight" min="0" max="1" step="1" value="0"></label>
         <label>Blackout risk <output id="oBlack">On</output>
           <input type="range" id="rBlack" min="0" max="1" step="1" value="1"></label>
+        <label>Auto-reload after each shot <output id="oAuto">On</output>
+          <input type="range" id="rAuto" min="0" max="1" step="1" value="1"></label>
       </div>
       <p class="note" style="margin-top:8px">Breath is your calm-water time — finning hard, fighting a fish
         or pushing against current burns it faster. Seated play always: your eye altitude is fixed to the
@@ -240,8 +242,7 @@
       <button id="playFlat">Play on screen</button>
       <small id="vrNote">Checking for a VR headset… On Quest 3, open this page in the Meta Quest Browser, then tap Enter VR.
         In VR a controls panel greets you in the headset (B / Y dismisses it). Look where you want to go and push the
-        right stick up to swim there; right trigger fires; reach forward, squeeze the left grip and pull to your chest to load the bands,
-        or hold the left trigger. Your left wrist is a freedive watch (depth, dive time, surface interval, max depth, temp).
+        right stick up to swim there (left/right slides sideways), left stick turns and lifts; right trigger fires; A equalizes; the gun starts loaded and auto-reloads. Your left wrist is a freedive watch (depth, dive time, surface interval, max depth, temp).
         Set your body weight, lead and wetsuit under Weighting &amp; buoyancy — you float shallow, go neutral
         around 10 m, then freefall. Underwater, hold the left grip away from rock for the fish-attraction menu;
         squeeze a grip on solid rock/structure to hold, pull yourself in or push yourself out, or put an open
@@ -252,7 +253,7 @@
       <p class="note" style="margin-bottom:10px">At the surface your eyes sit about 10&nbsp;cm above the water, head right at the
         waterline. <b>Look where you want to go, then push the right stick up</b> — looking down and pushing forward duck-dives you
         down-forward automatically; looking up swims you to the surface. No dive button needed. Movement has real water inertia: speed builds with fin thrust,
-        releasing the stick glides you a few metres, and turns lag your heading. Right-stick turning is smooth by default
+        releasing the stick glides you a few metres, and turns lag your heading. Left-stick turning is smooth by default
         (snap 30° remains a comfort option). This same panel appears in the headset when you enter VR
         (press <b>B / Y</b> to dismiss it; the <b>menu (three-lines) button</b> pulls up spot/breath/spookiness/wildlife/weight settings — thumbsticks never change them).</p>
       <div class="cols">
@@ -261,9 +262,9 @@
         <rect x="52" y="62" width="36" height="72" rx="16" fill="rgba(20,140,160,.35)" stroke="#5eead4" stroke-width="3"/>
         <circle cx="70" cy="40" r="11" fill="#eaf6f8"/><circle cx="96" cy="58" r="8" fill="#38d6e8"/><circle cx="46" cy="58" r="8" fill="#38d6e8"/>
         <text x="70" y="24" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">LEFT</text>
-        <text x="128" y="40" fill="#cfeef4" font-size="11">Stick: strafe · rise/sink</text>
+        <text x="128" y="40" fill="#cfeef4" font-size="11">Stick: turn · lift rise/sink</text>
         <text x="128" y="58" fill="#cfeef4" font-size="11">X: equalize ears</text>
-        <text x="128" y="76" fill="#cfeef4" font-size="11">Y: reload shaft</text>
+        <text x="128" y="76" fill="#cfeef4" font-size="11">Y: reload shaft + bands</text>
         <text x="128" y="94" fill="#cfeef4" font-size="11">Trigger: load bands / photo</text>
         <text x="128" y="112" fill="#cfeef4" font-size="11">Grip: grab band / rock · reel</text>
         <text x="128" y="127" fill="#cfeef4" font-size="11">Hold grip: attraction menu</text>
@@ -273,17 +274,15 @@
         <rect x="52" y="62" width="36" height="72" rx="16" fill="rgba(20,140,160,.35)" stroke="#5eead4" stroke-width="3"/>
         <circle cx="70" cy="40" r="11" fill="#eaf6f8"/><circle cx="96" cy="58" r="8" fill="#38d6e8"/><circle cx="46" cy="58" r="8" fill="#38d6e8"/>
         <text x="70" y="24" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">RIGHT</text>
-        <text x="128" y="40" fill="#cfeef4" font-size="11">Stick: swim fwd/back · turn</text>
-        <text x="128" y="58" fill="#cfeef4" font-size="11">A: torch on/off</text>
-        <text x="128" y="76" fill="#cfeef4" font-size="11">B: reload shaft</text>
+        <text x="128" y="40" fill="#cfeef4" font-size="11">Stick: swim fwd/back · slide</text>
+        <text x="128" y="58" fill="#cfeef4" font-size="11">A: equalize ears</text>
+        <text x="128" y="76" fill="#cfeef4" font-size="11">B: reload shaft + bands</text>
         <text x="128" y="94" fill="#cfeef4" font-size="11">Trigger: fire the speargun</text>
         <text x="128" y="112" fill="#cfeef4" font-size="11">Grip hold: reel · breathe up</text>
         <text x="128" y="127" fill="#cfeef4" font-size="11">Stick click: torch</text>
       </svg></div></div>
-      <p class="note"><b>Loading the bands (after a shot):</b> 1) Tap <b>B / Y</b> to slide the shaft back in.
-        2) Reach your <b>left hand forward</b> toward the glowing ring at the muzzle, <b>squeeze the left grip</b> to grab the band,
-        then <b>pull your hand back to your chest</b> — the gun braces against your chest and the bands draw back and click onto the shaft.
-        No gesture? Just <b>hold the left trigger</b> and the same loading animation plays for you.
+      <p class="note"><b>Reloading:</b> the gun <b>starts loaded</b> and <b>auto-reload is on by default</b> (settings / VR menu to turn it off) — after each shot the shaft and bands reload themselves.
+        Manual options: tap <b>B / Y</b> for a full reload, <b>hold the left trigger</b>, or <b>squeeze the left grip and pull your hand to your chest</b> — the bands stretch as you pull and click onto the shaft; progress sticks if you let go.
         <b>Fish on the line:</b> hold either grip to reel, easing off if tension maxes; close in, then hold the left trigger to dispatch and string it.
         Big fish (tuna, amberjack, cubera, wahoo) run hard and far and drag you and your float; the soft nylon line sags, drifts and can
         <b>wrap around rocks and oil-rig legs</b> — ease off and swim around to unwrap, or it can saw through.
@@ -292,7 +291,7 @@
         <b>Knife:</b> left hand down by your left hip + squeeze the left grip to draw/sheath it (desktop K);
         it brains fish faster and cuts a tangled line (hold left trigger near the line).
         <b>Protected species</b> in your sights: tap the left trigger to photograph it instead of shooting.
-        <b>Ears</b> squeeze on the way down: click the left stick to equalize.
+        <b>Ears</b> squeeze on the way down: press <b>A</b> (or X / left stick click) to equalize.
         <b>Attract fish:</b> underwater and away from rock, <b>hold the left grip</b> to open the radial menu, point the left stick
         (up = call/grunt, right = flasher, down = sanding/scrape bottom, left = chum), then release the grip to do it.
         Sanding draws hogfish/sheephead/mutton, flashers draw amberjack/barracuda/pelagics, chum draws yellowtail/mangrove/sharks, calling draws amberjack.
@@ -326,24 +325,24 @@
         storms thin it, summer is peak biomass, fall is best) and the conditions check under Dive spot reads
         vis, swell and fish probability before you commit.
         <b>Current:</b> bridge pilings and the wall run hardest; it pushes and rocks you, sways your aim and burns breath faster. Your <b>left-wrist freedive watch</b> shows depth, dive time, surface interval, max depth, water temp, breath and current; raise/rotate your left hand to read it.
-        Hold <b>B / Y</b> for a second to pause; hold again to resume. A faint <b>aim guide</b> traces the shaft's real arc (drop included) from the muzzle, fading with distance — toggle it under Ocean &amp; comfort.</p>
+        Hold <b>B / Y</b> for a second to pause — the menu opens with <b>Resume</b> and <b>Exit dive</b> (the <b>menu ≡ button</b> opens it too). A faint <b>aim guide</b> traces the shaft's real arc (drop included) from the muzzle, fading with distance — toggle it under Ocean &amp; comfort.</p>
     </div>
     <div class="cols">
       <div class="card"><h2>Quest controllers — every input</h2><table>
-        <tr><td>Right stick</td><td><b>Swim forward/back in the direction you are looking</b> (pitch included — look down + push up = duck-dive) · left/right smooth-turns (snap 30° comfort option)</td></tr>
-        <tr><td>Left stick</td><td>Strafe left/right (sliding) · up/down rise/sink trim</td></tr>
+        <tr><td>Right stick</td><td><b>Swim forward/back in the direction you are looking</b> (pitch included — look down + push up = duck-dive) · left/right <b>slides sideways</b> (strafe)</td></tr>
+        <tr><td>Left stick</td><td>Left/right <b>turns</b> your head/body (smooth; snap 30° comfort option) · up/down <b>lift</b> — rise/sink</td></tr>
         <tr><td>Right trigger</td><td>Fire the speargun (underwater, bands loaded, gun in hand)</td></tr>
         <tr><td>Right grip squeeze / release</td><td><b>Hold the gun</b> while squeezed. Release = gun floats right beside your body at your depth, both hands free; <b>press the right grip and it draws to your hand</b> and locks in. A live fish can drag a released gun away</td></tr>
         <tr><td>Left hand to hip + left grip</td><td>Draw / sheath the <b>knife</b> in your left hand — brain fish, or hold left trigger near a tangled line to cut free</td></tr>
-        <tr><td>Left grip squeeze</td><td>Grab the band to load it (reach forward first, pull to chest) · on <b>solid rock/coral/wreck/rig/piling/cave wall</b>, hold on — then pull hand to chest to drag in, push away to shove out · pick up shells/gear · hold either grip to reel or breathe up. Sand/seagrass/kelp cannot be held</td></tr>
+        <tr><td>Left grip squeeze</td><td>Grab the band to load it (squeeze + pull to chest) · on <b>solid rock/coral/wreck/rig/piling/cave wall</b>, hold on — then pull hand to chest to drag in, push away to shove out · pick up shells/gear · hold either grip to reel or breathe up. Sand/seagrass/kelp cannot be held</td></tr>
         <tr><td>Open hand push</td><td>Either free hand (right once gun released, left once knife sheathed): hand opens flat near a solid surface; <b>push into it</b> and your body glides backward on inertia — no grip needed. Braced palm also holds you against buoyancy/current</td></tr>
-        <tr><td>Menu button (≡, left controller)</td><td>Pull-up settings: spot, breath, spookiness, wildlife, lead, body weight, wetsuit (X next row, A change, B/Y close). Thumbsticks never change settings mid-dive</td></tr>
+        <tr><td>Menu button (≡, left controller)</td><td>Pull-up menu: spot, breath, spookiness, wildlife, lead, body weight, wetsuit, torch, auto-reload, <b>Resume</b>, <b>Exit dive</b> (X next row, A change/select, B/Y close). Thumbsticks never change settings mid-dive</td></tr>
         <tr><td>Left grip hold + stick</td><td>Fish-attraction radial menu underwater (away from rock): stick up call/grunt, right flasher, down sanding, left chum; release grip to use it</td></tr>
         <tr><td>Left trigger (hold)</td><td>Load bands automatically (fallback) · grab / dispatch / string a reeled-in fish</td></tr>
         <tr><td>Left trigger (tap)</td><td>Photograph a protected species in your sights</td></tr>
-        <tr><td>A / X</td><td>A = torch · X = equalize. Duck-dive and surfacing are automatic: look down/up and swim</td></tr>
-        <tr><td>B / Y (tap)</td><td>Reload the shaft after a shot</td></tr>
-        <tr><td>B / Y (hold 1 s)</td><td>Pause / resume</td></tr>
+        <tr><td>A / X</td><td>A and X = <b>equalize ears</b>. Duck-dive and surfacing are automatic: look down/up and swim</td></tr>
+        <tr><td>B / Y (tap)</td><td>Full reload — shaft + bands (auto-reload on by default)</td></tr>
+        <tr><td>B / Y (hold 1 s)</td><td>Pause — opens menu with Resume / Exit dive</td></tr>
         <tr><td>Left stick click</td><td>Equalize your ears</td></tr>
         <tr><td>Right stick click</td><td>Torch on/off</td></tr>
         <tr><td>Left wrist watch</td><td>Freedive watch on camo wetsuit: depth, dive time, surface interval, max depth, water temp, breath, current/anchored state and next action</td></tr>
@@ -523,7 +522,7 @@ var SPOTS=[
    state.mode is kept as a derived view so gameplay code reads one
    place: drain from breath seconds (90 s chill default, burns faster
    finning hard via exertion), wary from the spookiness slider. */
-var SETTINGS={breathSec:90,spook:50,wildlife:true,night:false,blackout:true};
+var SETTINGS={breathSec:90,spook:50,wildlife:true,night:false,blackout:true,autoReload:true};
 function syncSettings(){
   state.mode={drain:58/Math.max(20,SETTINGS.breathSec),
     wary:0.3+SETTINGS.spook/100*1.5,fine:1,
@@ -1195,6 +1194,9 @@ var gloveBackTex=photoTex("assets/glove_back.jpg",1,true,gloveTex);
 var glovePalmTex=photoTex("assets/glove_palm.jpg",1,true,gloveTex);
 var watchCamoTex=photoTex("assets/watch_camo.jpg",1,true,camoTex);
 teakPhoto.repeat.set(1.8,1.8);teakPhoto.offset.set(0.08,0.34);
+/* generated speargun textures: oiled teak laminate + carbon weave */
+var gunTeakTex=photoTex("assets/gun_teak.jpg",1,true,teakPhoto);
+var gunCarbonTex=photoTex("assets/gun_carbon.jpg",7,true);
 var teakNor=photoTex("assets/teak_nor.jpg",1,false);
 teakNor.repeat.set(1.8,1.8);teakNor.offset.set(0.08,0.34);
 var teakRough=photoTex("assets/teak_rough.jpg",1,false);
@@ -3027,6 +3029,135 @@ function nearestSolid(hand,maxDist){
   return best;
 }
 function nearestGrabPoint(hand){return nearestSolid(hand,0.92)}
+/* ---- solid collision: the SAME analytic colliders as hold/push-off
+   (rock + coral spheres, rig-leg/piling cylinders, wreck ribs/keel/
+   mast, rig braces, terrain heightfield, cave tube) push the body,
+   hands and gun out and kill the inward velocity component, so you
+   slide along surfaces instead of passing through them. The wreck
+   hull sphere is excluded (ribs are the real geometry — the interior
+   stays enterable) and the cave is a tube: inside, you are kept off
+   the wall; the mouths stay open. prevPos tells which side of the
+   cave wall you came from. Returns true if it pushed. ---- */
+function resolveSolidCollision(pos,radius,vel,prevPos){
+  var pushed=false;
+  function pushOut(nx,ny,nz,depth){
+    if(depth<=0)return;
+    pos.x+=nx*depth;pos.y+=ny*depth;pos.z+=nz*depth;pushed=true;
+    if(vel){var vn=vel.x*nx+vel.y*ny+vel.z*nz;
+      if(vn<0){vel.x-=vn*nx;vel.y-=vn*ny;vel.z-=vn*nz}}
+  }
+  function sphere(cx,cy,cz,r){
+    var dx=pos.x-cx,dy=pos.y-cy,dz=pos.z-cz;
+    var d=Math.sqrt(dx*dx+dy*dy+dz*dz),min=r+radius;
+    if(d<min){if(d<0.0001){pushOut(0,1,0,min)}
+      else pushOut(dx/d,dy/d,dz/d,min-d)}
+  }
+  function cylinder(cx,cz,r,y0,y1){
+    if(pos.y<y0-radius||pos.y>y1+radius)return;
+    var dx=pos.x-cx,dz=pos.z-cz;
+    var d=Math.sqrt(dx*dx+dz*dz),min=r+radius;
+    if(d<min&&pos.y>y0&&pos.y<y1){
+      if(d<0.0001)pushOut(1,0,0,min);
+      else pushOut(dx/d,0,dz/d,min-d);
+    }
+  }
+  function segment(a,b,r){
+    var abx=b.x-a.x,aby=b.y-a.y,abz=b.z-a.z;
+    var len2=abx*abx+aby*aby+abz*abz||0.0001;
+    var t=clamp(((pos.x-a.x)*abx+(pos.y-a.y)*aby+(pos.z-a.z)*abz)/len2,0,1);
+    sphere(a.x+abx*t,a.y+aby*t,a.z+abz*t,r);
+  }
+  for(var iter=0;iter<2;iter++){
+    /* terrain heightfield (cave interior exempt: its floor is lower) */
+    var inCave=propGroups.cave&&propGroups.cave.visible&&caveDist(pos)<2.6;
+    if(!inCave){
+      var gy=terrainH(pos.x,pos.z)+radius;
+      if(pos.y<gy)pushOut(0,1,0,gy-pos.y);
+    }
+    if(typeof structureColliders!=="undefined"){
+      for(var ci=0;ci<structureColliders.length;ci++){
+        var c=structureColliders[ci];
+        if(c.label==="wreck hull"||c.label==="wreck bow")continue;
+        if(Math.abs(c.x-pos.x)>4.5||Math.abs(c.z-pos.z)>4.5)continue;
+        if(c.cyl)cylinder(c.x,c.z,c.r*0.92,c.y0,c.y1);
+        else sphere(c.x,c.y,c.z,c.r*0.88);
+      }
+    }
+    scatterRegistry.forEach(function(r){
+      if(r.tag!=="coralhead"||!r.im.parent||!r.im.parent.visible)return;
+      for(var i=0;i<Math.min(r.im.count,r.spots.length);i++){
+        var sp=r.spots[i],sc=r.transforms[i].sc;
+        if(Math.max(sc[0],sc[2])<0.55)continue;
+        if(Math.abs(sp.x-pos.x)>1.8||Math.abs(sp.z-pos.z)>1.8)continue;
+        sphere(sp.x,terrainH(sp.x,sp.z)+sc[1]*0.38,sp.z,
+          Math.max(sc[0],sc[2])*0.55);
+      }
+    });
+    if(propGroups.wreck&&propGroups.wreck.visible){
+      for(var ri=0;ri<7;ri++){
+        var rx=-8+ri*2.4,ry=terrainH(rx,-14)+0.4,rr=3.4-ri*0.16;
+        var ang=clamp(Math.atan2(pos.y-ry,pos.x-rx),0,Math.PI);
+        sphere(rx+Math.cos(ang)*rr,ry+Math.sin(ang)*rr,-14,0.16);
+      }
+      segment(new THREE.Vector3(-9.5,terrainH(-1,-14)+0.5,-14),
+        new THREE.Vector3(7.5,terrainH(-1,-14)+0.5,-14),0.42);
+      segment(new THREE.Vector3(-3,terrainH(-3,-14)+0.5,-14),
+        new THREE.Vector3(-4.5,terrainH(-3,-14)+10.5,-14),0.13);
+    }
+    if(propGroups.rig&&propGroups.rig.visible&&window.__rigLegs){
+      var legs=window.__rigLegs;
+      [-6,-14,-22].forEach(function(y){
+        for(var li=0;li<4;li++){
+          var a=legs[li],b=legs[(li+1)%4];
+          segment(new THREE.Vector3(a.x,y,a.z),
+            new THREE.Vector3(b.x,y,b.z),0.20);
+          segment(new THREE.Vector3(a.x,y,a.z),
+            new THREE.Vector3(b.x,y-7,b.z),0.15);
+          segment(new THREE.Vector3(a.x,y-7,a.z),
+            new THREE.Vector3(b.x,y,b.z),0.15);
+        }
+      });
+    }
+    /* cave tube: radial clamp from the axis. Mouth segments (closest
+       point at a path end) never clamp, so both mouths stay open;
+       prevPos decides inside vs outside so the wall blocks both ways
+       without sealing the swim-through. */
+    if(propGroups.cave&&propGroups.cave.visible&&cavePathPts.length>1){
+      function axisInfo(q){
+        var best=null,bd=1e18;
+        for(var i=0;i<cavePathPts.length-1;i++){
+          var a=cavePathPts[i],b=cavePathPts[i+1];
+          var abx=b.x-a.x,aby=b.y-a.y,abz=b.z-a.z;
+          var len2=abx*abx+aby*aby+abz*abz||0.0001;
+          var t=clamp(((q.x-a.x)*abx+(q.y-a.y)*aby+(q.z-a.z)*abz)/len2,0,1);
+          var cx=a.x+abx*t,cy=a.y+aby*t,cz=a.z+abz*t;
+          var dx=q.x-cx,dy=q.y-cy,dz=q.z-cz;
+          var d2=dx*dx+dy*dy+dz*dz;
+          if(d2<bd){bd=d2;best={cx:cx,cy:cy,cz:cz,dx:dx,dy:dy,dz:dz,
+            d:Math.sqrt(d2),seg:i,t:t}}
+        }
+        return best;
+      }
+      var info=axisInfo(pos);
+      var atMouth=(info.seg===0&&info.t<0.02)||
+        (info.seg===cavePathPts.length-2&&info.t>0.98);
+      if(!atMouth&&info.d>0.0001){
+        var wallR=2.18,prevIn=null;
+        if(prevPos){var pi=axisInfo(prevPos);
+          prevIn=pi.d<wallR&&!((pi.seg===0&&pi.t<0.02)||
+            (pi.seg===cavePathPts.length-2&&pi.t>0.98));}
+        var nx=info.dx/info.d,ny=info.dy/info.d,nz=info.dz/info.d;
+        if(prevIn===true||(prevIn===null&&info.d<wallR)){
+          var maxD=wallR-radius;
+          if(info.d>maxD)pushOut(-nx,-ny,-nz,info.d-maxD);
+        }else if(info.d<wallR+radius&&info.d>wallR-0.6){
+          pushOut(nx,ny,nz,(wallR+radius)-info.d);
+        }
+      }
+    }
+  }
+  return pushed;
+}
 function releaseGrab(silent){
   if(grabState.anchored&&!silent)
     toast("Let go — glide on your momentum",
@@ -3301,7 +3432,7 @@ var fishTexCache={};
    lateral (credits in the menu + README), generated lateral renders where
    photo licensing/angle was poor; painted texture is the fallback */
 var PAINTED_ONLY={garibaldi:1,halfmoon:1,opaleye:1,senorita:1,anchovy:1,
-  rockfish:1,vermilion:1,halibut:1,ca_yellowtail:1,blackseabass:1,hornshark:1};
+  rockfish:1,vermilion:1,halibut:1,blackseabass:1,hornshark:1};
 function getFishTex(id){
   if(!fishTexCache[id]){
     var painted=fishTex(id,SPECIES[id]);
@@ -3317,20 +3448,28 @@ function getFishTex(id){
   }
   return fishTexCache[id];
 }
-/* dorsal pattern sheets for priority species (generated renders,
-   dorsal band cropped): blended over the back in the body shader so
-   fish read correctly from above, not just from the flank */
-var TOP_TEX_IDS={grouper:1,hogfish:1,tuna:1,snapper:1},topTexCache={};
-function getTopTex(id){
-  if(!TOP_TEX_IDS[id])return null;
-  if(!topTexCache[id]){
-    var t=new THREE.TextureLoader().load("assets/fish_"+id+"_top.jpg");
+/* multi-angle sheets (side/top/bottom/head, generated + eyeball-checked,
+   bbox-trimmed and edge-smeared so no background lands in the UVs):
+   the body shader blends flank on the sides, dorsal pattern over the
+   top, ventral pattern underneath and head detail at the front, so
+   fish hold up from above, below and head-on — not just broadside */
+var MULTI_TEX_IDS={hogfish:1,snapper:1,grouper:1,parrot:1,jack:1,calico:1,
+  seabass:1,mahi:1,trigger:1,tuna:1,yellowtail:1,mangrove:1,barracuda:1,
+  wahoo:1,lionfish:1,sheephead:1,cabezon:1,lingcod:1,cubera:1,pompano:1,
+  ca_barracuda:1,ca_yellowtail:1};
+var viewTexCache={};
+function getViewTex(id,view){
+  if(!MULTI_TEX_IDS[id])return null;
+  var key=id+"_"+view;
+  if(!viewTexCache[key]){
+    var t=new THREE.TextureLoader().load("assets/fish_"+id+"_"+view+".jpg");
     t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=MAX_ANISO;
     t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
-    topTexCache[id]=t;
+    viewTexCache[key]=t;
   }
-  return topTexCache[id];
+  return viewTexCache[key];
 }
+function getTopTex(id){return getViewTex(id,"top")}
 /* lofted fish bodies: rings along the spine, UV u = tail->snout,
    v = belly->back, so painted markings land on the flank where they belong */
 var FISH_TYPES={
@@ -3579,6 +3718,10 @@ function addFishBend(mat,uniforms,offset,kind,blend){
       sh.uniforms.uBellyCol={value:blend.belly};
       sh.uniforms.uTopTex={value:blend.topTex||null};
       sh.uniforms.uHasTop={value:blend.topTex?1:0};
+      sh.uniforms.uBotTex={value:blend.bottomTex||null};
+      sh.uniforms.uHasBot={value:blend.bottomTex?1:0};
+      sh.uniforms.uHeadTex={value:blend.headTex||null};
+      sh.uniforms.uHasHead={value:blend.headTex?1:0};
     }
     var decl="#include <common>\nuniform float uPhase;uniform float uAmp;"+
       "uniform float uWave;uniform float uStiff;uniform float uBreath;"+
@@ -3627,7 +3770,9 @@ function addFishBend(mat,uniforms,offset,kind,blend){
         .replace("#include <common>",
           "#include <common>\nvarying vec3 vFishPos;varying vec3 vFishNorm;"+
           "uniform vec3 uDorsalCol;uniform vec3 uBellyCol;"+
-          "uniform sampler2D uTopTex;uniform float uHasTop;")
+          "uniform sampler2D uTopTex;uniform float uHasTop;"+
+          "uniform sampler2D uBotTex;uniform float uHasBot;"+
+          "uniform sampler2D uHeadTex;uniform float uHasHead;")
         .replace("#include <map_fragment>",
           "#include <map_fragment>\n{"+
           "vec3 fn=normalize(vFishNorm);"+
@@ -3640,9 +3785,18 @@ function addFishBend(mat,uniforms,offset,kind,blend){
           "else{float mott=0.82+0.18*sin(vFishPos.x*46.0+sin(vFishPos.z*60.0)*2.0)"+
           "*sin(vFishPos.z*52.0+vFishPos.x*18.0);dorsal*=mott;}"+
           "diffuseColor.rgb=mix(diffuseColor.rgb,dorsal,dW*0.92);"+
-          "diffuseColor.rgb=mix(diffuseColor.rgb,uBellyCol,bW*0.88);"+
-          "float headW=smoothstep(0.34,0.52,vFishPos.x)*abs(fn.x);"+
-          "diffuseColor.rgb=mix(diffuseColor.rgb,dorsal*0.85,headW*0.45);"+
+          "vec3 belly=uBellyCol;"+
+          "if(uHasBot>0.5){vec2 buv=vec2(clamp(vFishPos.x+0.5,0.02,0.98),"+
+          "clamp(0.5+vFishPos.z*2.4,0.03,0.97));"+
+          "belly=texture2D(uBotTex,buv).rgb;}"+
+          "diffuseColor.rgb=mix(diffuseColor.rgb,belly,bW*0.90);"+
+          "float headW=smoothstep(0.30,0.50,vFishPos.x)*"+
+          "smoothstep(0.25,0.85,abs(fn.x));"+
+          "if(uHasHead>0.5){vec2 huv=vec2(clamp(0.5+vFishPos.z*2.6,0.03,0.97),"+
+          "clamp(0.5+vFishPos.y*1.9,0.03,0.97));"+
+          "diffuseColor.rgb=mix(diffuseColor.rgb,"+
+          "texture2D(uHeadTex,huv).rgb,headW*0.75);}"+
+          "else diffuseColor.rgb=mix(diffuseColor.rgb,dorsal*0.85,headW*0.45);"+
           "}");
     }
   };
@@ -3729,7 +3883,8 @@ function makeFish(id,depthBand){
     map:getFishTex(id),roughness:0.3,metalness:0.14,envMapIntensity:0.95}),bend,0,"body",{
     dorsal:new THREE.Color(sp.col2).lerp(new THREE.Color(sp.col),0.25),
     belly:new THREE.Color(sp.col).lerp(new THREE.Color(0xf2f4ee),0.72),
-    topTex:getTopTex(id)});
+    topTex:getViewTex(id,"top"),bottomTex:getViewTex(id,"bottom"),
+    headTex:getViewTex(id,"head")});
   var body=new THREE.Mesh(fishBodyGeo(type),bodyMat);
   body.castShadow=true;g.add(body);
   /* individual variation: 3 tint variants per species + continuous
@@ -3958,6 +4113,21 @@ var wildlife=[];
     }
     return wildTexCache[kind];
   }
+  function wildViewTex(kind,view){
+    var key=kind+"_"+view;
+    if(!wildTexCache[key]){
+      var t=new THREE.TextureLoader().load("assets/wild_"+kind+"_"+view+".jpg");
+      t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=MAX_ANISO;
+      t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
+      wildTexCache[key]=t;
+    }
+    return wildTexCache[key];
+  }
+  function wildBlend(kind,back,belly){
+    return {dorsal:new THREE.Color(back),belly:new THREE.Color(belly),
+      topTex:wildViewTex(kind,"top"),bottomTex:wildViewTex(kind,"bottom"),
+      headTex:wildViewTex(kind,"head")};
+  }
   /* loft profiles: [t tail->snout, height, width, centreY] in body lengths */
   var CET_PROFILES={
     dolphin:[[0,0.055,0.045,0],[0.08,0.10,0.075,0],[0.22,0.19,0.13,0.005],
@@ -4056,7 +4226,8 @@ var wildlife=[];
     bend.amp.value=0.026;
     var bodyMat=addFishBend(new THREE.MeshStandardMaterial({
       map:useRender?wildTex("shark",sharkTexFn(back,belly)):sharkTexFn(back,belly),
-      roughness:0.38,metalness:0.08,envMapIntensity:0.9}),bend,0,"body");
+      roughness:0.38,metalness:0.08,envMapIntensity:0.9}),bend,0,"body",
+      useRender?wildBlend("shark",back,belly):null);
     var body=new THREE.Mesh(cetBodyGeo("shark"),bodyMat);
     body.castShadow=true;grp.add(body);
     var finMat=addFishBend(new THREE.MeshStandardMaterial({color:tailCol,
@@ -4118,7 +4289,9 @@ var wildlife=[];
     var mat=addFishBend(new THREE.MeshStandardMaterial({
       map:wildTex(kind,cetTex(kind)),
       roughness:kind==="orca"?0.20:0.30,metalness:0.04,envMapIntensity:1.05}),
-      bend,0,"body");
+      bend,0,"body",wildBlend(kind,
+        kind==="orca"?"#11161a":kind==="dolphin"?"#4d6472":"#2c3e4a",
+        kind==="orca"?"#f4f6f6":kind==="dolphin"?"#eef3f4":"#aebcc2"));
     var body=new THREE.Mesh(cetBodyGeo(kind),mat);
     body.castShadow=true;grp.add(body);
     var dark=kind==="orca"?0x11161a:kind==="dolphin"?0x5d7482:0x364c5c;
@@ -4284,13 +4457,28 @@ var loadAnim={active:false,mode:"auto",phase:"brace",t:0,progress:1,startDist:0,
 var bandProgressShown=1;
 var controlsVisible=false,vrPaused=false;
 (function buildGun(){
-  var wood=new THREE.MeshPhysicalMaterial({map:teakPhoto,normalMap:teakNor,
-    normalScale:new THREE.Vector2(0.55,0.55),roughnessMap:teakRough,roughness:0.72,
-    color:0xe8c8a4,clearcoat:0.55,clearcoatRoughness:0.32,envMapIntensity:0.95});
-  var walnut=new THREE.MeshPhysicalMaterial({map:teakPhoto,color:0x7a5230,
-    roughness:0.6,clearcoat:0.4,clearcoatRoughness:0.4,envMapIntensity:0.8});
-  var steel=new THREE.MeshStandardMaterial({color:0xc9d5dd,roughness:0.18,metalness:1,envMapIntensity:1.5});
-  var dark=new THREE.MeshStandardMaterial({color:0x1c2228,roughness:0.5,metalness:0.35,envMapIntensity:0.8});
+  var wood=new THREE.MeshPhysicalMaterial({map:gunTeakTex,normalMap:teakNor,
+    normalScale:new THREE.Vector2(0.22,0.22),roughness:0.46,
+    color:0xffffff,clearcoat:0.85,clearcoatRoughness:0.24,envMapIntensity:1.15});
+  var walnut=new THREE.MeshPhysicalMaterial({map:gunTeakTex,color:0x8a5c34,
+    roughness:0.5,clearcoat:0.6,clearcoatRoughness:0.3,envMapIntensity:0.9});
+  var carbon=new THREE.MeshPhysicalMaterial({map:gunCarbonTex,bumpMap:gunCarbonTex,
+    bumpScale:0.35,roughness:0.34,metalness:0.12,clearcoat:0.9,
+    clearcoatRoughness:0.18,envMapIntensity:1.25});
+  var steel=new THREE.MeshStandardMaterial({color:0xd7e3ec,roughness:0.13,metalness:1,envMapIntensity:1.7});
+  var dark=new THREE.MeshStandardMaterial({color:0x232b32,roughness:0.42,metalness:0.55,envMapIntensity:0.95});
+  /* planar side-projection UVs for extruded parts: ExtrudeGeometry's raw
+     UVs are in metres, which smeared the teak into muddy streaks — the
+     main reason the gun looked cheap. Map x along the grain, y across
+     the laminate stripes. */
+  function sideUV(geo,x0,x1,y0,y1){
+    var pos=geo.attributes.position,uv=new Float32Array(pos.count*2);
+    for(var i=0;i<pos.count;i++){
+      uv[i*2]=(pos.getX(i)-x0)/(x1-x0);
+      uv[i*2+1]=(pos.getY(i)-y0)/(y1-y0);
+    }
+    geo.setAttribute("uv",new THREE.BufferAttribute(uv,2));return geo;
+  }
   var rubber=new THREE.MeshStandardMaterial({map:gripTex,roughness:0.88,envMapIntensity:0.4});
   /* tapered laminated teak stock: extruded side profile, beveled edges */
   var prof=new THREE.Shape();
@@ -4303,13 +4491,16 @@ var controlsVisible=false,vrPaused=false;
   var stockGeo=new THREE.ExtrudeGeometry(prof,{depth:0.052,bevelEnabled:true,
     bevelThickness:0.014,bevelSize:0.013,bevelSegments:3,curveSegments:14});
   stockGeo.translate(0,0,-0.026);
+  sideUV(stockGeo,-0.42,0.78,-0.085,0.068);
   var stock=new THREE.Mesh(stockGeo,wood);stock.castShadow=true;gun.add(stock);
-  /* dark laminate inlay strips along both flanks */
+  /* carbon inlay pinstripes along both flanks + steel stock pins */
   [-1,1].forEach(function(side){
-    var strip=new THREE.Mesh(new THREE.BoxGeometry(0.92,0.016,0.004),walnut);
-    strip.position.set(0.14,-0.012,side*0.041);strip.rotation.z=0.012;gun.add(strip);
-    var strip2=new THREE.Mesh(new THREE.BoxGeometry(0.92,0.007,0.004),walnut);
-    strip2.position.set(0.14,0.014,side*0.0415);gun.add(strip2);
+    var strip=new THREE.Mesh(new THREE.BoxGeometry(0.92,0.007,0.003),carbon);
+    strip.position.set(0.14,-0.030,side*0.041);strip.rotation.z=0.012;gun.add(strip);
+    [-0.24,0.05,0.42].forEach(function(px){
+      var pin=new THREE.Mesh(new THREE.CylinderGeometry(0.0075,0.0075,0.004,14),steel);
+      pin.rotation.x=Math.PI/2;pin.position.set(px,-0.004,side*0.0415);gun.add(pin);
+    });
   });
   /* maker decal on the left flank */
   (function(){
@@ -4322,9 +4513,10 @@ var controlsVisible=false,vrPaused=false;
       new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:0.5,
         polygonOffset:true,polygonOffsetFactor:-2}));
     decal.position.set(0.02,0.0,0.0445);gun.add(decal);
+    var decal2=decal.clone();decal2.position.z=-0.0445;decal2.rotation.y=Math.PI;gun.add(decal2);
   })();
   /* enclosed shaft track */
-  var rail=new THREE.Mesh(new THREE.BoxGeometry(1.04,0.014,0.024),dark);
+  var rail=new THREE.Mesh(new THREE.BoxGeometry(1.04,0.014,0.024),carbon);
   rail.position.set(0.2,0.047,0);gun.add(rail);
   var railLip=new THREE.Mesh(new THREE.BoxGeometry(1.04,0.006,0.034),walnut);
   railLip.position.set(0.2,0.04,0);gun.add(railLip);
@@ -4344,9 +4536,14 @@ var controlsVisible=false,vrPaused=false;
   notch.position.set(-0.6,0,0);notch.rotation.y=Math.PI/2;shaft.add(notch);
   shaft.position.set(0.24,0.06,0);gun.add(shaft);gunParts.shaft=shaft;
   /* muzzle block with band slots + line guide */
-  var muzzle=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.082,0.09),dark);
+  var muzzle=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.07,0.078),carbon);
   muzzle.position.set(0.685,0.008,0);gun.add(muzzle);
-  var muzzleCap=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.1,14),walnut);
+  [-1,1].forEach(function(side){[0,1].forEach(function(bi){
+    var anchor=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,0.03,10),steel);
+    anchor.rotation.x=Math.PI/2;
+    anchor.position.set(0.69,0.028-bi*0.02,side*(0.03+bi*0.014));gun.add(anchor);
+  })});
+  var muzzleCap=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,0.1,18),carbon);
   muzzleCap.rotation.z=Math.PI/2;muzzleCap.scale.set(1,1,0.82);
   muzzleCap.position.set(0.72,0.008,0);gun.add(muzzleCap);
   var guide=new THREE.Mesh(new THREE.TorusGeometry(0.016,0.0035,7,16),steel);
@@ -4357,8 +4554,9 @@ var controlsVisible=false,vrPaused=false;
   gunParts.bands=[];gunParts.bandDefs=[];gunParts.wishbones=[];
   [-1,1].forEach(function(side){
     [0,1].forEach(function(bi){
-      var bandMat=new THREE.MeshStandardMaterial({color:0x1d4ed8,roughness:0.44,
-        envMapIntensity:0.85});
+      var bandMat=new THREE.MeshPhysicalMaterial({color:0x1d4ed8,roughness:0.36,
+        bumpMap:gripTex,bumpScale:0.4,clearcoat:0.55,clearcoatRoughness:0.35,
+        envMapIntensity:1.0});
       var band=new THREE.Mesh(new THREE.BufferGeometry(),bandMat);
       band.castShadow=true;gun.add(band);gunParts.bands.push(band);
       gunParts.bandDefs.push({side:side,bi:bi,mesh:band,
@@ -4383,10 +4581,12 @@ var controlsVisible=false,vrPaused=false;
   gripShape.quadraticCurveTo(-0.055,-0.03,-0.035,0.02);
   var gripGeo=new THREE.ExtrudeGeometry(gripShape,{depth:0.042,bevelEnabled:true,
     bevelThickness:0.011,bevelSize:0.011,bevelSegments:3,curveSegments:12});
-  gripGeo.translate(0,0,-0.021);
+  gripGeo.translate(0,0,-0.021);sideUV(gripGeo,-0.07,0.06,-0.17,0.03);
   var grip=new THREE.Mesh(gripGeo,rubber);
   grip.position.set(-0.2,-0.045,0);grip.rotation.z=0.18;gun.add(grip);
-  var mech=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.055,0.055),dark);
+  var mech=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.055,0.055),carbon);
+  var lineRelease=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.008,0.014),steel);
+  lineRelease.position.set(-0.05,-0.028,0.033);lineRelease.rotation.z=0.25;gun.add(lineRelease);
   mech.position.set(-0.16,-0.045,0);gun.add(mech);
   var guard=new THREE.Mesh(new THREE.TorusGeometry(0.047,0.0055,8,22,Math.PI),steel);
   guard.position.set(-0.085,-0.07,0);guard.rotation.z=Math.PI;guard.scale.set(1.25,1,1);gun.add(guard);
@@ -4401,7 +4601,7 @@ var controlsVisible=false,vrPaused=false;
     new THREE.MeshStandardMaterial({map:reelLineTex,roughness:0.75,envMapIntensity:0.4}));
   spool.rotation.x=Math.PI/2;reel.add(spool);
   [-0.03,0.03].forEach(function(z){
-    var plate=new THREE.Mesh(new THREE.CylinderGeometry(0.068,0.068,0.009,28),dark);
+    var plate=new THREE.Mesh(new THREE.CylinderGeometry(0.068,0.068,0.009,32),carbon);
     plate.rotation.x=Math.PI/2;plate.position.z=z;reel.add(plate);
     var lip=new THREE.Mesh(new THREE.TorusGeometry(0.068,0.005,8,28),steel);
     lip.position.z=z;reel.add(lip);
@@ -4635,26 +4835,28 @@ function grabGun(){
 }
 function updateGunState(dt,vr){
   if(loadAnim.active){gunFloatLine.visible=false;return}
-  if(state.inVR&&vr&&state.playing&&!controlsVisible&&!vrPaused){
+  if(state.inVR&&vr&&state.playing){
     if(vr.rightGrip)gunState.everHeldVR=true;
-    if(gunState.held&&gunState.everHeldVR&&!vr.rightGrip)releaseGun();
-    else if(!gunState.held&&vr.rightGrip&&vrHands.right&&!grabState.anchored){
-      /* pressing the right grip DRAWS the gun to your hand until it
-         locks in — no reaching/chasing a gun at the wrong depth.
-         Only a palm already pressed on solid structure (<0.30 m)
-         wins, so right-hand rock holds still work. */
+    if(gunState.held&&gunState.everHeldVR&&!vr.rightGrip&&
+       !controlsVisible&&!vrPaused&&!vrMenuOpen)releaseGun();
+    else if(!gunState.held&&vr.rightGrip&&vrHands.right){
+      /* holding the right grip ALWAYS drags the gun into the hand and
+         locks it in — no solid-surface veto, no distance limit, works
+         even with the controls panel or menu up. (The old veto: any
+         solid within 0.30 m of the hand silently blocked the draw.) */
+      if(grabState.anchored&&grabState.hand==="right")releaseGrab(true);
       var gp=new THREE.Vector3();vrHands.right.grip.getWorldPosition(gp);
       var hp=gunHandleWorld(new THREE.Vector3());
-      var solidNear=nearestSolid(gp,0.30);
-      if(!solidNear||gp.distanceTo(hp)<0.8){
-        gunState.drawing=true;
-        gun.position.lerp(gp.clone().sub(hp).add(gun.position),
-          clamp(dt*7,0,1));
-        if(gp.distanceTo(gunHandleWorld(new THREE.Vector3()))<0.20){
-          gunState.drawing=false;grabGun();
-        }
+      gunState.drawing=true;gunState.vel.set(0,0,0);
+      gun.position.lerp(gp.clone().sub(hp).add(gun.position),
+        clamp(dt*11,0,1));
+      var gq=vrHands.right.grip.getWorldQuaternion(new THREE.Quaternion())
+        .multiply(gunGripQuat());
+      gun.quaternion.slerp(gq,clamp(dt*11,0,1));
+      if(gp.distanceTo(gunHandleWorld(new THREE.Vector3()))<0.30){
+        gunState.drawing=false;grabGun();
       }
-    }
+    }else gunState.drawing=false;
     /* knife sheath gesture: left hand down by the left hip + grip squeeze */
     if(vr.leftGrip&&!vrMenuOpen&&shot.state!=="bands"&&!(grabState.anchored&&grabState.hand==="left")&&!grabState.heldPickup){
       var lp=new THREE.Vector3(),head=new THREE.Vector3();
@@ -4716,6 +4918,8 @@ function updateGunState(dt,vr){
   }
   var floorY=terrainH(gun.position.x,gun.position.z)+0.35;
   if(gun.position.y<floorY)gun.position.y=floorY;
+  if(typeof resolveSolidCollision==="function")
+    resolveSolidCollision(gun.position,0.14,gunState.vel,null);
   gunFloatLine.visible=true;
   setLine(gunFloatLine,floatBall.position,gun.position);
   /* knife cutting a tangled line: hold left trigger / K near the line */
@@ -4999,7 +5203,7 @@ function fire(){
     return}
   if(shot.state==="bands"){
     hint("bands","Bands not loaded yet",state.inVR?
-      "Reach your left hand forward, squeeze the left grip on the glowing band ring, and pull to your chest — or hold the left trigger.":
+      "Squeeze the left grip and pull to your chest, hold the left trigger, or tap B / Y for a full reload.":
       "Hold L / LOAD and watch your left hand draw the band back to the tab.","Bands not loaded");return}
   if(shot.state==="spent"||shot.state==="reloading"){
     hint("shaft","Shaft not in",state.inVR?"Tap B / Y to slide the shaft back in, then load the bands.":
@@ -5230,7 +5434,13 @@ var comfortRing=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.4),
   comfortRing.material.map=t;comfortRing.material.color.setHex(0xffffff);
   comfortRing.position.z=-0.55;comfortRing.renderOrder=99;
 })();
-for(var ci=0;ci<2;ci++){
+/* FOUR slots: three.js assigns input sources to controller slots in
+   arrival order and drops any source beyond the slots created. With
+   hand-tracking sources or a sleeping controller waking late, a real
+   controller could get NO slot — its pose never updated and the hand
+   never tracked (the "invisible left hand" bug). Extra slots + picking
+   the gamepad source per handedness makes assignment order-proof. */
+for(var ci=0;ci<4;ci++){
   var ctrl=renderer.xr.getController(ci);
   var grip=renderer.xr.getControllerGrip(ci);
   /* CRITICAL: controllers/grips must share the camera's parent.
@@ -5257,6 +5467,14 @@ for(var ci=0;ci<2;ci++){
     ctrl.addEventListener("connected",function(e){
       ctrl.userData.handedness=e.data.handedness;
       grip.userData.handedness=e.data.handedness;
+      ctrl.userData.source=e.data;grip.userData.source=e.data;
+      assignVRHands();
+    });
+    ctrl.addEventListener("disconnected",function(e){
+      if(ctrl.userData.source===e.data){
+        ctrl.userData.handedness=null;grip.userData.handedness=null;
+        ctrl.userData.source=null;grip.userData.source=null;
+      }
       assignVRHands();
     });
   })(ci);
@@ -5287,19 +5505,27 @@ function alignGunToHand(){
     .applyQuaternion(gun.quaternion).negate();
 }
 function assignVRHands(){
-  grips.forEach(function(grip,i){
-    var hand=grip.userData.handedness;
-    if(hand==="right"||hand==="left")
-      vrHands[hand]={grip:grip,ctrl:controllers[i]};
-    if(hand==="right"&&gunState.held&&!loadAnim.active){
-      grip.add(gun);gun.add(rightHand);
-      rightHand.position.set(-0.205,-0.115,0.012);rightHand.rotation.set(0,0,-0.32);
-      applyGearVisual();alignGunToHand();
-    }
-    /* free hands are NOT parented to the grips: updateVRHands() places
-       them every frame in a constrained forward zone (see below), so a
-       missing/stale controller pose can never make them vanish */
+  /* per handedness, prefer the source WITH a gamepad (the physical
+     controller) over a hand-tracking source; never trust slot order */
+  ["left","right"].forEach(function(hand){
+    var best=null,bestScore=-1;
+    grips.forEach(function(grip,i){
+      if(grip.userData.handedness!==hand)return;
+      var src=grip.userData.source;
+      var score=(src&&src.gamepad)?2:1;
+      if(score>bestScore){bestScore=score;best={grip:grip,ctrl:controllers[i]}}
+    });
+    if(best)vrHands[hand]=best;
   });
+  if(vrHands.right&&gunState.held&&!loadAnim.active&&
+     gun.parent!==vrHands.right.grip){
+    vrHands.right.grip.add(gun);gun.add(rightHand);
+    rightHand.position.set(-0.205,-0.115,0.012);rightHand.rotation.set(0,0,-0.32);
+    applyGearVisual();alignGunToHand();
+  }
+  /* free hands are NOT parented to the grips: updateVRHands() places
+     them every frame at the real controller pose (see below), so a
+     missing/stale pose can never make them vanish */
 }
 /* Hands, guaranteed visible: placed every frame from the controller
    grip poses but constrained to a forward zone in front of the face.
@@ -5335,16 +5561,21 @@ function placeHandInZone(hand,side,dt){
     quat.multiply(new THREE.Quaternion()
       .setFromEuler(new THREE.Euler(0.4,Math.PI/2,0)));
   }
-  /* decompose into head space and clamp to the forward zone */
+  /* decompose into head space; only retract when the hand is truly
+     behind the head or way out to the side — normal reach, chest
+     pulls and hip draws all stay visible and tracked 1:1 */
   var rel=pos.clone().sub(head);
   var hx=rel.dot(right),hy=rel.dot(up),hz=rel.dot(fwd);
-  var inZone=hz>0.02&&Math.abs(hx)<1.0&&hy<0.85&&hy>-1.1;
-  hx=clamp(hx,-0.92,0.92);hy=clamp(hy,-1.02,0.78);hz=clamp(hz,0.07,1.08);
+  var inZone=hz>-0.14&&Math.abs(hx)<1.25&&hy<1.05&&hy>-1.25;
+  hx=clamp(hx,-1.15,1.15);hy=clamp(hy,-1.15,0.95);hz=clamp(hz,-0.10,1.25);
   pos.copy(head).addScaledVector(right,hx)
     .addScaledVector(up,hy).addScaledVector(fwd,hz);
+  if(typeof resolveSolidCollision==="function")
+    resolveSolidCollision(pos,0.07,null,null);
   if(hand.parent!==scene)scene.add(hand);
-  hand.position.lerp(pos,clamp(dt*22,0,1));
-  hand.quaternion.slerp(quat,clamp(dt*22,0,1));
+  if(gripPoseLive(side)){hand.position.copy(pos);hand.quaternion.copy(quat)}
+  else{hand.position.lerp(pos,clamp(dt*14,0,1));
+    hand.quaternion.slerp(quat,clamp(dt*14,0,1))}
   var targetScale=inZone?1.0:0.001; /* retract out of zone */
   var cs=hand.scale.x+(targetScale-hand.scale.x)*clamp(dt*10,0,1);
   hand.scale.setScalar(Math.max(0.001,cs));
@@ -5353,25 +5584,22 @@ function placeHandInZone(hand,side,dt){
 var supportBlend=0;
 function updateVRHands(dt,vr){
   if(!state.inVR)return;
-  if(!loadAnim.active||loadAnim.mode==="gesture2")placeHandInZone(leftHand,"left",dt);
+  placeHandInZone(leftHand,"left",dt);
   /* two-hand hold: left hand brought to the fore-stock supports the
      barrel — hand settles under it, watch up in the lower-left
      foreground, sway dies and the shot goes where it points */
+  /* two-hand steadying is MEASURED, never imposed: the left hand stays
+     exactly where his real hand is. If he physically brings it under
+     the fore-stock and squeezes, sway drops — the hand is never
+     dragged onto the gun (that read as "left hand grabbing the gun"). */
   var supporting=false;
-  if(gunState.held&&!loadAnim.active&&!gunState.knife&&
-     !grabState.anchored&&!grabState.heldPickup){
+  if(gunState.held&&!gunState.knife&&!grabState.anchored&&!grabState.heldPickup){
     var barrel=new THREE.Vector3(0.40,-0.07,0);
     gun.localToWorld(barrel);
     var lh=new THREE.Vector3();leftHand.getWorldPosition(lh);
-    supporting=!!(vr&&vr.leftGrip)&&lh.distanceTo(barrel)<0.36; /* free unless he squeezes to support */
-    if(supporting){
-      if(leftHand.parent!==scene)scene.add(leftHand);
-      leftHand.position.lerp(barrel,clamp(dt*10,0,1));
-      leftHand.visible=true;leftHand.scale.setScalar(1);
-      setHandCurl(leftHand,0.55);
-      if(!updateVRHands._supHint){updateVRHands._supHint=true;
-        hint("support","Two-hand hold","Left hand under the fore-stock steadies the gun — sway drops and the shaft flies true. Watch stays readable on that wrist.","Two-hand hold — steadied");}
-    }
+    supporting=!!(vr&&vr.leftGrip)&&lh.distanceTo(barrel)<0.30;
+    if(supporting&&!updateVRHands._supHint){updateVRHands._supHint=true;
+      hint("support","Two-hand hold","Left hand under the fore-stock steadies the gun — sway drops and the shaft flies true. Watch stays readable on that wrist.","Two-hand hold — steadied");}
   }
   supportBlend+=((supporting?1:0)-supportBlend)*clamp(dt*6,0,1);
   if(gunState.held){
@@ -5427,7 +5655,7 @@ function enterVR(){
   resScale=1;applyQuality();
   if(!navigator.xr){toast("WebXR not available here","Open this page in the Quest 3 browser.");return}
   navigator.xr.requestSession("immersive-vr",{
-    optionalFeatures:["local-floor","bounded-floor","hand-tracking"]
+    optionalFeatures:["local-floor","bounded-floor"]
   }).then(function(session){
     renderer.xr.setReferenceSpaceType("local-floor");
     return renderer.xr.setSession(session);
@@ -5459,7 +5687,7 @@ $("enterVR").addEventListener("click",enterVR);
 
 var snapCooldown=0,byHoldT=0,byHoldFired=false;
 var vrMenuRow=0;
-var VR_MENU_ROWS=["Spot","Breath","Spookiness","Wildlife","Lead","Body weight","Wetsuit","Resume"];
+var VR_MENU_ROWS=["Spot","Breath","Spookiness","Wildlife","Lead","Body weight","Wetsuit","Torch","Auto-reload","Resume","Exit dive"];
 function vrMenuChange(){
   if(vrMenuRow===0){
     state.spot=SPOTS[(SPOTS.indexOf(state.spot)+1)%SPOTS.length];applySpot();
@@ -5482,6 +5710,18 @@ function vrMenuChange(){
   }else if(vrMenuRow===6){
     var si=SUIT_MM.indexOf(state.suitMm);
     state.suitMm=SUIT_MM[(si+1)%SUIT_MM.length];syncWeightSliders();
+  }else if(vrMenuRow===7){toggleTorch();
+  }else if(vrMenuRow===8){
+    SETTINGS.autoReload=!SETTINGS.autoReload;
+    $("rAuto").value=SETTINGS.autoReload?1:0;
+    $("oAuto").textContent=SETTINGS.autoReload?"On":"Off";syncSettings();
+  }else if(vrMenuRow===9){vrMenuOpen=false;vrPaused=false;return;
+  }else if(vrMenuRow===10){
+    /* exit: end the XR session and show the dive summary */
+    vrMenuOpen=false;vrPaused=false;
+    var sess=renderer.xr.getSession();
+    if(sess)sess.end();
+    showSummary();return;
   }else{vrMenuOpen=false;return}
   tone(660,880,0.08,"triangle",0.08);drawVRMenu();
 }
@@ -5500,9 +5740,14 @@ function pollVR(dt){
     function edge(i){var p=pressed(i),was=prev[i];prev[i]=p;return p&&!was}
     if(pressed(5))byHeld=true;
     if(controlsVisible){edge(3);edge(4);
+      if(src.handedness==="right")move.rightGrip=pressed(1);
+      if(src.handedness==="left")move.leftGrip=pressed(1);
       if(edge(5))controlsVisible=false;   /* B / Y dismisses the controls panel */
       return}
-    if(vrPaused){edge(3);edge(4);edge(5);return}
+    if(vrPaused&&!vrMenuOpen){edge(3);edge(4);
+      if(src.handedness==="right")move.rightGrip=pressed(1);
+      if(edge(5))vrMenuOpen=true;         /* B/Y while paused opens menu (resume/exit) */
+      return}
     var gripEdge=edge(1);
     /* pull-up menu: three-lines/menu button (index 6 where exposed).
        Settings live here or on the start screen — NEVER on thumbstick
@@ -5518,21 +5763,23 @@ function pollVR(dt){
       return;
     }
     if(src.handedness==="left"){
-      /* left stick: strafe left/right (sliding) + rise/sink trim.
-         leftX/leftY still feed the attraction radial while grip held. */
-      move.x+=sx;move.y+=-sy;move.leftX=sx;move.leftY=-sy;
+      /* LEFT stick: turn head/body left-right + lift (rise/sink).
+         leftX/leftY still feed the attraction radial while grip held;
+         turn/lift pause while that radial is open. */
+      if(!attractionState.menuOpen){move.turn+=sx;move.y+=-sy}
+      move.leftX=sx;move.leftY=-sy;
       move.leftGrip=pressed(1);move.leftTrigger=pressed(0);
       if(edge(3))equalize();             /* stick click */
-      if(edge(4))equalize();             /* X: equalize (duck-dive is automatic) */
-      if(edge(5))startReload();          /* Y tap: reload shaft */
+      if(edge(4))equalize();             /* X: equalize */
+      if(edge(5))reloadAll();            /* Y tap: full reload */
     }else if(src.handedness==="right"){
-      /* right stick: swim forward/back (look-directed, pitch included)
-         + smooth turn left/right */
-      move.turn+=sx;move.z+=-sy;
+      /* RIGHT stick: swim forward/back (look-directed, pitch included)
+         + strafe slide sideways left/right (no turning) */
+      move.x+=sx;move.z+=-sy;
       move.rightGrip=pressed(1);
-      if(edge(3))toggleTorch();          /* stick click */
-      if(edge(4))toggleTorch();          /* A: torch (duck-dive is automatic) */
-      if(edge(5))startReload();          /* B tap: reload shaft */
+      if(edge(3))toggleTorch();          /* stick click: torch */
+      if(edge(4))equalize();             /* A: equalize (torch = stick click / menu) */
+      if(edge(5))reloadAll();            /* B tap: full reload */
     }
     if(pressed(1)){move.reel=true;move.breathe=true}  /* either grip */
   });
@@ -5541,14 +5788,15 @@ function pollVR(dt){
     byHoldT+=dt;
     if(byHoldT>0.95&&!byHoldFired){
       byHoldFired=true;vrPaused=!vrPaused;
-      toast(vrPaused?"Paused":"Resumed",vrPaused?"Hold B / Y again to resume. Breath and fish are frozen.":"");
-      if(vrPaused)drawVRMenu();
+      toast(vrPaused?"Paused":"Resumed",vrPaused?"Menu open: X next row, A select — Resume or Exit dive. Breath and fish are frozen.":"");
+      if(vrPaused){vrMenuOpen=true;drawVRMenu()}else vrMenuOpen=false;
     }
   }else{byHoldT=0;byHoldFired=false}
   if(controlsVisible||vrPaused){move.x=move.y=move.z=move.turn=0;move.reel=false}
   if(vrMenuOpen){
     move.x=move.y=move.z=move.turn=0;move.reel=false;move.breathe=false;
-    move.leftGrip=false;move.rightGrip=false; /* menu never drops the gun */
+    move.leftGrip=false;
+    move.rightGrip=gunState.held; /* menu never drops the gun */
   }
   return move;
 }
@@ -5705,6 +5953,9 @@ $("rNight").addEventListener("input",function(e){
 $("rBlack").addEventListener("input",function(e){
   SETTINGS.blackout=+e.target.value===1;
   $("oBlack").textContent=SETTINGS.blackout?"On":"Off";syncSettings()});
+$("rAuto").addEventListener("input",function(e){
+  SETTINGS.autoReload=+e.target.value>0;
+  $("oAuto").textContent=SETTINGS.autoReload?"On":"Off";syncSettings()});
 $("rQual").addEventListener("input",function(e){
   state.quality=+e.target.value;$("oQual").textContent=state.quality?"Best":"Balanced";
   applyQuality()});
@@ -5802,13 +6053,15 @@ function startPlay(vr){
   diveWatch.diveTime=0;diveWatch.surfaceInterval=0;diveWatch.maxDepth=0;
   diveWatch.lastMaxDepth=0;diveWatch.lastDiveTime=0;
   grabState.anchored=false;grabState.heldPickup=null;
+  shot.state="loaded";loadProgress=1;setBandProgress(1,true);
+  bandPull.auto=false;bandPull.grabbing=false;
   attractionState.active=null;attractionState.chumCharges=3;closeAttractionMenu();
   $("start").classList.add("hidden");$("summary").classList.add("hidden");
   $("hud").classList.remove("hidden");
   if(state.phase==="surface"&&state.breath<0.4)state.breath=0.55;
   if(vr)controlsVisible=true;
   hint("breathe",state.spot.name+" — breathe up first",
-    vr?"Hold either grip to breathe up, stop in the green zone, then press A to duck-dive. You float shallow, go neutral ~"+(state.neutralDepth>=99?"30+":state.neutralDepth.toFixed(0))+" m, then freefall. Grip solid rock to hold/pull/push; open palm on solid structure pushes you off. Sand holds nothing.":
+    vr?"Hold either grip to breathe up, stop in the green zone, then look down and swim to duck-dive. You float shallow, go neutral ~"+(state.neutralDepth>=99?"30+":state.neutralDepth.toFixed(0))+" m, then freefall. Grip solid rock to hold/pull/push; open palm on solid structure pushes you off. Sand holds nothing.":
        "Hold B to breathe up, stop in the green zone, then press V to duck-dive. You float shallow, go neutral ~"+(state.neutralDepth>=99?"30+":state.neutralDepth.toFixed(0))+" m, then freefall. Hold G on solid rock to hold/pull/push (WASD drags you), Y pushes off. Sand holds nothing.",
     state.spot.name+" — breathe up, then dive");
   updateHUD();
@@ -5870,7 +6123,7 @@ $("dlReadme").addEventListener("click",function(){
     "WebXR requires HTTPS; GitHub Pages provides it.\n\n"+
     "## Controls (Quest)\n"+
     "- At the surface your eyes sit ~10 cm above the water. Look where you want to go and push the RIGHT stick up to swim there (pitch included: look down = automatic duck-dive, up = surface). Right stick left/right smooth-turns; left stick strafes and trims rise/sink.\n"+
-    "- Right trigger: fire. A: torch. X: equalize. B/Y tap: reload shaft. B/Y hold: pause. Menu (three-lines) button: pull-up settings (spot/breath/spookiness/wildlife/lead/body/suit; X next row, A change) — thumbsticks never change settings.\n"+
+    "- Right stick: swim fwd/back (gaze) + slide sideways. Left stick: turn + lift. Right trigger: fire. A/X: equalize. Right stick click: torch. B/Y tap: full reload (auto-reload on by default). B/Y hold: pause menu (Resume / Exit dive). Menu (three-lines) button: pull-up settings (spot/breath/spookiness/wildlife/lead/body/suit; X next row, A change) — thumbsticks never change settings.\n"+
     "- Load bands: reach the left hand forward, squeeze the left grip on the glowing band ring, pull to your chest; or hold the left trigger. Left trigger also grabs/dispatches fish and (tap) photographs protected species. Either grip held reels or breathes up. Left stick click equalizes, right stick click is the torch. A controls panel greets you in VR (B/Y dismisses). Hands are constrained to a forward zone in front of your face and retract if pulled behind; the released gun floats beside your body at your depth and a right-grip press draws it back into your hand.\n"+
     "- Attract fish: underwater away from rock, hold left grip, point left stick (up call/grunt, right flasher, down sanding, left chum), release grip to use it. Sanding draws hogfish/sheephead/mutton; flasher amberjack/barracuda/pelagics; chum yellowtail/mangrove/sharks; calling amberjack. Desktop Q + 1-4.\n"+
     "- Weighting + buoyancy: select body weight, lead and wetsuit thickness (start screen, or the in-VR pull-up menu via the menu/three-lines button). Net buoyancy from tissue density, Boyle-compressed lungs (breathe-up fullness) and compressing neoprene: float at surface/shallows, neutral ~10 m on the default 75 kg + 4.5 kg lead + 5 mm suit, freefall deeper. Overweighting = neutral dangerously shallow / sinking at the surface; underweighting = fight to descend.\n"+
@@ -5897,15 +6150,15 @@ $("dlReadme").addEventListener("click",function(){
 });
 
 /* in-VR surface menu panel */
-var vrMenuCanvas=document.createElement("canvas");vrMenuCanvas.width=640;vrMenuCanvas.height=470;
+var vrMenuCanvas=document.createElement("canvas");vrMenuCanvas.width=640;vrMenuCanvas.height=640;
 var vrMenuTex=new THREE.CanvasTexture(vrMenuCanvas);vrMenuTex.colorSpace=THREE.SRGBColorSpace;
-var vrMenu=new THREE.Mesh(new THREE.PlaneGeometry(1.15,0.84),
+var vrMenu=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.15),
   new THREE.MeshBasicMaterial({map:vrMenuTex,transparent:true,opacity:0.96}));
 vrMenu.visible=false;scene.add(vrMenu);
 function drawVRMenu(){
   var g=vrMenuCanvas.getContext("2d");
-  g.fillStyle="rgba(3,26,36,0.94)";g.fillRect(0,0,640,470);
-  g.strokeStyle="#5eead4";g.lineWidth=5;g.strokeRect(5,5,630,460);
+  g.fillStyle="rgba(3,26,36,0.94)";g.fillRect(0,0,640,640);
+  g.strokeStyle="#5eead4";g.lineWidth=5;g.strokeRect(5,5,630,630);
   g.fillStyle="#5eead4";g.font="800 30px system-ui";g.fillText("SPEARO — MENU",28,52);
   g.fillStyle="#fff";g.font="900 44px system-ui";g.fillText(state.spot.name,28,118);
   g.font="700 30px system-ui";g.fillStyle="#cfeef4";
@@ -5922,17 +6175,17 @@ function drawVRMenu(){
   g.font="700 27px system-ui";
   var rowVals=[state.spot.name,SETTINGS.breathSec+" s",SETTINGS.spook,
     SETTINGS.wildlife?"on":"off",state.leadKg.toFixed(1)+" kg",
-    state.bodyKg+" kg",state.suitMm+" mm",""];
+    state.bodyKg+" kg",state.suitMm+" mm",torchOn?"on":"off",
+    SETTINGS.autoReload?"on":"off","",""];
+  g.font="700 25px system-ui";
   VR_MENU_ROWS.forEach(function(r,i){
-    var y=398; /* selection line under the readouts */
-    if(i===vrMenuRow){
-      g.fillStyle="#5eead4";
-      g.fillText("▶ "+r+(rowVals[i]?": "+rowVals[i]:""),28,y);
-    }
+    var y=386+i*21;
+    g.fillStyle=i===vrMenuRow?"#5eead4":"#7fa8b4";
+    g.fillText((i===vrMenuRow?"▶ ":"   ")+r+(rowVals[i]?": "+rowVals[i]:""),28,y);
   });
-  g.font="600 24px system-ui";g.fillStyle="#8fd4e2";
-  g.fillText(vrPaused?"PAUSED — hold B/Y to resume":
-    "X: next row · A: change · B/Y or menu button: close",28,440);
+  g.font="600 23px system-ui";g.fillStyle="#8fd4e2";
+  g.fillText(vrPaused?"PAUSED — X: next row · A: select (Resume / Exit dive)":
+    "X: next row · A: change/select · B/Y or menu button: close",28,622);
   vrMenuTex.needsUpdate=true;
 }
 /* in-headset controls panel: shown on entering VR, B/Y or a trigger
@@ -5960,26 +6213,26 @@ ctrlPanel.visible=false;ctrlPanel.renderOrder=90;scene.add(ctrlPanel);
     });
   }
   col(36,"LEFT HAND",[
-    ["Stick","strafe · rise/sink"],
+    ["Stick ◀ ▶","turn left / right"],
+    ["Stick ▲ ▼","lift: rise / sink"],
     ["X","equalize ears"],
-    ["Y tap","reload shaft"],
+    ["Y tap","reload (shaft + bands)"],
     ["Trigger","hold: load bands / grab fish"],
-    ["Trigger tap","photo protected fish (+$75)"],
     ["Grip squeeze","hold SOLID rock · pull/push"],
     ["Hand to hip+grip","draw / sheath knife"],
     ["Grip hold","attraction menu (away from rock)"]]);
   col(596,"RIGHT HAND",[
     ["Stick ▲ ▼","swim fwd/back (gaze)"],
-    ["Stick ◀ ▶","smooth turn"],
-    ["A","torch on/off"],
-    ["B tap","reload shaft"],
+    ["Stick ◀ ▶","slide sideways (strafe)"],
+    ["A","equalize ears"],
+    ["B tap","reload (shaft + bands)"],
     ["Trigger","FIRE"],
-    ["Grip squeeze","HOLD GUN · free hand: hold rock"],
+    ["Grip squeeze","HOLD GUN (draws into hand)"],
     ["Grip hold","reel fish · breathe up"],
-    ["Stick click","torch (attracts pelagics)"]]);
+    ["Stick click","torch on/off"]]);
   g.fillStyle="#fff";g.font="700 26px system-ui";
-  g.fillText("LOAD: tap B/Y, reach LEFT hand to the glowing ring, squeeze grip, pull to chest",36,584);
-  g.fillText("(or hold LEFT TRIGGER). Buoyancy: float shallow → neutral ~10 m → freefall.",36,620);
+  g.fillText("Gun starts LOADED. Auto-reload is ON (menu to change); or tap B/Y, hold LEFT",36,584);
+  g.fillText("TRIGGER, or squeeze LEFT GRIP + pull to chest. MENU button (≡): pause / exit.",36,620);
   g.fillStyle="#8fd4e2";g.font="600 24px system-ui";
   g.fillText("HOLD/PUSH: grip SOLID rock/coral/wreck/rig to hold, pull in or push out.",36,656);
   g.fillText("Open palm on solid structure + push = shove off. Sand/seagrass hold nothing.",36,690);
@@ -6742,7 +6995,7 @@ function updateShot(dt){
       loadProgress=0;setBandProgress(0,true);
       tone(520,760,0.1,"triangle",0.1);
       hint("bands","Shaft in — load the bands",state.inVR?
-        "Reach your left hand forward, squeeze the left grip on the glowing ring, pull to your chest. Or hold the left trigger.":
+        "Squeeze the left grip and pull to your chest — or hold the left trigger / tap B/Y.":
         "Hold L / LOAD — your left hand draws the band back to the tab.","Load the bands");
     }
   }else if(shot.state==="dragged"&&shot.fish){
@@ -7171,9 +7424,9 @@ function drawWrist(){
     currentState.strength>0.42?("CURRENT "+currentState.strength.toFixed(1)+" m/s — GRAB ROCK"):
     state.phase==="surface"?"BREATHE UP — STOP IN GREEN":
     state.breath<0.18?"SURFACE NOW":state.breath<0.35?"CONTRACTIONS — ASCEND":
-    shot.state==="bands"?"LOAD BANDS: L GRIP → CHEST":
+    shot.state==="bands"?"LOADING BANDS…":
     shot.state==="grab"?"DISPATCH: HOLD LEFT TRIGGER":
-    state.ear>0.6?"EQUALIZE: LEFT STICK CLICK":
+    state.ear>0.6?"EQUALIZE: PRESS A":
     shot.state==="fight"?"HOLD GRIP — REEL!":
     shot.state==="spent"?"RELOAD SHAFT: TAP B / Y":"STALK SLOW…";
   g.fillStyle="#5eead4";g.font="850 25px system-ui";
@@ -7244,6 +7497,10 @@ function rigLocalQuat(worldQuat){
   return rq.invert().multiply(worldQuat);
 }
 function startLoadAnim(mode,startDist){
+  /* legacy entry point: band loading is now the forgiving ratchet in
+     updateBandLoading — hands are never reparented or moved */
+  if(shot.state==="bands")bandPull.auto=true;
+  return;
   if(mode==="gesture2"){
     /* owner gesture: right hand keeps gripping the gun stretched
        forward, left hand reaches to the tip, grips the band, pulls
@@ -7278,187 +7535,76 @@ function finishLoadAnimReturn(){
   if(state.inVR)assignVRHands();else attachGunFlat();
   applyGearVisual();
 }
+/* Forgiving band loading. The gun STARTS loaded. After a shot:
+   tap B/Y = full auto reload (shaft + bands). Or do it by hand:
+   squeeze the LEFT grip anywhere in front of you and pull toward
+   your chest — 22 cm of pull seats the bands, progress RATCHETS
+   (releasing never loses it), holding the grip creeps it forward,
+   and holding the left trigger loads it hands-free. The left hand
+   is never moved by the game; the bands stretch as you pull and
+   snap onto the tab with a click + pulse. */
+var bandPull={grabbing:false,startDist:0,auto:false};
+function reloadAll(){
+  if(shot.state==="loaded"||shot.state==="fight"||shot.state==="grab")return;
+  if(shot.state==="bands"){bandPull.auto=true;
+    toast("Loading bands","Hold on…");return}
+  startReload();bandPull.auto=true; /* shaft first, bands follow */
+}
+function finishBandLoad(){
+  shot.state="loaded";loadProgress=1;setBandProgress(1,true);
+  bandPull.grabbing=false;bandPull.auto=false;loadAnim.active=false;
+  tone(740,980,0.1,"triangle",0.14);pulseController(0.85,95);
+  toast("Bands loaded","Clicked onto the shaft. Stalk slow, let them turn broadside.");
+  updateHUD();
+}
 function updateBandLoading(dt,vr){
   if(gunParts.grabRing){
     gunParts.grabRing.visible=shot.state==="bands"&&state.playing;
     if(gunParts.grabRing.visible){
-      var pulse=1+Math.sin(elapsed*5.2)*0.16;
+      var pulse=1+Math.sin(elapsed*5.2)*0.18;
       gunParts.grabRing.scale.setScalar(pulse);
-      gunParts.grabRing.material.opacity=0.55+0.35*Math.sin(elapsed*5.2);
+      gunParts.grabRing.material.opacity=0.6+0.35*Math.sin(elapsed*5.2);
+      gunParts.grabRing.material.color.setHSL(0.45-loadProgress*0.12,0.85,0.62);
     }
   }
+  if(SETTINGS.autoReload&&state.playing&&
+     (shot.state==="spent"||shot.state==="bands")&&!bandPull.auto)
+    reloadAll(); /* auto-reload: shaft + bands, short animation */
   var loadHeld=!!keys.KeyL||!!touchBtn.load||!!(vr&&vr.leftTrigger);
-  var loadEdge=loadHeld&&!prevLoadHeld;
   prevLoadHeld=loadHeld;
-  if(!state.inVR){
-    if(shot.state==="bands"&&loadHeld&&!controlsVisible){
-      loadProgress=clamp(loadProgress+dt/1.35,0,1);
-      setBandProgress(loadProgress);
-      if(loadProgress>=1){
-        shot.state="loaded";tone(740,980,0.1,"triangle",0.14);
-        toast("Bands loaded","Stalk slow. Let them turn broadside.");
-      }
+  if(shot.state!=="bands"){bandPull.grabbing=false;
+    if(shot.state!=="reloading")bandPull.auto=false;return}
+  if(controlsVisible||vrPaused)return;
+  var before=loadProgress;
+  if(bandPull.auto||loadHeld){
+    /* hands-free fallback: B/Y tap or hold left trigger / L */
+    loadProgress=clamp(loadProgress+dt/0.95,0,1);
+  }else if(state.inVR&&vr&&vr.leftGrip&&gunState.held){
+    var head=headWorldPos(new THREE.Vector3());
+    var chest=head.clone();chest.y-=0.30;
+    var leftPos=vrHands.left?
+      vrHands.left.grip.getWorldPosition(new THREE.Vector3()):
+      leftHand.getWorldPosition(new THREE.Vector3());
+    var distChest=leftPos.distanceTo(chest);
+    if(!bandPull.grabbing){
+      bandPull.grabbing=true;bandPull.startDist=Math.max(distChest,0.30);
+      pulseController(0.45,45);
+      hint("bandpull","Band grabbed — pull to your chest",
+        "Draw your left hand back to your chest. Progress sticks if you let go — re-grab and keep pulling, or hold the left trigger.",
+        "Pull to your chest");
     }
-    return;
+    var pulled=clamp((bandPull.startDist-distChest)/0.22,0,1);
+    var close=clamp((0.58-distChest)/0.30,0,1);
+    loadProgress=Math.max(loadProgress,pulled,close);
+    loadProgress=clamp(loadProgress+dt*0.16,0,1); /* assist creep */
+    if(distChest<0.34)loadProgress=1;
+  }else{
+    bandPull.grabbing=false; /* released: progress ratchets, never slips */
   }
-  /* VR gesture detection */
-  var head=headWorldPos(new THREE.Vector3());
-  var chest=head.clone();chest.y-=0.30;
-  var leftPos=null,distChest=0,extended=false,nearBand=false;
-  if(vrHands.left){
-    leftPos=vrHands.left.grip.getWorldPosition(new THREE.Vector3());
-    distChest=leftPos.distanceTo(chest);
-    var toHand=leftPos.clone().sub(head);
-    var distHead=toHand.length();
-    var fwdH=headForward(new THREE.Vector3());fwdH.y=0;fwdH.normalize();
-    extended=distHead>0.52&&toHand.normalize().dot(fwdH)>0.30;
-    var bandWorld=wishbonePoint(loadProgress,new THREE.Vector3());
-    gun.localToWorld(bandWorld);
-    nearBand=leftPos.distanceTo(bandWorld)<0.38;
-  }
-  if(!loadAnim.active){
-    if(shot.state==="bands"&&!controlsVisible&&!vrPaused){
-      var tipWorld=new THREE.Vector3();gunTip.getWorldPosition(tipWorld);
-      var nearTip=leftPos&&leftPos.distanceTo(tipWorld)<0.52;
-      var gripGrab=vr&&vr.leftGrip&&gunState.held&&(nearTip||nearBand||extended);
-      if(gripGrab)startLoadAnim("gesture2",Math.max(distChest,0.5));
-      else if(loadHeld)startLoadAnim("auto",distChest);
-    }
-    return;
-  }
-  if(loadAnim.mode==="gesture2"){
-    var held2=vr&&vr.leftGrip;
-    setHandCurl(leftHand,held2?0.9:0.3);
-    if(held2){
-      var pPull2=clamp((loadAnim.startDist-distChest)/0.42,0,1);
-      var pAbs2=clamp((0.62-distChest)/0.34,0,1);
-      var pNew2=Math.max(loadAnim.progress,pPull2,Math.min(pAbs2,0.92));
-      if(distChest<0.32&&loadAnim.startDist-distChest>0.20)pNew2=1;
-      if(Math.floor(pNew2*3)>Math.floor(loadAnim.progress*3))pulseController(0.4,35);
-      loadAnim.progress=pNew2;
-    }else{
-      loadAnim.progress=Math.max(0,loadAnim.progress-dt*1.9);
-      if(loadAnim.progress<=0){
-        loadAnim.active=false;loadProgress=0;setBandProgress(0);
-        toast("Bands slipped","Stretch the gun forward, reach to the tip with your left hand, squeeze, pull to your chest.");
-        return;
-      }
-    }
-    loadProgress=loadAnim.progress;setBandProgress(loadProgress);
-    if(loadAnim.progress>=1){
-      shot.state="loaded";loadProgress=1;setBandProgress(1,true);
-      loadAnim.active=false;
-      tone(740,980,0.1,"triangle",0.14);pulseController(0.8,90);
-      toast("Bands loaded","Clicked onto the shaft. Stalk slow, let them turn broadside.");
-    }
-    return;
-  }
-  /* ---- animation in progress: gun braced, left hand on the wishbone ---- */
-  var headLocal=rigLocalPos(head);
-  var fwdRig=headForward(new THREE.Vector3());
-  fwdRig.applyQuaternion(rig.getWorldQuaternion(new THREE.Quaternion()).invert());
-  fwdRig.y=0;if(fwdRig.lengthSq()<0.01)fwdRig.set(0,0,-1);fwdRig.normalize();
-  if(loadAnim.phase==="brace"||loadAnim.phase==="pull"||loadAnim.phase==="slip"){
-    /* brace target: butt on the chest, barrel forward, muzzle up ~10 deg */
-    var xAxis=fwdRig.clone().multiplyScalar(Math.cos(0.18));
-    xAxis.y=Math.sin(0.18);xAxis.normalize();
-    var zAxis=new THREE.Vector3().crossVectors(xAxis,new THREE.Vector3(0,1,0)).normalize();
-    var yAxis=new THREE.Vector3().crossVectors(zAxis,xAxis).normalize();
-    var braceQuat=new THREE.Quaternion().setFromRotationMatrix(
-      new THREE.Matrix4().makeBasis(xAxis,yAxis,zAxis));
-    var chestLocal=headLocal.clone();chestLocal.y-=0.34;
-    chestLocal.addScaledVector(fwdRig,0.30);
-    var bracePos=chestLocal.addScaledVector(xAxis,0.385*state.gear.scale);
-    if(loadAnim.phase==="brace"){
-      loadAnim.t+=dt/0.35;
-      var k=clamp(loadAnim.t,0,1);k=k*k*(3-2*k);
-      gun.position.lerpVectors(loadAnim.fromPos,bracePos,k);
-      gun.quaternion.slerpQuaternions(loadAnim.fromQuat,braceQuat,k);
-      if(loadAnim.t>=1)loadAnim.phase="pull";
-    }else{
-      gun.position.lerp(bracePos,clamp(dt*7,0,1));
-      gun.quaternion.slerp(braceQuat,clamp(dt*7,0,1));
-    }
-    if(loadAnim.phase==="pull"){
-      if(loadAnim.mode==="gesture"){
-        var held=vr&&(vr.leftGrip||vr.leftTrigger);
-        if(held){
-          var pPull=clamp((loadAnim.startDist-distChest)/0.38,0,1);
-          var pAbs=clamp((0.60-distChest)/0.32,0,1);
-          var pNew=Math.max(loadAnim.progress,pPull,Math.min(pAbs,0.92));
-          if(distChest<0.30&&loadAnim.startDist-distChest>0.22)pNew=1;
-          if(Math.floor(pNew*3)>Math.floor(loadAnim.progress*3))pulseController(0.4,35);
-          loadAnim.progress=pNew;
-        }else if(loadAnim.progress<1){
-          loadAnim.phase="slip";
-          toast("Bands slipped","Reach forward, squeeze the left grip on the ring, pull to your chest.");
-        }
-      }else{
-        if(loadHeld)loadAnim.progress=clamp(loadAnim.progress+dt/1.45,0,1);
-        else loadAnim.phase="slip";
-      }
-      loadProgress=loadAnim.progress;setBandProgress(loadProgress);
-      if(loadAnim.progress>=1){
-        shot.state="loaded";loadProgress=1;setBandProgress(1,true);
-        tone(740,980,0.1,"triangle",0.14);pulseController(0.8,90);
-        toast("Bands loaded","Clicked onto the shaft. Stalk slow, let them turn broadside.");
-        loadAnim.phase="return";loadAnim.returnT=0;
-        loadAnim.retFromPos=gun.position.clone();
-        loadAnim.retFromQuat=gun.quaternion.clone();
-        loadAnim.leftFromPos=leftHand.position.clone();
-        loadAnim.leftFromQuat=leftHand.quaternion.clone();
-      }
-    }else if(loadAnim.phase==="slip"){
-      loadAnim.progress=Math.max(0,loadAnim.progress-dt*1.9);
-      loadProgress=loadAnim.progress;setBandProgress(loadProgress);
-      if(loadAnim.progress<=0){
-        loadAnim.phase="return";loadAnim.returnT=0;
-        loadAnim.retFromPos=gun.position.clone();
-        loadAnim.retFromQuat=gun.quaternion.clone();
-        loadAnim.leftFromPos=leftHand.position.clone();
-        loadAnim.leftFromQuat=leftHand.quaternion.clone();
-      }
-    }
-    /* hard clamp: braced gun never rises above eye height */
-    if(gun.position.y>headLocal.y+0.08)gun.position.y=headLocal.y+0.08;
-    /* virtual left hand rides the wishbone */
-    gun.updateMatrix();
-    var wishLocal=wishbonePoint(loadAnim.progress,new THREE.Vector3());
-    wishLocal.y+=0.015;
-    wishLocal.applyMatrix4(gun.matrix);
-    var handQuat=gun.quaternion.clone().multiply(
-      new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,-0.35)));
-    if(loadAnim.phase==="brace"){
-      var k2=clamp(loadAnim.t,0,1);k2=k2*k2*(3-2*k2);
-      leftHand.position.lerpVectors(loadAnim.leftFromPos,wishLocal,k2);
-      leftHand.quaternion.slerpQuaternions(loadAnim.leftFromQuat,handQuat,k2);
-    }else{
-      leftHand.position.copy(wishLocal);
-      leftHand.quaternion.copy(handQuat);
-    }
-    if(leftHand.position.y>headLocal.y+0.12)
-      leftHand.position.y=headLocal.y+0.12;
-  }else if(loadAnim.phase==="return"){
-    loadAnim.returnT+=dt/0.32;
-    var kr=clamp(loadAnim.returnT,0,1);kr=kr*kr*(3-2*kr);
-    if(vrHands.right&&vrHands.left){
-      var gripPos=rigLocalPos(vrHands.right.grip.getWorldPosition(new THREE.Vector3()));
-      var gripQuat=rigLocalQuat(vrHands.right.grip.getWorldQuaternion(new THREE.Quaternion()));
-      var alignQ=gunGripQuat();
-      var gunTargetPos=GUN_HANDLE.clone().multiplyScalar(state.gear.scale)
-        .applyQuaternion(alignQ).negate().applyQuaternion(gripQuat).add(gripPos);
-      var gunTargetQuat=gripQuat.clone().multiply(alignQ);
-      gun.position.lerpVectors(loadAnim.retFromPos,gunTargetPos,kr);
-      gun.quaternion.slerpQuaternions(loadAnim.retFromQuat,gunTargetQuat,kr);
-      var lGripPos=rigLocalPos(vrHands.left.grip.getWorldPosition(new THREE.Vector3()));
-      var lGripQuat=rigLocalQuat(vrHands.left.grip.getWorldQuaternion(new THREE.Quaternion()));
-      var lTargetQuat=lGripQuat.multiply(
-        new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12,Math.PI/2,0)));
-      leftHand.position.lerpVectors(loadAnim.leftFromPos,lGripPos,kr);
-      leftHand.quaternion.slerpQuaternions(loadAnim.leftFromQuat,lTargetQuat,kr);
-    }
-    if(loadAnim.returnT>=1)finishLoadAnimReturn();
-  }
+  if(Math.floor(loadProgress*4)>Math.floor(before*4)&&loadProgress<1)
+    pulseController(0.4,35);
+  setBandProgress(loadProgress);
+  if(loadProgress>=0.985)finishBandLoad();
 }
 function updatePlayer(dt){
   var vr=state.inVR?pollVR(dt):null;window.__lastVR=vr;
@@ -7710,7 +7856,28 @@ function updatePlayer(dt){
       "It pushes and rocks you and burns breath. Squeeze the left grip near rock/structure to anchor, or fin across it.":
       "It pushes and rocks you and burns breath. Hold G near rock/structure to anchor, or fin across it.",
       "Strong current — grab rock");
+  var prevRigPos=rig.position.clone();
   rig.position.addScaledVector(player.vel,dt);
+  /* solid collision: body sphere slides along rock/coral/wreck/rig/
+     pilings/terrain; cave + wreck interiors stay enterable */
+  if(state.phase!=="surface"){
+    var bodyPos=rig.position.clone();bodyPos.y-=0.25;
+    var prevBody=prevRigPos.clone();prevBody.y-=0.25;
+    if(resolveSolidCollision(bodyPos,0.38,player.vel,prevBody)){
+      rig.position.x=bodyPos.x;rig.position.z=bodyPos.z;
+      rig.position.y=bodyPos.y+0.25;
+    }
+    /* held gun bumping structure pushes you back instead of clipping */
+    if(gunState.held){
+      var tipW=new THREE.Vector3();gunTip.getWorldPosition(tipW);
+      var tipPrev=tipW.clone();
+      if(resolveSolidCollision(tipW,0.05,null,tipPrev)){
+        var corr=tipW.sub(tipPrev);
+        if(corr.length()>0.25)corr.setLength(0.25);
+        rig.position.add(corr);
+      }
+    }
+  }
   /* anchored: no positional pin — the arm spring + drag above move
      the body, so pull/push/drag and release-glide keep real inertia */
   /* bounds + floor */
@@ -7758,8 +7925,8 @@ function updatePlayer(dt){
     else state.ear=clamp(state.ear-dt*0.05,0,1);
     if(state.ear>0.6&&(!hintCooldown.ears||elapsed-hintCooldown.ears>5)){
       hintCooldown.ears=elapsed;
-      hint("ears","Ear squeeze — equalize",state.inVR?"Click the left stick to equalize. Do it early and often on the way down.":
-        "Press E to equalize. Do it early and often on the way down.","Equalize — left stick click / E");
+      hint("ears","Ear squeeze — equalize",state.inVR?"Press A to equalize. Do it early and often on the way down.":
+        "Press E to equalize. Do it early and often on the way down.","Equalize — A / E");
     }
     if(state.ear>=1){state.ear=0.55;state.phase="surfacing";
       toast("Barotrauma — forced ascent","Equalize early and often on the drop.");}
