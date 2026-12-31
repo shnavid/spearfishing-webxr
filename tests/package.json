@@ -1,0 +1,1 @@
+{"description":"IWER Quest 3 emulation tests for Spearo: Blue Water WebXR. Test-only: never shipped to the headset.","devDependencies":{"esbuild":"0.28.2","iwer":"2.10.0","playwright":"1.66.1"},"name":"spearo-iwer-tests","private":true,"scripts":{"install-browser":"playwright install chromium","test":"node run.mjs"},"type":"module"}

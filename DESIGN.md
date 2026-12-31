@@ -101,10 +101,60 @@ Owner feedback, all addressed in this pass:
    readout (it is already on screen at the periphery).
 6. **Arms removed, hands improved** (see Hands above).
 
+## 2026-12-31 — IWER Quest 3 emulation tests + playtest fixes
+
+Owner asked how the Quest version can be verified without the
+headset, since desktop checks kept passing while VR bugs shipped.
+Answer: Meta's IWER emulates a Quest 3 in headless Chromium.
+Suite lives in `tests/` (see README QA), injected test-only, run
+before every publish. First runs caught real bugs desktop never
+saw:
+
+- **Controller slot closure bug (the swapped-hands root cause):**
+  `var ctrl/grip` shared across the slot loop, so every `connected`
+  handler wrote its source onto the last slot; hand mapping depended
+  on event order and inverted/lost hands after controllers slept
+  and woke in swapped order. Fixed by capturing per slot, deriving
+  mapping from per-slot connected records verified against the live
+  session (slot i is NOT `inputSources[i]` — three.js assigns first
+  free slot by arrival), never clearing records mid-transition.
+  Regression test disconnects both controllers and reconnects right
+  first.
+- **Watch dial upside down** on the left wrist (numbers inverted as
+  if right hand): face basis rebuilt so text-up points toward the
+  fingers, normal off the back of the hand.
+- **Presenting-size warnings:** dynamic resolution tried to resize
+  while presenting (three.js warns/ignores); framebuffer scale now
+  fixed at session start, small under software GL for emulation.
+- **Fish stationary/sideways + instant flip-to-face:** cruise floor
+  raised (slow species visibly travel; only true resters capped),
+  velocity direction turn-rate limited, heading true angular-rate
+  cap (exponential slerp snapped when error was large), curiosity
+  inspection is a continuous tangential orbit instead of a
+  teleporting target across the diver.
+- **Zero fish landed:** tear-out model far too harsh — tension
+  always climbed to line-snap while reeling. Solid zones now hold
+  mechanically (flopper through-and-open), tension equilibrates
+  against fish power/tangle, snap needs sustained max tension,
+  tear-out is mainly soft tissue/gut/tail. Core hits land reliably.
+- **Big black eye dots:** separate eye spheres were 6% of body
+  length, flat black, doubling the painted eye. Now 3.2%, flattened,
+  clearcoat gloss, seated flush in the texture socket. No kill-spot
+  markers were ever rendered.
+- **Shaft range felt like a few metres:** drag cut to real band-gun
+  numbers (reef 110: ~19 m/s at 4 m, ~16.5 at 6 m, travel 20 m+),
+  shaft/streak more visible in flight.
+- **Post-shot spooking:** tear-out wounded fish bolts/holes up with
+  long spook memory; gunshot/hit/blood/struggle scatter neighbours
+  and leave lasting wariness (no curiosity inspection, wider spook
+  bubble) instead of everyone calming in two seconds.
+
 ## Standing rules for future passes
 
 - Keep comments/docs accurate as code changes; record owner verdicts
   here chronologically.
+- Run the IWER suite (`cd tests && npm test`) before every publish;
+  fix failures in the same pass or report blockers honestly.
 - Sync every accepted build to GitHub Pages and verify it is serving
   the new build; the Muse share link can lag.
 - In-headset checks are the owner's; report simulated verification as

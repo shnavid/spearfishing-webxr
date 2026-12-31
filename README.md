@@ -93,9 +93,13 @@ and in DESIGN.md. The expensive ones:
 
 ## Tuning constants worth knowing
 
-- Shaft ballistics `shaftStep()`: quadratic drag `0.105 + 0.0016·lineOut`
-  per metre, net gravity 8.6 m/s² reduced by planing while fast;
-  line tension past `gear.line` metres. Aim guide integrates the same.
+- Shaft ballistics `shaftStep()`: quadratic drag `0.062 + 0.0011·lineOut`
+  per metre (v ≈ v0·e^-0.062x), net gravity 8.6 m/s² reduced by planing
+  while fast; line tension past `gear.line` metres. Aim guide integrates
+  the same. Measured in the IWER suite: reef 110 (v0 24 m/s) 18.3 m/s
+  at 4 m, 15.6 at 6 m, travel 30 m on the line — effective range
+  4–6 m. Bluewater 140 (32 m/s) holds ≈22 m/s at 6 m. Pole spear
+  (16 m/s) is a 2–3 m tool.
 - Fish startle `scareFish()`: neural delay ~0.09–0.40 s by size/wariness,
   `fleeRampRate()` + acceleration caps in `updateFish()` — no teleports.
 - Breath: `SETTINGS.breathSec` (default 90) scaled by exertion/depth.
@@ -103,11 +107,52 @@ and in DESIGN.md. The expensive ones:
 
 ## QA
 
+### IWER Quest 3 emulation tests — run before every publish
+
+Desktop verification kept missing VR-only bugs (hand slots, reload
+gesture, duck dive), so the game has an automated emulated-headset
+suite in `tests/`: headless Chromium + Meta's IWER
+(`metaQuest3` profile, `forceInstall`, `stereoEnabled`), injected
+test-only via Playwright `addInitScript` — the emulator never loads
+in production or on a real headset (a static test asserts
+`index.html` contains no IWER code).
+
+```sh
+cd tests
+npm install
+npm run install-browser   # Playwright Chromium (once)
+npm test                  # ~10-15 min under SwiftShader
+```
+
+`CHROME_PATH=/path/to/chrome npm test` uses a system Chromium
+instead; `HEADFUL=1` watches it run. Results print per test;
+eye-view screenshots and `results.json` land in `tests/artifacts/`
+(gitignored).
+
+Coverage: enter VR/stereo/controls panel, both hands tracking
+independently (left never on gun, watch upright on left wrist),
+controllers sleeping/waking in swapped order (hands must not
+invert), right-grip gun draw, float vs duck dive (look-down +
+left-stick-down only), strafe/turn/lift/equalize, fish head-first
+cruise + turn-rate-limited approach (no flip-to-face), eye size,
+notices off the aim point, shaft ballistics numbers, auto-reload,
+manual reload gesture (left to tip, grip, pull to chest), solid
+core hit lands, soft hit tears out and spooks wounded + neighbours,
+menu/pause, hand-tracking mode switch, exit dive.
+
+Headless SwiftShader renders ~1 fps, so between real rendered
+frames (session, poses, button events, screenshots) the suite
+advances game time with `__spearo.step(dt, n)`, which runs the same
+systems `animate()` runs in the same order. Input still comes from
+the live emulated session. What it cannot judge: comfort, real
+tracking feel, Quest frame rate, in-headset looks — those remain
+the owner's playtest verdicts. Simulated green ≠ headset verdict.
+
 - Photo views: `?view=fish|newfish|newfish_top|wildlife|gun|hands|
   watch|surface|waterline|bands|blood|kelp|cave|bridge|mangrove|
   artificial|reefflat|wreck|night|attract|knife|rocks`.
 - Probe API: `window.__spearo` exposes fishList, wildlife, shot, state,
   fire, scareFish, updateFish/updateShot/updateTargeting, legality,
-  classifyHit, etc. for automated playtests.
+  classifyHit, step, etc. for automated playtests.
 - In-headset verdicts are the owner's; simulated checks do not replace
   them.
