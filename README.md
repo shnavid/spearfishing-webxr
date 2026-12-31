@@ -97,3 +97,21 @@ Seabed/reef/teak PBR: Poly Haven CC0.
 - **Fish textures**: every flank sheet QA'd; barracuda, grouper, parrotfish,
   mutton snapper, wahoo, calico, French grunt and mangrove snapper
   regenerated as clean lateral renders; hogfish stray fin removed.
+
+## Latest: shot placement + wildlife
+- **Hit zones**: brain sphere behind/above the eye and anterior spine
+  stone the fish (rigid flex, colour flash, quiver, limp roll/sink, +50%
+  pay bonus; shallow spine hits can revive). Mid-spine paralysis, core
+  above the lateral line (best hold), gill/heart bleed-out, soft-tissue
+  tear-out with wound shredding, escaped wounded fish, dropped sinking
+  shaft on slack line (reel to recover), peduncle bony-wrist hold,
+  penetration/angle gating, grouper skull deflection, tuna pass-through
+  gate, soft-flesh species tear fast.
+- **Wildlife mode** (pre-game selectable): guaranteed porpoising dolphins
+  with echolocation clicks, orca pod with calf, humpback whale, reef
+  shark; rare/natural on pelagic spots otherwise. Shooting a whale/orca/
+  big shark drags you and rips the gun away unless you let go instantly,
+  plus heavy fine. Shark depredation: threat display, then snatch —
+  lose the fish and possibly the spear.
+- **Individual variation**: 3 tint variants per species plus per-fish
+  tint/roughness/fin colour, juvenile vs adult proportions/coloration.
