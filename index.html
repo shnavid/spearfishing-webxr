@@ -7461,7 +7461,7 @@ function updateBandLoading(dt,vr){
   }
 }
 function updatePlayer(dt){
-  var vr=state.inVR?pollVR(dt):null;
+  var vr=state.inVR?pollVR(dt):null;window.__lastVR=vr;
   if(vrPaused){placeVRPanels();return} /* breath, fish and shot frozen */
   var move={x:0,y:0,z:0};
   var breatheHeld=false;
@@ -7867,7 +7867,7 @@ function animate(){
         camera.position.y=EYE_SURFACE;camOffset.position.y=0;
         state.depth=Math.max(0,-rig.position.y);
       }
-      updateVRHands(dt,vr); /* hands/watch visible, forward-zone constrained */
+      updateVRHands(dt,window.__lastVR); /* hands/watch visible, forward-zone constrained */
       if(!vrPaused){
         refreshCurrent();
         updateFish(dt);
