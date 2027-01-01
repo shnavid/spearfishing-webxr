@@ -656,9 +656,9 @@ function syncSettings(){
     noBlackout:!SETTINGS.blackout};
 }
 var GEARS=[
- {id:"pole",name:"Pole spear",sub:"Short range, fast reload",range:4.5,speed:16,reload:0.7,scale:0.8,band:0x334155,line:8},
- {id:"reef110",name:"Teak reef gun 110",sub:"The all-rounder",range:7.5,speed:24,reload:1.6,scale:1,band:0x1d4ed8,line:24},
- {id:"blue140",name:"Bluewater gun 140",sub:"Long range, heavy shaft",range:11,speed:32,reload:2.6,scale:1.28,band:0xb91c1c,line:34}
+ {id:"pole",name:"Pole spear",sub:"Short range, fast reload",range:5,speed:18,reload:0.7,scale:0.8,band:0x334155,line:8},
+ {id:"reef110",name:"Teak reef gun 110",sub:"The all-rounder",range:8.5,speed:30,reload:1.6,scale:1,band:0x1d4ed8,line:24},
+ {id:"blue140",name:"Bluewater gun 140",sub:"Long range, heavy shaft",range:12.5,speed:37,reload:2.6,scale:1.28,band:0xb91c1c,line:34}
 ];
 /* Behavior parameters from spearfishing research (design estimates):
    burst = relative speed (wahoo 1.0), spook = flight distance m from a
@@ -1423,7 +1423,7 @@ var domeMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:f
     "uniform vec3 sunDir;uniform float uNight;"+
     "void main(){float h=vW.y;float sd=max(dot(vW,sunDir),0.0);"+
     /* underwater */
-    "vec3 c=h>0.0?mix(mid,top,pow(h,0.5)):mix(mid,bot,pow(clamp(-h*1.7,0.0,1.0),0.65));"+
+    "vec3 c=h>0.0?mix(mid,top,pow(h,0.5)):mix(mid,bot,pow(clamp(-h*0.85,0.0,1.0),0.8));"+
     "float snell=pow(clamp(h,0.0,1.0),5.0);c+=vec3(0.38,0.66,0.72)*snell*(1.0-uNight*0.92);"+
     "c+=vec3(1.0,0.95,0.80)*pow(sd,420.0)*2.6*(1.0-uNight);"+      /* sun disc through Snell window */
     "c+=vec3(0.85,0.92,0.88)*pow(sd,36.0)*0.55*(1.0-uNight);"+     /* inner glare halo */
@@ -1431,8 +1431,8 @@ var domeMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:f
     "float bands=sin(atan(vW.x,vW.z)*14.0+h*22.0)*0.012*(1.0-abs(h));c+=bands;"+
     /* above water: sky, sea horizon, sun glare */
     "vec3 sky=mix(vec3(0.82,0.93,0.95),vec3(0.16,0.46,0.78),pow(clamp(h,0.0,1.0),0.55));"+
-    "float cl=sin(vW.x*9.0+h*26.0)*sin(vW.z*7.0-h*18.0);"+
-    "sky+=vec3(0.10)*smoothstep(0.55,0.95,cl)*smoothstep(0.03,0.30,h);"+ /* soft cloud wisps */
+    "float cl=sin(vW.x*3.4+h*9.0)*sin(vW.z*2.7-h*6.0)+0.5*sin(vW.x*7.0-h*14.0);"+
+    "sky+=vec3(0.055)*smoothstep(0.45,1.25,cl)*smoothstep(0.03,0.30,h);"+ /* soft cloud wisps */
     "sky+=vec3(1.0,0.96,0.86)*pow(sd,700.0)*3.4;"+                  /* sun disc */
     "sky+=vec3(1.0,0.90,0.72)*pow(sd,90.0)*0.85;"+                  /* glare core */
     "sky+=vec3(0.95,0.88,0.74)*pow(sd,7.0)*0.30;"+                  /* glare wash */
@@ -1528,7 +1528,7 @@ function addCaustics(mat,strength){
       "#include <emissivemap_fragment>\n"+
       "float depthFade=clamp(1.0+vWp.y/30.0,0.06,1.0);"+
       "float upFace=0.22+0.78*clamp(vNw.y,0.0,1.0);"+
-      "float ca=caust(vWp.xz*0.5,uTime*0.55)*1.35;"+
+      "float ca=caust(vWp.xz*0.85,uTime*0.55)*0.8;"+
       "totalEmissiveRadiance+=vec3(0.62,0.88,0.92)*ca*uCaust*uCaustGlobal*depthFade*upFace;");
   };
   mat.customProgramCacheKey=function(){return "caustics"};
@@ -1673,13 +1673,13 @@ function layoutApron(){
     apronMesh.receiveShadow=false;scene.add(apronMesh);
   }
   var pos=apronMesh.geometry.attributes.position,colors=[];
-  var cSand=new THREE.Color(0.95,0.92,0.82),cDeep=new THREE.Color(0.16,0.38,0.46),
+  var cSand=new THREE.Color(0.70,0.72,0.64),cDeep=new THREE.Color(0.09,0.30,0.40),
       tmp=new THREE.Color();
   for(var i=0;i<pos.count;i++){
     var x=pos.getX(i),z=pos.getZ(i);
     pos.setY(i,terrainH(x,z)-0.06);
     var d=Math.hypot(x,z);
-    tmp.copy(cSand).lerp(cDeep,clamp((d-95)/150,0,1));
+    tmp.copy(cSand).lerp(cDeep,clamp((d-52)/85,0,1));
     var tint=currentHabitat.tint;
     colors.push(tmp.r*tint[0],tmp.g*tint[1],tmp.b*tint[2]);
   }
@@ -1801,11 +1801,11 @@ function rockGeoForm(kind,seed){
   geo.computeVertexNormals();return geo;
 }
 var graniteMat=addCaustics(new THREE.MeshStandardMaterial({map:graniteTex,
-  bumpMap:graniteTex,bumpScale:1.6,normalMap:reefNor,roughness:0.82,envMapIntensity:0.45}),0.26);
+  bumpMap:graniteTex,bumpScale:1.6,normalMap:reefNor,roughness:0.95,envMapIntensity:0.25}),0.26);
 var limestoneMat=addCaustics(new THREE.MeshStandardMaterial({map:limestoneTex,
   bumpMap:limestoneTex,bumpScale:2.0,normalMap:reefNor,roughness:0.94,envMapIntensity:0.38}),0.3);
 var coralRockMat=addCaustics(new THREE.MeshStandardMaterial({map:coralRockTex,
-  bumpMap:coralRockTex,bumpScale:2.4,normalMap:reefNor,roughness:0.9,envMapIntensity:0.42}),0.34);
+  bumpMap:coralRockTex,bumpScale:2.4,normalMap:reefNor,roughness:0.97,envMapIntensity:0.25}),0.34);
 (function(){
   var tints=[0xffffff,0xe8dcc8,0xcfe0c8,0xf0e2d0,0xd8e4e2].map(function(c){return new THREE.Color(c)});
   function tint(vi){return function(s,i){return tints[(i+vi)%tints.length]}}
@@ -1898,7 +1898,7 @@ var coralRockMat=addCaustics(new THREE.MeshStandardMaterial({map:coralRockTex,
     new THREE.Vector3(-0.04,1.0,-0.03),new THREE.Vector3(0.09,1.5,0.05)]);
   var geo=new THREE.TubeGeometry(curve,12,0.028,6);
   var mat=new THREE.MeshStandardMaterial({roughness:0.72,envMapIntensity:0.5});
-  var tints=[0x9a6ab8,0xc89858,0x8a5a9a,0xd8b878,0xb87a8a]
+  var tints=[0x84689a,0xb08d5e,0x775f88,0xbaa06e,0x9d7482]
     .map(function(c){return new THREE.Color(c)});
   var im=instanced(geo,mat,scatterReef(90,-0.03),
     function(){var s=rand(0.6,1.5);return[s,s*rand(0.8,1.4),s]},
@@ -1916,7 +1916,7 @@ var coralRockMat=addCaustics(new THREE.MeshStandardMaterial({map:coralRockTex,
   fanGeo.computeVertexNormals();
   var fanMat=new THREE.MeshStandardMaterial({map:fanTex,transparent:true,alphaTest:0.32,
     side:THREE.DoubleSide,roughness:0.68,envMapIntensity:0.5});
-  var tints=[0xffffff,0xffc8ec,0xd8c0ff,0xffd8b0].map(function(c){return new THREE.Color(c)});
+  var tints=[0xe8d8e2,0xd8b8cc,0xc4b4d4,0xe2cbb2].map(function(c){return new THREE.Color(c)});
   instanced(fanGeo,fanMat,scatterReef(56,-0.03),
     function(){var s=rand(0.65,1.7);return[s,s,s]},
     function(s,i){return tints[i%tints.length]},false,fanGroup);
@@ -1943,7 +1943,7 @@ var coralRockMat=addCaustics(new THREE.MeshStandardMaterial({map:coralRockTex,
   var spongeGeo=THREE.BufferGeometryUtils.mergeGeometries([tube,rim,throat]);
   var spongeMat=addCaustics(new THREE.MeshStandardMaterial({roughness:0.94,vertexColors:true,
     bumpMap:spongeBump,bumpScale:2.2,side:THREE.DoubleSide,envMapIntensity:0.35}),0.28);
-  var st=[0x8a5ab8,0xd8a828,0xc85a38,0x4a8ab8,0x9a4a7a]
+  var st=[0x7a5f96,0xbfa04a,0xa86850,0x5f8296,0x8a5f72]
     .map(function(c){return new THREE.Color(c)});
   instanced(spongeGeo,spongeMat,scatterReef(64,-0.04),
     function(){var s=rand(0.45,1.35);return[s,s*rand(0.75,1.7),s]},
@@ -2372,8 +2372,8 @@ var snow,snowPos;
   for(var i=0;i<N;i++){snowPos[i*3]=rand(-46,46);snowPos[i*3+1]=rand(-26,0);snowPos[i*3+2]=rand(-46,46)}
   var geo=new THREE.BufferGeometry();
   geo.setAttribute("position",new THREE.BufferAttribute(snowPos,3));
-  snow=new THREE.Points(geo,new THREE.PointsMaterial({size:0.075,map:spriteTex,transparent:true,
-    opacity:0.5,depthWrite:false,color:0xdff4f8,sizeAttenuation:true}));
+  snow=new THREE.Points(geo,new THREE.PointsMaterial({size:0.045,map:spriteTex,transparent:true,
+    opacity:0.34,depthWrite:false,color:0xdff4f8,sizeAttenuation:true}));
   snow.frustumCulled=false;scene.add(snow);
 })();
 /* bubbles: fresnel-rimmed spheres that catch the env light */
@@ -2525,9 +2525,19 @@ var boat=new THREE.Group();scene.add(boat);
   var console1=new THREE.Mesh(new THREE.BoxGeometry(0.9,1.0,1.1),
     new THREE.MeshStandardMaterial({color:0xe8edef,roughness:0.4}));
   console1.position.set(0.4,1.35,0);boat.add(console1);
-  var motor=new THREE.Mesh(new THREE.BoxGeometry(0.5,1.15,0.62),
-    new THREE.MeshStandardMaterial({color:0x22282e,roughness:0.5}));
-  motor.position.set(-3.75,0.75,0);boat.add(motor);
+  var shield=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.62,1.05),
+    new THREE.MeshStandardMaterial({color:0x16303c,roughness:0.15,metalness:0.3,envMapIntensity:1.2}));
+  shield.position.set(0.82,1.95,0);shield.rotation.z=-0.32;boat.add(shield);
+  var ttop=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.09,1.5),
+    new THREE.MeshStandardMaterial({color:0xe8edef,roughness:0.45}));
+  ttop.position.set(0.15,2.72,0);boat.add(ttop);
+  [-0.62,0.62].forEach(function(z){
+    var leg=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,1.0,8),
+      new THREE.MeshStandardMaterial({color:0x9aa4ac,roughness:0.35,metalness:0.8}));
+    leg.position.set(-0.55,2.25,z);boat.add(leg);});
+  var motor=new THREE.Mesh(new THREE.SphereGeometry(0.42,14,11),
+    new THREE.MeshStandardMaterial({color:0x22282e,roughness:0.42,envMapIntensity:0.8}));
+  motor.scale.set(0.75,1.45,0.78);motor.position.set(-3.78,0.85,0);boat.add(motor);
   boat.position.set(10,-0.10,26);boat.rotation.y=0.7;
 })();
 var floatBall=new THREE.Mesh(new THREE.SphereGeometry(0.34,20,14),
@@ -2569,6 +2579,7 @@ var propGroups={};
   bow.position.set(9,terrainH(9,-14)+1.6,-14);bow.rotation.z=-1.25;wreck.add(bow);
   var mast=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.13,11,8),rust);
   mast.position.set(-3,terrainH(-3,-14)+5,-14);mast.rotation.z=0.28;wreck.add(mast);
+  wreck.userData.groundY=terrainH(-1,-14);wreck.userData.anchor=[-1,-14];
   scene.add(wreck);propGroups.wreck=wreck;
   /* enterable cave: a swim-through cavern you can actually get into —
      two mouths, a curved interior tube, stalactites, resident fish.
@@ -2665,6 +2676,7 @@ var propGroups={};
       artificial.add(slot);
     }
   });
+  artificial.userData.groundY=terrainH(0,-16);artificial.userData.anchor=[0,-16];
   scene.add(artificial);propGroups.artificial=artificial;
   /* mangrove edge: arched prop roots from the surface into tannin shallows */
   var mangrove=new THREE.Group();
@@ -2773,16 +2785,18 @@ function insideCaveFactor(pos){
 var MPA={x:-20,z:8,r:11};
 var mpaGroup=new THREE.Group();scene.add(mpaGroup);
 (function(){
+  var buoyMat=new THREE.MeshStandardMaterial({color:0xe8a812,roughness:0.55,
+    emissive:0x332200,emissiveIntensity:0.5});
   for(var i=0;i<8;i++){
-    var a=i/8*Math.PI*2;
-    var buoy=new THREE.Mesh(new THREE.SphereGeometry(0.3,14,10),
-      new THREE.MeshStandardMaterial({color:0xf2c21c,roughness:0.5,emissive:0x443300,emissiveIntensity:0.7}));
-    buoy.position.set(MPA.x+Math.cos(a)*MPA.r,0.06,MPA.z+Math.sin(a)*MPA.r);
-    buoy.scale.y=0.8;mpaGroup.add(buoy);
+    var a=i/8*Math.PI*2,buoy=new THREE.Group();
+    var can=new THREE.Mesh(new THREE.CylinderGeometry(0.27,0.31,0.62,14),buoyMat);
+    can.position.y=0.02;buoy.add(can);
+    var cap=new THREE.Mesh(new THREE.CylinderGeometry(0.29,0.29,0.09,14),
+      new THREE.MeshStandardMaterial({color:0x333a40,roughness:0.6}));
+    cap.position.y=0.36;buoy.add(cap);
+    buoy.position.set(MPA.x+Math.cos(a)*MPA.r,0,MPA.z+Math.sin(a)*MPA.r);
+    mpaGroup.add(buoy);
   }
-  var ring=new THREE.Mesh(new THREE.RingGeometry(MPA.r-0.25,MPA.r,48),
-    new THREE.MeshBasicMaterial({color:0xf2c21c,transparent:true,opacity:0.35,side:THREE.DoubleSide}));
-  ring.rotation.x=-Math.PI/2;ring.position.set(MPA.x,-0.4,MPA.z);mpaGroup.add(ring);
 })();
 /* torch */
 var torch=new THREE.SpotLight(0xfff3d0,0,26,0.42,0.45,1.1);
@@ -3808,9 +3822,9 @@ function swimStyleFor(id){
   out.name=def.style;
   return out;
 }
-var HEIGHT_PTS=[[0,0.15],[0.07,0.3],[0.18,0.55],[0.34,0.8],[0.52,0.97],[0.68,1],
-  [0.8,0.92],[0.9,0.72],[0.97,0.42],[1,0.15]];
-var WIDTH_PTS=[[0,0.2],[0.1,0.36],[0.3,0.64],[0.55,0.87],[0.72,0.94],[0.85,0.84],
+var HEIGHT_PTS=[[0,0.10],[0.07,0.19],[0.18,0.40],[0.34,0.70],[0.52,0.93],[0.68,1],
+  [0.8,0.94],[0.9,0.74],[0.97,0.44],[1,0.16]];
+var WIDTH_PTS=[[0,0.14],[0.1,0.26],[0.3,0.55],[0.55,0.85],[0.72,0.94],[0.85,0.84],
   [0.95,0.56],[1,0.3]];
 function profileAt(pts,t){
   for(var i=1;i<pts.length;i++){
@@ -3916,7 +3930,7 @@ function finsGeo(type){
   }
   function topY(x){return fishHeightAt(type,x+0.5)/2}
   function botY(x){return -fishHeightAt(type,x+0.5)/2}
-  var dh=T.depth*0.21; /* low swept dorsal, not a sail */
+  var dh=T.depth*0.27; /* low swept dorsal, not a sail */
   /* dorsal fin following the back */
   parts.push(tagFin(shapeGeo([
     [-0.36,topY(-0.36)-0.015],
@@ -4860,8 +4874,9 @@ var bandProgressShown=1;
 var controlsVisible=false,vrPaused=false;
 /* Lofted organic form: superellipse cross-sections along +X.
    sections: [x, halfWidth(z), top(+y), bottom(-y mag), zCentre, yCentre]
-   UV u along length, v around (v=1 top, 0 bottom, .5 flanks) so wood
-   laminate / camo land correctly. Optional two-material split:
+   UV u along length (uScale = texture repeats per metre), v around
+   the circumference (v=0 top, .25 +z flank, .5 bottom, .75 -z flank)
+   with a duplicated seam vertex. Optional two-material split:
    faces with sin(angle) > splitY get material 0, else material 1. */
 function loftGeo(sections,radial,splitY,uScale){
   radial=radial||22;
@@ -4870,33 +4885,37 @@ function loftGeo(sections,radial,splitY,uScale){
   sections.forEach(function(sec){
     var x=sec[0],hw=sec[1],top=sec[2],bot=sec[3],
       zc=sec[4]||0,yc=sec[5]||0;
-    for(var si=0;si<radial;si++){
+    for(var si=0;si<=radial;si++){
       var a=si/radial*Math.PI*2,cy=Math.cos(a),sz=Math.sin(a);
       /* a=0 at top (+y), a=pi/2 at +z flank */
       var y=yc+(cy>=0?top:-bot)*Math.sign(cy)*Math.pow(Math.abs(cy),0.78);
       var z=zc+hw*Math.sign(sz)*Math.pow(Math.abs(sz),0.72);
       positions.push(x,y,z);
-      uvs.push((x-x0)/Math.max(0.001,x1-x0)*(uScale||1),0.5+cy*0.5);
+      uvs.push((x-x0)*(uScale||1),si/radial);
     }
   });
+  var stride=radial+1;
   for(var r=0;r<sections.length-1;r++)for(var s2=0;s2<radial;s2++){
-    var a0=r*radial+s2,b0=r*radial+(s2+1)%radial,
-      c0=(r+1)*radial+s2,d0=(r+1)*radial+(s2+1)%radial;
-    /* outward winding for +X loft with a from top toward +z */
-    var midSin=Math.sin((s2+0.5)/radial*Math.PI*2);
+    var a0=r*stride+s2,b0=r*stride+s2+1,
+      c0=(r+1)*stride+s2,d0=(r+1)*stride+s2+1;
+    /* outward winding for +X loft with a from top toward +z:
+       (a0,b0,c0) normal = (+z)x(+x) = +y at the top. The old
+       (a0,c0,b0) order faced INWARD — near side culled, far-side
+       interior visible (hands showed grip material on the back,
+       gun stock inside-out; screenshot QA 2027-01-01) */
     var topness=Math.cos((s2+0.5)/radial*Math.PI*2);
     var arr=(splitY===undefined||topness>splitY)?idxA:idxB;
-    arr.push(a0,c0,b0,b0,c0,d0);
+    arr.push(a0,b0,c0,b0,d0,c0);
   }
   /* end caps */
   function cap(sec,flip){
     var ci=positions.length/3;
     positions.push(sec[0],sec[5]||0,sec[4]||0);
-    uvs.push(flip?1:0,0.5);
-    var base=flip?(sections.length-1)*radial:0;
+    uvs.push((sec[0]-x0)*(uScale||1),0.5);
+    var base=flip?(sections.length-1)*stride:0;
     for(var s3=0;s3<radial;s3++){
-      if(flip)idxA.push(ci,base+s3,base+(s3+1)%radial);
-      else idxA.push(ci,base+(s3+1)%radial,base+s3);
+      if(flip)idxA.push(ci,base+s3,base+s3+1);
+      else idxA.push(ci,base+s3+1,base+s3);
     }
   }
   cap(sections[0],false);cap(sections[sections.length-1],true);
@@ -4914,7 +4933,7 @@ function loftGeo(sections,radial,splitY,uScale){
 (function buildGun(){
   var wood=new THREE.MeshPhysicalMaterial({map:gunTeakTex,normalMap:teakNor,
     normalScale:new THREE.Vector2(0.18,0.18),roughness:0.44,
-    color:0xe8d8c4,clearcoat:0.8,clearcoatRoughness:0.26,envMapIntensity:1.1});
+    color:0xc9b096,clearcoat:0.55,clearcoatRoughness:0.26,envMapIntensity:1.1});
   var walnut=new THREE.MeshPhysicalMaterial({map:gunTeakTex,color:0x7a4e2a,
     roughness:0.5,clearcoat:0.55,clearcoatRoughness:0.32,envMapIntensity:0.9});
   var carbon=new THREE.MeshPhysicalMaterial({map:gunCarbonTex,bumpMap:gunCarbonTex,
@@ -4945,7 +4964,7 @@ function loftGeo(sections,radial,splitY,uScale){
     [-0.20,0.020,0.041,0.049],[-0.05,0.0195,0.039,0.044],
     [0.15,0.018,0.037,0.039],[0.35,0.016,0.034,0.032],
     [0.55,0.014,0.031,0.025],[0.68,0.012,0.028,0.018],
-    [0.735,0.010,0.023,0.012]],26),wood);
+    [0.735,0.010,0.023,0.012]],26,undefined,0.85),wood);
   stock.castShadow=true;gun.add(stock);
   /* carbon inlay line following the flank taper + stock pins */
   [-1,1].forEach(function(side){
@@ -5060,8 +5079,8 @@ function loftGeo(sections,radial,splitY,uScale){
   [-1,1].forEach(function(side){
     var panel=new THREE.Mesh(new THREE.ExtrudeGeometry(gripShape,
       {depth:0.002,bevelEnabled:true,bevelThickness:0.002,
-       bevelSize:0.002,bevelSegments:1,curveSegments:10}),walnut);
-    panel.scale.set(0.82,0.86,1);
+       bevelSize:0.002,bevelSegments:1,curveSegments:10}),rubber);
+    panel.scale.set(0.78,0.84,1);
     panel.position.set(-0.198,-0.048,side*0.0245);
     panel.rotation.z=0.10;gun.add(panel);
   });
@@ -5084,7 +5103,7 @@ function loftGeo(sections,radial,splitY,uScale){
     new THREE.MeshStandardMaterial({color:0xb91c1c,roughness:0.45,envMapIntensity:0.7}));
   safety.rotation.x=Math.PI/2;safety.position.set(-0.205,-0.030,0);gun.add(safety);
   /* reel: vented carbon plates, wound line, drag knob, crank, mount */
-  var reel=new THREE.Group();reel.position.set(0.17,-0.102,0);
+  var reel=new THREE.Group();reel.position.set(0.17,-0.090,0);reel.scale.setScalar(0.78);
   var spool=new THREE.Mesh(new THREE.CylinderGeometry(0.041,0.041,0.038,26),
     new THREE.MeshStandardMaterial({map:reelLineTex,roughness:0.75,envMapIntensity:0.4}));
   spool.rotation.x=Math.PI/2;reel.add(spool);
@@ -5139,10 +5158,11 @@ function makeHand(mirror){
   var side=mirror?-1:1;
   var camo=new THREE.MeshPhysicalMaterial({map:gloveCamoTex,bumpMap:gloveCamoTex,
     bumpScale:0.04,roughness:0.55,clearcoat:0.42,clearcoatRoughness:0.45,
-    emissive:0x232b18,emissiveIntensity:0.85,envMapIntensity:1.1});
+    color:0xe6eed8,emissive:0xc2cdb0,emissiveMap:gloveCamoTex,emissiveIntensity:0.38,
+    envMapIntensity:1.1});
   var grip=new THREE.MeshPhysicalMaterial({map:gloveGripTex,bumpMap:gloveGripTex,
     bumpScale:0.06,roughness:0.78,clearcoat:0.22,clearcoatRoughness:0.6,
-    envMapIntensity:0.45});
+    emissive:0x2c3134,emissiveIntensity:0.55,envMapIntensity:0.45});
   var dark=new THREE.MeshPhysicalMaterial({color:0x1a2126,roughness:0.66,
     clearcoat:0.3,clearcoatRoughness:0.55,envMapIntensity:0.5});
   var seamMat=new THREE.MeshStandardMaterial({color:0x222e26,roughness:0.85});
@@ -5154,7 +5174,7 @@ function makeHand(mirror){
     [0.015,0.041,0.0115,0.013,side*0.001],
     [0.040,0.042,0.0105,0.0115,0],
     [0.056,0.040,0.009,0.0095,0],
-    [0.065,0.033,0.006,0.006,0]],26,-0.18,3.6),[camo,grip]);
+    [0.065,0.033,0.006,0.006,0]],26,-0.18,9),[camo,grip]);
   palm.castShadow=true;hand.add(palm);
   /* thenar (thumb) + hypothenar mounds on the palm */
   function mound(x,y,z,sx,sy,sz,rz){
@@ -5173,7 +5193,7 @@ function makeHand(mirror){
       [len+0.001,r1*0.96,r1*0.88,r1*0.84]];
     if(tip)secs.push([len+0.007,r1*0.62,r1*0.55,r1*0.55],
       [len+0.011,r1*0.28,r1*0.26,r1*0.26]);
-    var mesh=new THREE.Mesh(loftGeo(secs,18,-0.25,2.6),[camo,grip]);
+    var mesh=new THREE.Mesh(loftGeo(secs,18,-0.25,20),[camo,grip]);
     mesh.castShadow=true;return mesh;
   }
   function makeDigit(basePos,lengths,radii,baseQuat){
@@ -5201,40 +5221,35 @@ function makeHand(mirror){
   /* index..pinky: lengths/radii anatomical, index nearest thumb,
      knuckle arc (middle furthest, pinky back and lower) */
   var fingerSpec=[
-    {len:[0.040,0.026,0.021],r:[0.0086,0.0080,0.0072],x:0.052,y:-0.002},
-    {len:[0.044,0.030,0.022],r:[0.0089,0.0083,0.0075],x:0.058,y:-0.001},
-    {len:[0.042,0.028,0.021],r:[0.0086,0.0080,0.0072],x:0.054,y:-0.002},
-    {len:[0.032,0.020,0.017],r:[0.0073,0.0067,0.0060],x:0.043,y:-0.005}];
+    {len:[0.038,0.024,0.019],r:[0.0096,0.0089,0.0080],x:0.052,y:-0.002},
+    {len:[0.042,0.028,0.020],r:[0.0099,0.0092,0.0083],x:0.058,y:-0.001},
+    {len:[0.040,0.026,0.019],r:[0.0096,0.0089,0.0080],x:0.054,y:-0.002},
+    {len:[0.030,0.019,0.016],r:[0.0081,0.0075,0.0067],x:0.043,y:-0.005}];
   var fingers=[];
   fingerSpec.forEach(function(spec,i){
     var z=(1.5-i)*0.0198*side;
     var joints=makeDigit(new THREE.Vector3(spec.x,spec.y,z),
       spec.len,spec.r,null);
     fingers.push(joints);
-    /* knuckle pad on the glove back, subtle */
-    var pad=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),camo);
-    pad.scale.set(0.013,0.0038,0.0088);
-    pad.position.set(spec.x+0.004,0.0095,z);hand.add(pad);
-    /* metacarpal ridge toward the wrist */
-    var ridge=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),camo);
-    ridge.scale.set(0.026,0.0032,0.0062);
-    ridge.position.set(spec.x-0.026,0.0105,z*0.92);hand.add(ridge);
+    /* knuckle pad on the glove back, subtle and flush — raised
+       metacarpal ridges here read as yellow skeletal stripes in
+       screenshot QA, so the back stays a clean camo surface */
   });
   /* opposed thumb: base at the thenar mound, angled forward and
      across the palm, two long phalanges + metacarpal */
-  var thumbDir=new THREE.Vector3(0.74,-0.30,-side*0.34).normalize();
+  var thumbDir=new THREE.Vector3(0.78,-0.14,-side*0.30).normalize();
   var thumbQuat=new THREE.Quaternion().setFromUnitVectors(
     new THREE.Vector3(1,0,0),thumbDir);
   var thumbJoints=makeDigit(
     new THREE.Vector3(-0.030,-0.010,side*0.034),
-    [0.034,0.028,0.024],[0.0108,0.0100,0.0090],thumbQuat);
+    [0.033,0.027,0.022],[0.0118,0.0109,0.0098],thumbQuat);
   hand.userData.fingers=fingers;
   hand.userData.thumbJoints=thumbJoints;
   hand.userData.side=side;
   /* glove cuff ending at the wrist — nothing beyond it */
   var cuff=new THREE.Mesh(loftGeo([
     [-0.118,0.031,0.017,0.017],[-0.098,0.030,0.016,0.016],
-    [-0.078,0.028,0.014,0.014],[-0.064,0.027,0.012,0.012]],24,-0.2,2),
+    [-0.078,0.028,0.014,0.014],[-0.064,0.027,0.012,0.012]],24,-0.2,9),
     [camo,grip]);
   cuff.castShadow=true;hand.add(cuff);
   var cuffBand=new THREE.Mesh(new THREE.TorusGeometry(0.030,0.0045,8,28),dark);
@@ -5514,7 +5529,7 @@ function applyGearVisual(){
   gunParts.bands.forEach(function(b){
     b.material.color.setHex(state.gear.band);
     /* latex, not neon: pull saturation/lightness down from the gear swatch */
-    b.material.color.offsetHSL(0,-0.52,-0.23);
+    b.material.color.offsetHSL(0,-0.68,-0.30);
   });
 }
 /* wishbone (band grab point) in gun space for a load progress 0..1:
@@ -5735,15 +5750,21 @@ aimLine.visible=false;aimLine.frustumCulled=false;aimLine.renderOrder=8;scene.ad
    inside effective range, then arcs down, tip dropping, until it
    rests on the floor or hangs on the end of the line. It never
    vanishes mid-flight. */
-/* Shaft ballistics, tuned to real band-gun numbers (owner: range
-   felt like a few metres). Quadratic hydrodynamic drag on a 7 mm
-   shaft + shooting-line drag: v(x) ≈ v0·exp(-0.062x). Reef 110
-   (v0 24 m/s): ~19 m/s at 4 m, ~16.5 at 6 m, ~13 at 10 m, drop
-   <10 cm at 4 m — effective range 4-6 m, shaft travels 20 m+ on
-   the line before hanging/sinking. Bluewater 140 (32 m/s) holds
-   ~22 m/s at 6 m. Pole spear (16 m/s) is a 2-3 m tool. Gravity is
-   net steel-in-water, mostly cancelled by planing while fast, so
-   the arc bends down as the shaft slows — it never just dies. */
+/* Shaft ballistics vs real band-gun data (owner 2027-01-01: speed/
+   distance still felt short — he was right). Published numbers:
+   Beuchat catalogue lists single-18mm guns at 28-31 m/s shaft speed
+   and twin-16mm 105/115 at 40/42 m/s (idealised); Demka tank tests
+   (10,000 fps) peak ~25 m/s on a smaller setup, energy peaking ~0.6 m
+   out then decaying; Andre 110 twin-5/8" effective range 17.5 ft
+   (5.3 m), Evolve roller 110 6-6.5 m from the tip. The old model
+   (reef v0 24, drag 0.062) gave 18.6 m/s at 4 m, 16.2 at 6 m — a
+   single-band gun's numbers on a twin-band 110. Now: reef 110 twin
+   16mm v0 30, drag 0.050+0.0009/line-m -> 27.1/24.4/21.9/19.5 m/s at
+   2/4/6/8 m, drop 5 cm at 6 m, travel ~24 m on the line, effective
+   6-7 m. Bluewater 140 (3-4 bands, 8mm shaft) v0 37 -> 27.0 at 6 m,
+   21.4 at 10 m. Pole spear v0 18, a 3-4 m tool. Gravity is net
+   steel-in-water, mostly cancelled by planing while fast, so the arc
+   bends down as the shaft slows — it never just dies. */
 function shaftStep(pos,vel,dt,lineOut,lineLen,tipPos){
   var spd=vel.length();
   if(pos.y>0){
@@ -5752,9 +5773,9 @@ function shaftStep(pos,vel,dt,lineOut,lineLen,tipPos){
     vel.addScaledVector(vel,-0.0016*spd*dt);
     vel.y-=9.81*dt;
   }else{
-    var dragC=0.062+0.0011*Math.max(0,lineOut||0); /* line drag grows as it pays out */
+    var dragC=0.050+0.0009*Math.max(0,lineOut||0); /* line drag grows as it pays out */
     vel.addScaledVector(vel,-dragC*spd*dt);
-    var planing=clamp(spd/24,0,1);
+    var planing=clamp(spd/30,0,1);
     vel.y-=8.6*(1-0.88*planing)*dt; /* net steel-in-water gravity, planing lift while fast */
   }
   if(tipPos&&lineLen&&lineOut>lineLen){
@@ -5771,7 +5792,8 @@ function shaftStep(pos,vel,dt,lineOut,lineLen,tipPos){
 }
 function updateAimGuide(){
   var show=state.aimGuide&&state.playing&&shot.state==="loaded"&&
-    !controlsVisible&&!vrPaused&&!loadAnim.active;
+    !controlsVisible&&!vrPaused&&!loadAnim.active&&
+    !(typeof VIEW!=="undefined"&&VIEW);
   aimLine.visible=!!show;
   if(!show)return;
   var p=new THREE.Vector3(),d=new THREE.Vector3();
@@ -6156,7 +6178,7 @@ var wrist=new THREE.Group();
     var btn=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,0.012,10),caseMat);
     btn.rotation.x=Math.PI/2;btn.position.set(0.018,0.058,z*1.45);wrist.add(btn);
   });
-  wrist.position.set(-0.090,-0.006,0);wrist.scale.setScalar(0.64); /* 6.5 cm dive computer over the cuff (was a 10 cm puck) */
+  wrist.position.set(-0.090,-0.006,0);wrist.scale.setScalar(0.58); /* 6.5 cm dive computer over the cuff (was a 10 cm puck) */
   leftHand.add(wrist);
 })();
 var comfortRing=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.4),
@@ -6818,7 +6840,7 @@ function applySpot(){
   scene.fog.density=baseFogD;
   domeMat.uniforms.mid.value.setHex(night?0x04222f:s.water);
   domeMat.uniforms.top.value.setHex(s.water).lerp(new THREE.Color(0xc4f2f8),0.5);
-  domeMat.uniforms.bot.value.setHex(night?0x010a12:0x0a4258);
+  domeMat.uniforms.bot.value.setHex(night?0x010a12:s.water).multiplyScalar(night?1:0.42);
   domeMat.uniforms.uNight.value=night?1:0;
   surfaceMat.uniforms.uCol.value.setHex(s.water).lerp(new THREE.Color(0xbfeef5),0.62);
   surfaceMat.uniforms.uFog.value.copy(scene.fog.color);
@@ -6833,6 +6855,9 @@ function applySpot(){
   if("environmentIntensity" in scene)scene.environmentIntensity=night?0.13:0.42;
   renderer.toneMappingExposure=night?1.02:1.16;
   Object.keys(propGroups).forEach(function(k){
+    if(propGroups[k].userData.anchor)
+      propGroups[k].position.y=terrainH(propGroups[k].userData.anchor[0],
+        propGroups[k].userData.anchor[1])-propGroups[k].userData.groundY;
     propGroups[k].visible=(s.prop===k)||
       (k==="cave"&&(s.habitat==="cave"||s.habitat==="rocky_caves"||s.habitat==="reef_wall"))||
       (k==="artificial"&&(s.habitat==="artificial_reef"||s.habitat==="wreck"))||
@@ -9977,6 +10002,7 @@ window.__spearo={wildlife:wildlife,fishList:fishList,shot:shot,state:state,
   renderer:renderer,scene:scene,camera:camera,camOffset:camOffset,
   syncSettings:syncSettings,gun:gun,gunParts:gunParts,
   leftHand:leftHand,rightHand:rightHand,wrist:wrist,vrHands:vrHands,
+  setHandCurl:setHandCurl,makeHand:makeHand,
   controllers:controllers,grips:grips,SETTINGS:SETTINGS,bandPull:bandPull,
   grabState:grabState,attractionState:attractionState,
   headWorldPos:headWorldPos,headForward:headForward,

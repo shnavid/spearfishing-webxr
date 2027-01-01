@@ -223,3 +223,38 @@ causes found and fixed in one pass:
   rescaled to real anatomy (were metre-wide olive blobs).
 - **Blackout:** slow tunnel-vision fade, hold, fade in at surface
   with breath fully restored.
+
+## 2027-01-01 — autonomous visual QA + shaft ballistics correction
+
+Owner: use screenshots to judge quality/correctness/realism and
+iterate without his feedback; report fixes with before/after.
+Process now standing (README "Visual QA"): `tests/visual.mjs`
+staged matrix, preserve BEFORE, rubric in
+`tests/artifacts/visual-qa/RUBRIC.md`, labeled contact sheets via
+`tests/visual_sheet.py`, re-shoot same poses after fixes.
+
+First pass defects (all screenshot-evidenced): hands black paddles
+with yellow skeletal stripes — root causes were loft UV v folded
+(`0.5+cos/2`, flanks sampled one texel line) AND raised metacarpal
+ridge meshes, and loft winding inward (near side culled, far-side
+grip interior on the hand back, gun stock inside-out); fingers
+long/thin. Gun reel oversized, red grip
+panels, saturated bands, orange stock. Fish symmetric blimp
+profile, thick peduncle, small dorsal. MPA ring read as a floating
+UFO ellipse (removed; can buoys with topmarks), hard dark horizon
+band (dome bottom now from spot water), oval streak clouds,
+plastic-saturated sponges/fans, shiny potato rocks, white caustic
+blotches, marine-snow scratches, wreck/artificial props floating
+(built at initial habitat terrain height — now re-grounded on spot
+change), boat a grey slab (windshield/T-top/outboard added), aim
+guide dangling in photo views.
+
+Shaft speed/distance felt short — verified against published data
+and he was right: old reef 110 v0 24 m/s, drag 0.062 gave
+21.1/18.6/16.2/14.1 m/s at 2/4/6/8 m (single-band numbers).
+Beuchat catalogue: single-18mm 28–31 m/s, twin-16mm 105/115
+40/42 m/s idealised; Demka tank peak ~25 m/s smaller setup;
+Andre 110 effective 5.3 m, Evolve roller 110 6–6.5 m. Now reef
+v0 30, drag 0.050 → 27.1/24.4/21.9/19.5 at 2/4/6/8 m, drop 5 cm
+at 6 m, effective 6–7 m; bluewater 140 v0 37 → 27.0 at 6 m;
+pole v0 18. IWER shaft assertions tightened to match.

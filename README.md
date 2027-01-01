@@ -101,13 +101,18 @@ and in DESIGN.md. The expensive ones:
 
 ## Tuning constants worth knowing
 
-- Shaft ballistics `shaftStep()`: quadratic drag `0.062 + 0.0011·lineOut`
-  per metre (v ≈ v0·e^-0.062x), net gravity 8.6 m/s² reduced by planing
-  while fast; line tension past `gear.line` metres. Aim guide integrates
-  the same. Measured in the IWER suite: reef 110 (v0 24 m/s) 18.3 m/s
-  at 4 m, 15.6 at 6 m, travel 30 m on the line — effective range
-  4–6 m. Bluewater 140 (32 m/s) holds ≈22 m/s at 6 m. Pole spear
-  (16 m/s) is a 2–3 m tool.
+- Shaft ballistics `shaftStep()`: quadratic drag `0.050 + 0.0009·lineOut`
+  per metre, net gravity 8.6 m/s² reduced by planing while fast; line
+  tension past `gear.line` metres. Aim guide integrates the same.
+  Calibrated 2027-01-01 against published data (Beuchat catalogue:
+  single-18mm 28–31 m/s, twin-16mm 105/115 40/42 m/s idealised; Demka
+  tank tests peak ~25 m/s on a smaller setup; Andre 110 twin-5/8"
+  effective 5.3 m, Evolve roller 110 6–6.5 m from tip). Model:
+  reef 110 twin-16mm v0 30 → 27.1/24.4/21.9/19.5 m/s at 2/4/6/8 m,
+  drop 5 cm at 6 m, travel ~24 m, effective 6–7 m. Bluewater 140
+  v0 37 → 27.0 at 6 m, 21.4 at 10 m. Pole spear v0 18, 3–4 m tool.
+  (Old v0 24 / drag 0.062 gave 16.2 m/s at 6 m — single-band numbers
+  on a twin-band gun; owner correctly felt it short.)
 - Fish startle `scareFish()`: neural delay ~0.09–0.40 s by size/wariness,
   `fleeRampRate()` + acceleration caps in `updateFish()` — no teleports.
 - Breath: `SETTINGS.breathSec` (default 90) scaled by exertion/depth.
@@ -159,6 +164,37 @@ the owner's playtest verdicts. Simulated green ≠ headset verdict.
 - Photo views: `?view=fish|newfish|newfish_top|wildlife|gun|hands|
   watch|surface|waterline|bands|blood|kelp|cave|bridge|mangrove|
   artificial|reefflat|wreck|night|attract|knife|rocks`.
+
+### Visual QA — screenshot rubric, run before every publish
+
+Owner directive (2027-01-01): judge the rendered game from screenshots
+ourselves — quality, correctness (finger positioning!), realism —
+and iterate without waiting for playtest feedback.
+
+```sh
+cd tests
+node visual.mjs before            # staged matrix -> artifacts/visual-qa/before/
+# ... fix defects ...
+node visual.mjs after             # SAME poses -> artifacts/visual-qa/after/
+python3 visual_sheet.py           # labeled before/after contact sheets
+```
+
+Matrix: hands open/palm/grip, gun side/aim, watch, fish close/hero/
+lineup, wildlife close, reef/kelp/wreck/cave/night/surface/waterline
+(~40 s/view under SwiftShader; pass a comma list to subset). Inspect
+EVERY frame against the rubric — hands (anatomy, finger order/length,
+thumb side, curl poses, watch upright, no clipping), gun (slim
+profile, bands/wishbones/shaft/reel/handle, seated in hand), fish/
+wildlife (solid, head-first, thin fins, eyes/mouths, species read,
+scale), environments (lighting/fog/scale, no floating geometry),
+menu/HUD (readability, laser, notices off aim). Score pass/fail per
+item with the evidence screenshot in
+`tests/artifacts/visual-qa/RUBRIC.md`; fix, re-shoot the same views,
+repeat until pass or an honest residual list. Preserve BEFORE frames
+before any fix; contact sheets are the owner-facing before/after.
+Emulation limits: SwiftShader lighting/AA and desktop FOV differ from
+Quest optics — shape/anatomy/placement/readability judge here;
+comfort, tracking feel and frame rate remain in-headset verdicts.
 - Probe API: `window.__spearo` exposes fishList, wildlife, shot, state,
   fire, scareFish, updateFish/updateShot/updateTargeting, legality,
   classifyHit, step, etc. for automated playtests.

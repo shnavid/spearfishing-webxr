@@ -755,13 +755,13 @@ await test('shaft flight: believable speed retention, drop, travel',
           depth: S.state.depth, controls: S.controlsVisible(),
           playing: S.state.playing, paused: S.vrPaused() } };
     });
-    assert(flight.marks[4] && flight.marks[4].spd > 16,
+    assert(flight.marks[4] && flight.marks[4].spd > 21,
       'shaft too slow at 4 m: ' + JSON.stringify(flight));
-    assert(flight.marks[6] && flight.marks[6].spd > 13,
+    assert(flight.marks[6] && flight.marks[6].spd > 18,
       'shaft too slow at 6 m: ' + JSON.stringify(flight.marks));
-    assert(flight.marks[6].drop < 0.45,
+    assert(flight.marks[6].drop < 0.25,
       'shaft drops too fast by 6 m: ' + flight.marks[6].drop);
-    assert(flight.dist > 14,
+    assert(flight.dist > 16,
       'shaft travel too short: ' + flight.dist + ' m');
     await shot('08-shaft-flight');
     return `${flight.gear} muzzle ${flight.muzzle} m/s, ` +
