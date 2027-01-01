@@ -27,16 +27,24 @@ through the artifact builder, then sync the identical files to GitHub.
   underwater, horizontal at the surface); left/right slides sideways.
 - Left stick: turn (smooth; snap 30° comfort option) + lift rise/sink.
 - Right trigger fire; A/X equalize; right stick click torch.
-- B/Y tap full reload (auto-reload ON by default), hold = pause menu;
-  menu (≡) button = settings (spot/breath/spookiness/wildlife/lead/
-  body/wetsuit/torch/auto-reload). Thumbsticks never change settings.
+- B/Y tap full reload (auto-reload ON by default). Pause menu opens
+  via menu (≡) button, hold Y, hold B, both-grips double-squeeze, or
+  look at the wrist watch + tap left trigger — laser-pointer rows:
+  attraction (grunt/flasher/sanding/chum), spot/gun, clarity/breath/
+  spookiness/wildlife (off by default; rare pelagics only), lead/
+  body/wetsuit, torch, auto-reload, gun opacity, catch log, resume,
+  exit. Breath frozen while open. Thumbsticks never change settings.
+- Shooting works at the surface and any depth; legality (MPA/
+  protected/undersize) is warning + catch-log readout only, never
+  blocks the trigger. Slack line exerts no force until taut.
 - Right grip squeeze holds the gun (it draws into the hand); release
   floats it beside you. Left grip + pull to chest loads bands (or hold
   left trigger / tap B/Y). Left hand to hip + grip draws the knife.
 - Grip solid rock/coral/wreck/rig to hold/pull/push; open-palm push
   shoves off. Sand/seagrass hold nothing. Rocks are solid; caverns are
   enterable.
-- Seated play is assumed; eye height is calibrated to the waterline.
+- Seated play always: eye height locked to the diver body, real-world
+  vertical head movement ignored.
 
 ## Architecture
 

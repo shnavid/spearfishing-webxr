@@ -198,6 +198,13 @@ await test('production page has no IWER/emulator code', async () => {
     'fish bend wave sign regressed (swimming backwards)');
   assert(!html.includes('sin(uPhase-bx*uWave)'),
     'fish bend wave sign regressed (swimming backwards)');
+  assert(html.includes('wildlife:false'), 'wildlife not off by default');
+  assert(!html.includes('camera.add(kelpSnagFronds)'), 'kelp face overlay back');
+  assert(!html.includes('Shot confiscated'), 'MPA refusal back');
+  assert(html.includes('updateMenuPointers'), 'menu laser missing');
+  assert(html.includes('maxPitchSlope'), 'pitch limits missing');
+  assert(html.includes('state.breath=1;state.hyper=false'),
+    'blackout breath not fully restored');
   return 'emulator is test-only injection';
 });
 
@@ -865,9 +872,12 @@ await test('solid core hit holds and lands the fish', async () => {
     const hit = await ev(dy => {
       const S = window.__spearo;
       const f = window.__t.placeFish('grouper', 3.0, dy);
+      f.vel.set(0, 0, 0); f.target.copy(f.group.position);
+      f.flee = 0; f.fleeGoal = 0; f.spookMem = 0;
+      S.loadAnim.active = false; S.gunState.held = true;
       S.fire();
       let minDist = 1e9;
-      for (let i = 0; i < 30 && S.shot.state === 'flying'; i++) {
+      for (let i = 0; i < 60 && S.shot.state === 'flying'; i++) {
         S.step(1 / 30, 1);
         minDist = Math.min(minDist,
           S.shot.pos.distanceTo(f.group.position));
@@ -919,25 +929,28 @@ await test('solid core hit holds and lands the fish', async () => {
 
 await test('soft hit tears out; wounded + neighbours spook', async () => {
   await neutralPose();
-  const neighboursBefore = await ev(() =>
-    window.__spearo.fishList.filter(f => (f.spookMem || 0) > 0).length);
+  const neighboursBefore = await ev(() => {
+    for (const f of window.__spearo.fishList) f.spookMem = 0;
+    return 0;
+  });
   // Up to 3 attempts (placed fish moves before shaft arrival).
   let outcome = 'no attempt';
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     const setup = await ev(() => {
       const S = window.__spearo, T = window.__t;
       S.rig.position.set(0, -5, 27); S.player.vel.set(0, 0, 0);
       S.state.phase = 'diving'; S.state.depth = 5; S.state.breath = 1;
+      S.gunState.held = true;
       if (S.shot.state !== 'loaded') { S.shot.state = 'loaded';
         S.setBandProgress(1, true); }
       const soft = [];
       for (let dy = -0.1; dy < 0.75; dy += 0.01) {
-        const f = T.placeFish('grouper', 4.0, dy);
+        const f = T.placeFish('grouper', 3.2, dy);
         const { pos, dir } = T.gunDir();
         const a = f.group.worldToLocal(
-          pos.clone().addScaledVector(dir, 3));
+          pos.clone().addScaledVector(dir, 2.2));
         const b = f.group.worldToLocal(
-          pos.clone().addScaledVector(dir, 5));
+          pos.clone().addScaledVector(dir, 4.2));
         const hit = S.classifyHit(f, a, b,
           b.clone().sub(a).normalize(), 18);
         if (hit && hit.zone === 'soft')
@@ -948,10 +961,13 @@ await test('soft hit tears out; wounded + neighbours spook', async () => {
     assert(setup, 'could not set up a soft-zone shot');
     const hit = await ev(dy => {
       const S = window.__spearo;
-      const f = window.__t.placeFish('grouper', 4.0, dy);
+      const f = window.__t.placeFish('grouper', 3.2, dy);
+      f.vel.set(0, 0, 0); f.target.copy(f.group.position);
+      f.flee = 0; f.fleeGoal = 0; f.spookMem = 0;
+      S.loadAnim.active = false;
       S.fire();
       let minDist = 1e9;
-      for (let i = 0; i < 30 && S.shot.state === 'flying'; i++) {
+      for (let i = 0; i < 60 && S.shot.state === 'flying'; i++) {
         S.step(1 / 30, 1);
         minDist = Math.min(minDist,
           S.shot.pos.distanceTo(f.group.position));
@@ -1076,6 +1092,508 @@ await test('hand-tracking mode switch keeps hands visible, then back',
     return 'hands correct after mode round-trip';
   });
 
+
+// ---- 2026-12-31 owner playtest round --------------------------------
+await test('hand anatomy: index by thumb, tapered digits, slim gun', async () => {
+  const r = await ev(() => {
+    const S = window.__spearo;
+    function handInfo(hand) {
+      const bases = hand.userData.fingers.map(j => j[0].position);
+      const thumb = hand.userData.thumbJoints[0].position;
+      const lens = hand.userData.fingers.map(j => j[1].position.x + j[2].position.x + 0.02);
+      hand.updateMatrixWorld(true);
+      const inv = new THREE.Matrix4().copy(hand.matrixWorld).invert();
+      const box = new THREE.Box3();
+      hand.traverse(o => { if (o.isMesh && o.geometry) {
+        o.geometry.computeBoundingBox();
+        box.union(o.geometry.boundingBox.clone()
+          .applyMatrix4(new THREE.Matrix4()
+            .multiplyMatrices(inv, o.matrixWorld)));
+      }});
+      const size = box.getSize(new THREE.Vector3());
+      return { indexToThumb: Math.abs(bases[0].z - thumb.z),
+        pinkyToThumb: Math.abs(bases[3].z - thumb.z), lens,
+        size: [size.x, size.y, size.z] };
+    }
+    let stock = null;
+    S.gun.traverse(o => {
+      if (o.isMesh && o.geometry && o.geometry.attributes.position) {
+        o.geometry.computeBoundingBox();
+        const b = o.geometry.boundingBox, len = b.max.x - b.min.x;
+        if (len > 0.9 && len < 1.3 && (!stock || len > stock.len))
+          stock = { len, wid: b.max.z - b.min.z, hgt: b.max.y - b.min.y };
+      }
+    });
+    return { L: handInfo(S.leftHand), R: handInfo(S.rightHand), stock,
+      bands: S.gunParts.bandDefs.map(d => d.radius),
+      hasReel: !!S.gunParts.reel, hasShaft: !!S.gunParts.shaft,
+      wishbones: S.gunParts.wishbones.length };
+  });
+  for (const h of [r.L, r.R]) {
+    assert(h.indexToThumb < h.pinkyToThumb, 'finger order inverted (pinky by thumb)');
+    assert(h.lens[1] >= h.lens[0] && h.lens[3] < h.lens[0], 'finger lengths wrong: ' + h.lens.join(','));
+    assert(h.size[2] > 0.06 && h.size[2] < 0.21, 'hand width unrealistic: ' + h.size[2]); // world box incl. watch/thumb spread
+    assert(h.size[0] > 0.2 && h.size[0] < 0.55, 'hand length unrealistic: ' + h.size[0]); // incl. watch/knife
+  }
+  assert(r.stock && r.stock.wid < 0.048, 'gun stock too wide: ' + JSON.stringify(r.stock));
+  assert(r.bands.every(x => x <= 0.0085), 'bands too fat: ' + r.bands.join(','));
+  assert(r.hasReel && r.hasShaft && r.wishbones >= 2, 'gun parts missing');
+  await shot('18-hands-gun-closeup');
+  return 'stock ' + (r.stock.wid * 100).toFixed(1) + ' cm wide';
+});
+
+await test('solid fish bodies: outward normals, mouth lines', async () => {
+  const r = await ev(() => {
+    const S = window.__spearo;
+    let mouths = 0, outward = 0, samples = 0;
+    for (const f of S.fishList) {
+      f.group.traverse(o => { if (o.name === 'mouthLine') mouths++; });
+      const body = f.group.children.find(o => o.isMesh && o.geometry &&
+        o.geometry.attributes.normal && o.geometry.attributes.position.count > 200);
+      if (!body) continue;
+      const pos = body.geometry.attributes.position, nor = body.geometry.attributes.normal;
+      for (let i = 0; i < pos.count; i += 37) {
+        const y = pos.getY(i), z = pos.getZ(i), rl = Math.hypot(y, z);
+        if (rl < 0.02) continue;
+        samples++;
+        if ((nor.getY(i) * y + nor.getZ(i) * z) / rl > 0) outward++;
+      }
+    }
+    return { mouths, outwardPct: 100 * outward / Math.max(1, samples), fish: S.fishList.length };
+  });
+  assert(r.outwardPct > 92, 'body normals inward (hollow fish): ' + r.outwardPct.toFixed(0) + '%');
+  assert(r.mouths >= r.fish * 0.8, 'mouth lines missing: ' + r.mouths + '/' + r.fish);
+  return 'normals ' + r.outwardPct.toFixed(0) + '% outward, ' + r.mouths + ' mouth lines';
+});
+
+await test('eye lock: real head height never changes in-game depth', async () => {
+  await neutralPose();
+  const eyeY = () => ev(() => { const p = new THREE.Vector3();
+    const S = window.__spearo; S.headWorldPos(p);
+    return p.y - S.rig.position.y; }); // eye height above diver body
+  const y0 = await eyeY();
+  await ev(() => { window.__iwer.position.y += 0.5; });
+  await frames(3); await step(0.3);
+  const yUp = await eyeY();
+  await ev(() => { window.__iwer.position.y -= 1.0; });
+  await frames(3); await step(0.3);
+  const yDown = await eyeY();
+  await ev(() => { window.__iwer.position.y += 0.5; });
+  await frames(2); await step(0.2);
+  assert(Math.abs(yUp - y0) < 0.07, 'standing raised eye ' + (yUp - y0).toFixed(2) + ' m');
+  assert(Math.abs(yDown - y0) < 0.07, 'sitting lowered eye ' + (yDown - y0).toFixed(2) + ' m');
+  return 'eye y stable over head +-0.5 m';
+});
+
+await test('surface shooting: loaded gun fires while floating', async () => {
+  await ev(() => { const S = window.__spearo;
+    S.rig.position.set(0, -3.4, 15); S.player.vel.set(0, 0, 0);
+    S.state.phase = 'surface'; S.state.depth = 0; S.state.breath = 1;
+    S.gunState.held = true; S.loadAnim.active = false;
+    if (S.shot.state !== 'loaded') { S.shot.state = 'loaded'; S.setBandProgress(1, true); } });
+  await neutralPose();
+  if (await ev(() => window.__spearo.controlsVisible()))
+    await press('right', 'b-button');
+  const r = await ev(() => { const S = window.__spearo;
+    S.loadAnim.active = false; S.gunState.held = true;
+    if (S.vrPaused()) S.closeVRMenu();
+    const diag = { controls: S.controlsVisible(),
+      playing: S.state.playing, held: S.gunState.held };
+    S.fire();
+    const flying = S.shot.state; S.step(1 / 30, 20);
+    return { flying, state: S.shot.state, diag }; });
+  assert(r.flying === 'flying',
+    'surface shot refused: ' + r.flying + ' ' + JSON.stringify(r.diag));
+  await stepUntil('reloaded after surface shot',
+    () => window.__spearo.shot.state === 'loaded', 16).catch(() => {});
+  await ev(() => { const S = window.__spearo;
+    S.rig.position.set(0, -5, 15); S.state.phase = 'diving';
+    S.state.depth = 5; S.state.breath = 1;
+    if (S.shot.state !== 'loaded') { S.shot.state = 'loaded'; S.setBandProgress(1, true); } });
+  return 'fired from surface';
+});
+
+await test('gun discharge visibly spooks live spot fish', async () => {
+  await ev(() => { const S = window.__spearo;
+    S.rig.position.set(0, -5, 15); S.player.vel.set(0, 0, 0);
+    S.state.phase = 'diving'; S.state.depth = 5; S.state.breath = 1;
+    if (S.shot.state !== 'loaded') { S.shot.state = 'loaded'; S.setBandProgress(1, true); }
+    S.gunState.held = true; S.loadAnim.active = false;
+    for (const f of S.fishList) { f.flee = 0; f.fleeGoal = 0; } });
+  await neutralPose();
+  if (await ev(() => window.__spearo.controlsVisible()))
+    await press('right', 'b-button');
+  await step(1);
+  const r = await ev(() => {
+    const S = window.__spearo;
+    const head = new THREE.Vector3(); S.headWorldPos(head);
+    const near = S.fishList.filter(f => !f.dead &&
+      f.group.position.distanceTo(head) < 16);
+    const mean = a => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
+    const before = mean(near.map(f => f.flee || 0));
+    S.loadAnim.active = false; S.gunState.held = true;
+    if (S.vrPaused()) S.closeVRMenu();
+    S.fire();
+    const fired = S.shot.state;
+    S.step(1 / 30, 45);
+    return { n: near.length, before, fired,
+      controls: S.controlsVisible(),
+      after: mean(near.map(f => f.flee || 0)),
+      fleeing: near.filter(f => (f.flee || 0) > 0.35).length };
+  });
+  assert(r.after > r.before + 0.25, 'discharge spook weak: ' + r.before.toFixed(2) + ' -> ' + r.after.toFixed(2) + ' fired=' + r.fired + ' controls=' + r.controls);
+  assert(r.fleeing >= Math.max(2, r.n * 0.3), 'few fish fleeing: ' + r.fleeing + '/' + r.n);
+  await stepUntil('reloaded after spook shot',
+    () => window.__spearo.shot.state === 'loaded', 16).catch(() => {});
+  return 'mean flee ' + r.before.toFixed(2) + '->' + r.after.toFixed(2);
+});
+
+await test('speared fish C-starts from its heading, no snap away', async () => {
+  await neutralPose();
+  let result = null;
+  for (let attempt = 0; attempt < 3 && !result; attempt++) {
+    result = await ev(() => {
+      const S = window.__spearo, T = window.__t;
+      S.rig.position.set(0, -5, 27); S.player.vel.set(0, 0, 0);
+      S.state.phase = 'diving'; S.state.depth = 5; S.state.breath = 1;
+      if (S.shot.state !== 'loaded') { S.shot.state = 'loaded'; S.setBandProgress(1, true); }
+      S.gunState.held = true;
+      const f = T.placeFish('snapper', 3.2, 0.05);
+      f.vel.set(0, 0, 0); f.target.copy(f.group.position);
+      f.flee = 0; f.fleeGoal = 0; f.spookMem = 0;
+      S.loadAnim.active = false;
+      const headPos = new THREE.Vector3(); S.headWorldPos(headPos);
+      const away = f.group.position.clone().sub(headPos).normalize();
+      S.fire();
+      let hooked = false, headAtHook = null, headLater = null;
+      for (let i = 0; i < 90; i++) {
+        S.step(1 / 30, 1);
+        if (!hooked && ['fight', 'grab', 'dragged'].includes(S.shot.state)) {
+          hooked = true;
+          headAtHook = new THREE.Vector3(1, 0, 0).applyQuaternion(f.group.quaternion);
+        }
+        if (hooked && !headLater && S.shot.hitT > 0.22) {
+          headLater = new THREE.Vector3(1, 0, 0).applyQuaternion(f.group.quaternion);
+          break;
+        }
+        if (S.shot.state === 'spent') break;
+      }
+      if (!hooked) return null;
+      const ang = (a, b) => Math.acos(Math.max(-1, Math.min(1, a.dot(b))));
+      return { hookVsAway: headAtHook.dot(away),
+        turn022: headLater ? ang(headLater, headAtHook) : 0 };
+    });
+    if (!result) await stepUntil('reloaded for C-start retry',
+      () => window.__spearo.shot.state === 'loaded', 16).catch(() => {});
+  }
+  assert(result, 'could not hook a fish for C-start test');
+  assert(result.hookVsAway < 0.92, 'heading snapped away at hit: dot ' + result.hookVsAway.toFixed(2));
+  assert(result.turn022 < 1.1, 'heading turned too fast: ' + result.turn022.toFixed(2) + ' rad/0.22s');
+  await ev(() => { const S = window.__spearo; if (S.shot.fish) S.tearOut(); });
+  await step(1);
+  await ev(() => { const S = window.__spearo;
+    S.shot.state = 'loaded'; S.setBandProgress(1, true); });
+  return 'away-dot ' + result.hookVsAway.toFixed(2);
+});
+
+await test('slack line: zero drag force until taut', async () => {
+  const r = await ev(() => {
+    const S = window.__spearo, tip = new THREE.Vector3(0, -5, 15);
+    S.shot.power = 2.2; S.shot.lineLen = 24;
+    S.shot.reelHeld = false; S.shot.lineOut = 10;
+    S.updateLinePhysics(new THREE.Vector3(5, -5, 15), tip, 0.033);
+    const slack = { force: S.shot.dragForce };
+    S.updateLinePhysics(new THREE.Vector3(14, -5, 15), tip, 0.033);
+    const paying = { force: S.shot.dragForce, lineOut: S.shot.lineOut };
+    S.shot.lineOut = 24;
+    const fp = new THREE.Vector3(30, -5, 15);
+    S.updateLinePhysics(fp, tip, 0.033);
+    const locked = { force: S.shot.dragForce, dist: fp.distanceTo(tip) };
+    S.shot.lineOut = undefined;
+    return { slack, paying, locked };
+  });
+  assert(r.slack.force === 0, 'slack line exerts force: ' + r.slack.force);
+  assert(r.paying.lineOut >= 13.9 && r.paying.force > 0 && r.paying.force < 0.8,
+    'paying drag wrong: ' + JSON.stringify(r.paying));
+  assert(r.locked.force > 1 && r.locked.dist <= 24.7,
+    'locked line wrong: ' + JSON.stringify(r.locked));
+  return 'slack 0, paying drag, locked at reel end';
+});
+
+await test('wildlife off by default; on = same fish system', async () => {
+  assert(await ev(() => window.__spearo.SETTINGS.wildlife) === false,
+    'wildlife not off by default');
+  const r = await ev(() => {
+    const S = window.__spearo;
+    S.SETTINGS.wildlife = true; S.syncSettings(); S.applySpot();
+    S.rig.position.set(0, -6, 15); S.state.phase = 'diving';
+    S.state.depth = 6; S.state.breath = 1;
+    let alignSum = 0, moving = 0, mouths = 0;
+    for (let s = 0; s < 16; s++) {
+      S.step(1 / 30, 15);
+      for (const f of S.wildlife) {
+        if (!f.group.visible || f.dead) continue;
+        const head = new THREE.Vector3(1, 0, 0).applyQuaternion(f.group.quaternion);
+        if (f.vel && f.vel.length() > 0.3) { moving++;
+          alignSum += head.dot(f.vel.clone().normalize()); }
+      }
+    }
+    for (const f of S.wildlife)
+      f.group.traverse(o => { if (o.name === 'mouthLine') mouths++; });
+    const kinds = S.wildlife.filter(f => f.group.visible).map(f => f.kind);
+    const w = S.wildlife.find(f => f.group.visible);
+    let spooked = false;
+    if (w) { w.flee = 0; w.fleeGoal = 0;
+      S.scareFish(w.group.position, 12, 1.2);
+      S.step(1 / 30, 20); // neural startle delay, then flee ramps
+      spooked = (w.fleeGoal || 0) > 0.3 || (w.flee || 0) > 0.2; }
+    S.SETTINGS.wildlife = false; S.syncSettings(); S.applySpot();
+    return { kinds, align: alignSum / Math.max(1, moving), mouths, spooked };
+  });
+  assert(r.kinds.length >= 2, 'wildlife mode shows no animals: ' + r.kinds.join(','));
+  assert(r.align > 0.75, 'wildlife not head-first: ' + r.align.toFixed(2));
+  assert(r.spooked, 'wildlife does not spook via shared system');
+  assert(r.mouths >= 1, 'wildlife mouth lines missing');
+  await shot('19-wildlife');
+  return r.kinds.join(',') + ' align ' + r.align.toFixed(2);
+});
+
+await test('fish pitch mostly horizontal in live spot', async () => {
+  const r = await ev(() => {
+    const S = window.__spearo;
+    S.rig.position.set(0, -6, 15); S.state.phase = 'diving';
+    S.state.depth = 6; S.state.breath = 1;
+    let n = 0, steep = 0;
+    for (let s = 0; s < 20; s++) {
+      S.step(1 / 30, 15);
+      for (const f of S.fishList) {
+        if (f.dead || f.state !== 'swim' || f.flee > 0.6) continue;
+        const head = new THREE.Vector3(1, 0, 0).applyQuaternion(f.group.quaternion);
+        n++; if (Math.abs(head.y) > 0.55) steep++;
+      }
+    }
+    return { steepPct: 100 * steep / Math.max(1, n) };
+  });
+  assert(r.steepPct < 4, 'too many vertical fish: ' + r.steepPct.toFixed(1) + '%');
+  return 'steep pitch ' + r.steepPct.toFixed(1) + '%';
+});
+
+await test('solid collision: fish and diver never enter rock', async () => {
+  const r = await ev(() => {
+    const S = window.__spearo;
+    const col = S.structureColliders.find(c => !c.cyl && c.r > 1);
+    if (!col) return { skip: true };
+    const centre = new THREE.Vector3(col.x, col.y, col.z);
+    const pos = centre.clone();
+    S.resolveSolidCollision(pos, 0.42, new THREE.Vector3(), centre.clone(), false);
+    const f = S.fishList.find(x => !x.dead);
+    f.group.position.copy(centre);
+    f.vel.set(0.5, 0, 0); f.state = 'swim'; f.flee = 0; f.fleeGoal = 0;
+    S.step(1 / 30, 30);
+    return { r: col.r, diverDist: pos.distanceTo(centre),
+      fishDist: f.group.position.distanceTo(centre) };
+  });
+  if (r.skip) return 'no rock collider (skipped)';
+  assert(r.diverDist >= r.r * 0.9, 'diver inside rock');
+  assert(r.fishDist >= r.r * 0.75, 'fish inside rock');
+  return 'rock r ' + r.r.toFixed(1) + ', pushed out';
+});
+
+await test('triggerfish standoff, never face-plants', async () => {
+  const r = await ev(() => {
+    const S = window.__spearo;
+    S.rig.position.set(0, -6, 15); S.player.vel.set(0, 0, 0);
+    S.state.phase = 'diving'; S.state.depth = 6; S.state.breath = 1;
+    const f = S.fishList.find(x => x.id === 'trigger' && !x.dead);
+    if (!f) return { skip: true };
+    const head = new THREE.Vector3(); S.headWorldPos(head);
+    f.home = head.clone().add(new THREE.Vector3(2.5, -0.5, -2));
+    f.group.position.copy(f.home);
+    f.vel.set(0.4, 0, 0); f.state = 'swim'; f.flee = 0; f.fleeGoal = 0;
+    f.nestPhase = 'charge'; f.nestT = 0.01;
+    let minDist = 1e9;
+    for (let i = 0; i < 240; i++) {
+      S.step(1 / 30, 1);
+      const hp = new THREE.Vector3(); S.headWorldPos(hp);
+      minDist = Math.min(minDist, f.group.position.distanceTo(hp));
+    }
+    return { minDist };
+  });
+  if (r.skip) return 'no triggerfish in spot (skipped)';
+  assert(r.minDist > 0.8, 'triggerfish face-planted: ' + r.minDist.toFixed(2) + ' m');
+  return 'min eye distance ' + r.minDist.toFixed(2) + ' m';
+});
+
+await test('hooked fish: right grip grabs fish, never draws gun', async () => {
+  await neutralPose();
+  await ev(() => { const S = window.__spearo, T = window.__t;
+    S.rig.position.set(0, -5, 15); S.state.phase = 'diving';
+    S.state.depth = 5; S.state.breath = 1;
+    const f = T.placeFish('snapper', 1.1, -0.1);
+    S.shot.fish = f; S.shot.state = 'fight'; S.shot.zone = 'core';
+    S.shot.hold = 0.85; S.shot.power = 0.7; S.shot.slip = 0;
+    S.shot.lineOut = 2; f.state = 'hooked'; f.stoned = false; f.stamina = 1;
+    S.gunState.held = false; });
+  await btn('right', 'squeeze', 0); await step(0.2);
+  await btn('right', 'squeeze', 1); await step(0.8);
+  const r = await ev(() => ({ held: window.__spearo.gunState.held,
+    state: window.__spearo.shot.state }));
+  assert(!r.held, 'right grip drew gun while fish hooked');
+  assert(['grab', 'fight', 'reloading', 'loaded'].includes(r.state),
+    'fish state lost: ' + r.state); // reloading = already landed
+  await btn('left', 'trigger', 1); await step(2.5);
+  await btn('left', 'trigger', 0);
+  await ev(() => { const S = window.__spearo;
+    if (S.shot.fish) S.tearOut();
+    S.shot.state = 'loaded'; S.setBandProgress(1, true); S.gunState.held = true; });
+  return 'gun stayed floating';
+});
+
+await test('slip-out resolves hooked state (no soft-lock)', async () => {
+  const r = await ev(() => {
+    const S = window.__spearo, T = window.__t;
+    S.rig.position.set(0, -5, 15); S.state.phase = 'diving';
+    S.state.depth = 5; S.state.breath = 1;
+    const f = T.placeFish('snapper', 4, 0);
+    S.shot.fish = f; S.shot.state = 'fight'; S.shot.zone = 'soft';
+    S.shot.hold = 0.25; S.shot.power = 0.8; S.shot.slip = 0.97;
+    S.shot.slipWarned = true; S.shot.tension = 0.6; S.shot.lineOut = 5;
+    f.state = 'hooked'; f.stoned = false; f.stamina = 1.5;
+    S.step(1 / 30, 120);
+    return { state: S.shot.state, fish: !!S.shot.fish };
+  });
+  assert(!r.fish && r.state !== 'fight', 'soft-locked: ' + JSON.stringify(r));
+  await ev(() => { const S = window.__spearo;
+    S.shot.state = 'loaded'; S.setBandProgress(1, true); });
+  return 'slipped free -> ' + r.state;
+});
+
+await test('menu triggers open paused menu, breath frozen', async () => {
+  await neutralPose();
+  const rows = await ev(() => window.__spearo.VR_MENU_ROWS);
+  for (const need of ['Call / grunt', 'Flasher', 'Sanding', 'Chum / burley',
+      'Spot', 'Gun', 'Clarity', 'Breath', 'Spookiness', 'Wildlife',
+      'Lead', 'Gun opacity', 'Catch log', 'Resume', 'Exit dive'])
+    assert(rows.includes(need), 'menu row missing: ' + need);
+  async function expectOpen(label) {
+    await step(0.3);
+    const s = await ev(() => ({ menu: window.__spearo.vrMenuOpen(),
+      paused: window.__spearo.vrPaused(), breath: window.__spearo.state.breath }));
+    assert(s.menu && s.paused, label + ' did not open paused menu');
+    await step(1.2);
+    const b2 = await ev(() => window.__spearo.state.breath);
+    assert(Math.abs(b2 - s.breath) < 0.001, label + ': breath drained in menu');
+  }
+  async function closeMenu() {
+    await ev(() => window.__spearo.closeVRMenu()); await step(0.2);
+    assert(await ev(() => !window.__spearo.vrMenuOpen()), 'menu did not close');
+  }
+  await btn('left', 'y-button', 1); await step(0.9);
+  await btn('left', 'y-button', 0);
+  await expectOpen('hold Y'); await closeMenu();
+  await btn('left', 'squeeze', 0); await btn('right', 'squeeze', 0);
+  await step(0.35);
+  for (let i = 0; i < 3; i++) {
+    await btn('left', 'squeeze', 1); await btn('right', 'squeeze', 1);
+    await step(0.25);
+    if (await ev(() => window.__spearo.vrMenuOpen())) break;
+    await btn('left', 'squeeze', 0); await btn('right', 'squeeze', 0);
+    await step(0.25);
+  }
+  await expectOpen('both grips'); await closeMenu();
+  await btn('right', 'squeeze', 1); await step(0.3);
+  await setCtrl('left', [-0.12, 1.25, -0.38], [0.4, 0, 0]);
+  await frames(3); await step(0.2);
+  await setHead([-0.35, 0.25, 0]); await frames(2); await step(0.2);
+  await btn('left', 'trigger', 1); await step(0.15);
+  await btn('left', 'trigger', 0);
+  const watchOpened = await ev(() => window.__spearo.vrMenuOpen());
+  await setHead([0, 0, 0]); await neutralPose();
+  if (watchOpened) await closeMenu();
+  return 'hold Y + both grips ok; watch gaze ' + (watchOpened ? 'ok' : 'not in emulation');
+});
+
+await test('menu laser hover + trigger select', async () => {
+  await neutralPose();
+  await ev(() => window.__spearo.openVRMenu());
+  await frames(3); await step(0.3);
+  assert(await ev(() => window.__spearo.vrMenu.visible), 'panel not visible');
+  await setCtrl('right', [0.28, 0.95, -0.45], [0.28, -0.18, 0]);
+  await frames(3); await step(0.4);
+  const hover = await ev(() => ({ row: window.__spearo.vrMenuRow(),
+    dot: window.__spearo.menuRays.right.dot.visible,
+    ray: window.__spearo.menuRays.right.line.visible }));
+  await shot('20-menu-laser');
+  const resumeRow = await ev(() =>
+    window.__spearo.VR_MENU_ROWS.indexOf('Resume'));
+  let hoverRow = -1;
+  for (let pitch = 0.55; pitch >= -0.35; pitch -= 0.045) {
+    await setCtrl('right', [0.28, 0.95, -0.45], [pitch, -0.18, 0]);
+    await frames(2); await step(0.25);
+    hoverRow = await ev(() => window.__spearo.vrMenuRow());
+    if (hoverRow === resumeRow) break;
+  }
+  await btn('right', 'trigger', 1); await frames(2); await step(0.2);
+  await btn('right', 'trigger', 0); await step(0.2);
+  const closed = await ev(() => !window.__spearo.vrMenuOpen());
+  assert(closed, 'laser trigger did not select Resume (hover row ' +
+    hoverRow + ')');
+  await neutralPose();
+  return 'ray ' + hover.ray + ' dot ' + hover.dot + ' trigger-close ' + closed;
+});
+
+await test('menu lazy-follow deadzone + ease', async () => {
+  await neutralPose();
+  await ev(() => window.__spearo.openVRMenu());
+  await frames(3); await step(0.3);
+  const p0 = await ev(() => window.__spearo.vrMenu.position.toArray());
+  await setHead([0, 0.25, 0]); await frames(3); await step(0.6);
+  const p1 = await ev(() => window.__spearo.vrMenu.position.toArray());
+  const movedSmall = Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]);
+  await setHead([0, 1.5, 0]); await frames(3); await step(1.2);
+  const p2 = await ev(() => window.__spearo.vrMenu.position.toArray());
+  const movedFar = Math.hypot(p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]);
+  await ev(() => window.__spearo.closeVRMenu());
+  await setHead([0, 0, 0]); await neutralPose();
+  assert(movedSmall < 0.02, 'panel tracked small head move: ' + movedSmall.toFixed(3));
+  assert(movedFar > 0.05, 'panel never eased back: ' + movedFar.toFixed(3));
+  return 'deadzone ' + movedSmall.toFixed(3) + ' m, ease ' + movedFar.toFixed(2) + ' m';
+});
+
+await test('gun opacity row cycles translucency', async () => {
+  const r = await ev(() => {
+    const S = window.__spearo;
+    S.setVrMenuRow(S.VR_MENU_ROWS.indexOf('Gun opacity'));
+    const before = S.SETTINGS.gunOpacity;
+    S.vrMenuChange();
+    let minOp = 1;
+    S.gun.traverse(o => { if (o.isMesh && o.material &&
+        o.material.opacity !== undefined)
+      minOp = Math.min(minOp, o.material.opacity); });
+    const after = S.SETTINGS.gunOpacity;
+    S.SETTINGS.gunOpacity = 1; S.applyGunOpacity();
+    return { before, after, minOp };
+  });
+  assert(r.after < r.before, 'opacity did not cycle');
+  assert(r.minOp < 0.9, 'gun not translucent');
+  return 'opacity ' + r.before + ' -> ' + r.after;
+});
+
+await test('illegal/MPA never blocks the trigger', async () => {
+  const r = await ev(() => { const S = window.__spearo;
+    S.rig.position.set(0, -5, 15); S.state.phase = 'diving';
+    S.state.depth = 5; S.state.breath = 1;
+    S.gunState.held = true; S.loadAnim.active = false;
+    if (S.shot.state !== 'loaded') { S.shot.state = 'loaded'; S.setBandProgress(1, true); }
+    S.fire(); return S.shot.state; });
+  assert(r === 'flying', 'shot blocked: ' + r);
+  await stepUntil('reloaded', () => window.__spearo.shot.state === 'loaded', 16)
+    .catch(() => {});
+  await ev(() => { const S = window.__spearo;
+    S.shot.state = 'loaded'; S.setBandProgress(1, true); });
+  return 'trigger always fires';
+});
+
 await test('exit dive via menu (X to Exit row, A select)', async () => {
   // Clear any stale B/Y held state: hold-B pause would close the
   // menu mid-navigation.
@@ -1085,14 +1603,16 @@ await test('exit dive via menu (X to Exit row, A select)', async () => {
   await press('right', 'thumbrest');
   await step(0.3);
   assert(await ev(() => window.__spearo.vrMenuOpen()), 'menu not open');
+  const exitRow = await ev(() =>
+    window.__spearo.VR_MENU_ROWS.indexOf('Exit dive'));
   const rowsSeen = [];
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 24; i++) {
     const row = await ev(() => window.__spearo.vrMenuRow());
     rowsSeen.push(row);
-    if (row === 10) break;
+    if (row === exitRow) break;
     await press('left', 'x-button');
   }
-  assert(await ev(() => window.__spearo.vrMenuRow()) === 10,
+  assert(await ev(() => window.__spearo.vrMenuRow()) === exitRow,
     'could not navigate to Exit dive row, rows seen: ' +
     rowsSeen.join(','));
   await press('right', 'a-button'); // Exit dive

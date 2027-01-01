@@ -159,3 +159,67 @@ saw:
   the new build; the Muse share link can lag.
 - In-headset checks are the owner's; report simulated verification as
   such, never as a headset verdict.
+
+## 2026-12-31 (later) — live playtest round: hands, gun, fish, menu
+
+Owner played live and dictated feedback over ~20 messages. Root
+causes found and fixed in one pass:
+
+- **Hands a terrible model:** finger order was inverted (pinky next
+  to thumb), bloated sphere palm, sausage fingers, 10 cm watch puck.
+  Rebuilt lofted: anatomical proportions, tapered phalanges with
+  knuckle bulges, opposed thumb + thenar mound, camo back / grip
+  palm, 6.5 cm watch. New asymmetric reef-camo texture (the old one
+  was a mirrored kaleidoscope).
+- **Speargun vaguely a speargun, huge/wide:** 8 cm extruded plank +
+  fat neon bands. Rebuilt slim (4 cm max width, real teak profile,
+  new laminate texture): carbon track/rail, muzzle with band slots,
+  twin 16 mm latex bands + wishbones to shark-fin tabs, 7 mm shaft
+  + flopper, sculpted grip, trigger mech/guard/blade, reel with
+  wound line, loading butt. Gun opacity slider in menu.
+- **Fish backwards/stationary, hollow, thick fins, round mouths:**
+  body loft winding was inverted in BOTH fish and cetacean lofts
+  (near side culled, far skin visible through the body — orcas worst).
+  Fixed winding; fins thinner/translucent-edged; species mouth lines
+  (orca jawline smile + teeth, no round disc), smaller seated eyes,
+  mammals don't pump gills. Heading now turns at least as fast as
+  velocity, spawn heading aligned, cruise floors by swim style,
+  pitch capped mostly-horizontal by species/state.
+- **Speared fish snapped directly away:** fight/dragged/tear-out
+  replaced heading instantly. Now C-start from current heading,
+  turn-rate-limited steering, acceleration-capped run speed.
+- **Shooting didn't spook; wildlife behaved differently:** discharge
+  scare radius/power up, longer spook memory; the separate wildlife
+  circuit loop was deleted — wildlife run the exact shared fish
+  steering/spook/flee/collision system, species parameters only.
+  Wildlife OFF by default (orcas were the most common animal);
+  rare pelagic chance only unless wildlife mode is on.
+- **Collision/aggression/grab:** fish resolve solid collision like
+  the diver; diver movement substepped + head sphere (no tunneling);
+  triggerfish charges to a standoff arc, never face-plants the
+  camera, body deepened; either grip near fish/shaft/line secures
+  (hand-over-hand haul), staged landing prompts, right-grip gun draw
+  disabled while a fish is on so both hands can work the fish.
+- **Line physics:** slack line exerts zero force; fish runs, line
+  pays out against reel drag, drag on the diver only once taut and
+  proportional to tension; hard end of reel locks. Hooked fish
+  works loose over time; knife cut / double B-Y release / escape
+  always resolve — no soft-lock.
+- **Always seated:** eye height locked to the diver body; real-world
+  vertical head translation ignored entirely (IWER ±0.5 m test).
+- **Menu bulletproof + usable:** menu button, hold Y, hold B,
+  both-grips double-squeeze, watch-gaze + trigger tap — every state.
+  Laser pointers from both controllers, hover highlight, trigger
+  select (instant; B/Y tap-close on release so hold doesn't
+  close-then-reopen), world-anchored lazy-follow panel (deadzone +
+  slow ease, never head-locked), breath frozen, full contextual
+  rows: attraction, spot/gun, clarity/breath/spookiness/wildlife,
+  weights, torch, auto-reload, gun opacity, catch log, resume, exit.
+- **Surface shooting** allowed at any depth incl. floating; shaft
+  air/water drag transition. **Legality never blocks the trigger**
+  (MPA/protected = warning + log readout only).
+- **Kelp on face:** camera-attached snag fronds removed; vegetation
+  fades within arm's reach of the eyes. Holdfasts/pneumatocysts
+  rescaled to real anatomy (were metre-wide olive blobs).
+- **Blackout:** slow tunnel-vision fade, hold, fade in at surface
+  with breath fully restored.

@@ -271,8 +271,8 @@ QA: ?view=fish|newfish|wildlife|gun|hands|watch|surface|waterline|kelp|
           <input type="range" id="rBreath" min="30" max="180" step="5" value="90"></label>
         <label>Fish spookiness <output id="oSpook">Wary</output>
           <input type="range" id="rSpook" min="0" max="100" step="1" value="50"></label>
-        <label>Wildlife (sharks, dolphins, whales, orcas) <output id="oWild">On</output>
-          <input type="range" id="rWild" min="0" max="1" step="1" value="1"></label>
+        <label>Wildlife (sharks, dolphins, whales, orcas) <output id="oWild">Off</output>
+          <input type="range" id="rWild" min="0" max="1" step="1" value="0"></label>
         <label>Night dive <output id="oNight">Off</output>
           <input type="range" id="rNight" min="0" max="1" step="1" value="0"></label>
         <label>Blackout risk <output id="oBlack">On</output>
@@ -373,7 +373,7 @@ QA: ?view=fish|newfish|wildlife|gun|hands|watch|surface|waterline|kelp|
       </svg></div></div>
       <p class="note"><b>Reloading:</b> the gun <b>starts loaded</b> and <b>auto-reload is on by default</b> (settings / VR menu to turn it off) — after each shot the shaft and bands reload themselves.
         Manual options: tap <b>B / Y</b> for a full reload, <b>hold the left trigger</b>, or <b>squeeze the left grip and pull your hand to your chest</b> — the bands stretch as you pull and click onto the shaft; progress sticks if you let go.
-        <b>Fish on the line:</b> hold either grip to reel, easing off if tension maxes; close in, then hold the left trigger to dispatch and string it.
+        <b>Fish on the line:</b> slack line pulls nothing — let it run, hold either grip to reel once it slows, ease off if tension maxes. Haul hand-over-hand with a grip on the line/shaft, then squeeze either grip on the fish to dispatch and string it (both hands free: the gun will not auto-draw while a fish is on).
         Big fish (tuna, amberjack, cubera, wahoo) run hard and far and drag you and your float; the soft nylon line sags, drifts and can
         <b>wrap around rocks and oil-rig legs</b> — ease off and swim around to unwrap, or it can saw through.
         <b>Target readout:</b> point the gun at any animal and a small readout at the lower-right edge of your view shows its species,
@@ -384,7 +384,7 @@ QA: ?view=fish|newfish|wildlife|gun|hands|watch|surface|waterline|kelp|
         Ideal sequence: reel in, grab the fish with the left hand, then release the gun and brain it with both hands.
         <b>Knife:</b> left hand down by your left hip + squeeze the left grip to draw/sheath it (desktop K);
         it brains fish faster and cuts a tangled line (hold left trigger near the line).
-        <b>Illegal target</b> in your sights (protected, undersize, closed season, MPA): the readout says so before you shoot — tap the left trigger to photograph it instead.
+        <b>Illegal target</b> in your sights (protected, undersize, closed season, MPA): the readout warns you before you shoot, but legality never blocks the trigger — the take is marked illegal in the catch log. Tap the left trigger to photograph it instead.
         <b>Ears</b> squeeze on the way down: press <b>A</b> (or X / left stick click) to equalize.
         <b>Attract fish:</b> underwater and away from rock, <b>hold the left grip</b> to open the radial menu, point the left stick
         (up = call/grunt, right = flasher, down = sanding/scrape bottom, left = chum), then release the grip to do it.
@@ -419,13 +419,13 @@ QA: ?view=fish|newfish|wildlife|gun|hands|watch|surface|waterline|kelp|
         storms thin it, summer is peak biomass, fall is best) and the conditions check under Dive spot reads
         vis, swell and fish probability before you commit.
         <b>Current:</b> bridge pilings and the wall run hardest; it pushes and rocks you, sways your aim and burns breath faster. Your <b>left-wrist freedive watch</b> shows depth, dive time, surface interval, max depth, water temp, breath and current; raise/rotate your left hand to read it.
-        Hold <b>B / Y</b> for a second to pause — the menu opens with <b>Resume</b> and <b>Exit dive</b> (the <b>menu ≡ button</b> opens it too). A faint <b>aim guide</b> traces the shaft's real arc (drop included) from the muzzle, fading with distance — toggle it under Ocean &amp; comfort.</p>
+        Open the pause menu any time — <b>hold Y or B</b>, <b>double-squeeze both grips</b>, <b>look at your wrist watch and tap the left trigger</b>, or the <b>menu ≡ button</b> — with <b>Resume</b> and <b>Exit dive</b> at the bottom (X next row, A select, B/Y close). A faint <b>aim guide</b> traces the shaft's real arc (drop included) from the muzzle, fading with distance — toggle it under Ocean &amp; comfort.</p>
     </div>
     <div class="cols">
       <div class="card"><h2>Quest controllers — every input</h2><table>
         <tr><td>Right stick</td><td><b>Swim forward/back in the direction you are looking</b> (pitch included underwater; horizontal at the surface) · left/right <b>slides sideways</b> (strafe)</td></tr>
         <tr><td>Left stick</td><td>Left/right <b>turns</b> your head/body (smooth; snap 30° comfort option) · up/down <b>lift</b> — rise/sink · <b>at the surface, look down + pull left stick down = duck-dive</b> (the only way under)</td></tr>
-        <tr><td>Right trigger</td><td>Fire the speargun (underwater, bands loaded, gun in hand)</td></tr>
+        <tr><td>Right trigger</td><td>Fire the speargun (surface or any depth, bands loaded, gun in hand)</td></tr>
         <tr><td>Right grip squeeze / release</td><td><b>Hold the gun</b> while squeezed. Release = gun floats right beside your body at your depth, both hands free; <b>press the right grip and it draws to your hand</b> and locks in. A live fish can drag a released gun away</td></tr>
         <tr><td>Left hand to hip + left grip</td><td>Draw / sheath the <b>knife</b> in your left hand — brain fish, or hold left trigger near a tangled line to cut free</td></tr>
         <tr><td>Left grip squeeze</td><td>Grab the band to load it (squeeze + pull to chest) · on <b>solid rock/coral/wreck/rig/piling/cave wall</b>, hold on — then pull hand to chest to drag in, push away to shove out · pick up shells/gear · hold either grip to reel or breathe up. Sand/seagrass/kelp cannot be held</td></tr>
@@ -645,7 +645,10 @@ var SPOTS=[
    state.mode is kept as a derived view so gameplay code reads one
    place: drain from breath seconds (90 s chill default, burns faster
    finning hard via exertion), wary from the spookiness slider. */
-var SETTINGS={breathSec:90,spook:50,wildlife:true,night:false,blackout:true,autoReload:true};
+/* wildlife OFF by default (owner playtest: orcas were the most common
+   animal he saw — a guaranteed pod every dive). Off = rare pelagic
+   visits only; on = guaranteed dolphins/orca/whale. */
+var SETTINGS={breathSec:90,spook:50,wildlife:false,night:false,blackout:true,autoReload:true,gunOpacity:1};
 function syncSettings(){
   state.mode={drain:58/Math.max(20,SETTINGS.breathSec),
     wary:0.3+SETTINGS.spook/100*1.5,
@@ -1220,8 +1223,8 @@ function fishTex(id,sp){
 var finTex=canvasTex(256,256,function(g,w,h){
   g.clearRect(0,0,w,h);
   var grad=g.createRadialGradient(0,h,10,0,h,w*1.25);
-  grad.addColorStop(0,"rgba(255,255,255,0.95)");grad.addColorStop(0.7,"rgba(255,255,255,0.72)");
-  grad.addColorStop(1,"rgba(255,255,255,0.4)");
+  grad.addColorStop(0,"rgba(255,255,255,0.92)");grad.addColorStop(0.55,"rgba(255,255,255,0.55)");
+  grad.addColorStop(0.85,"rgba(255,255,255,0.26)");grad.addColorStop(1,"rgba(255,255,255,0.10)");
   g.fillStyle=grad;g.fillRect(0,0,w,h);
   g.strokeStyle="rgba(30,40,44,0.4)";
   for(var i=0;i<=30;i++){g.lineWidth=i%5===0?2.4:1.2;g.beginPath();
@@ -1547,6 +1550,33 @@ function addSway(mat,amount,speed){
       "transformed.z+=cos(uTime*"+(speed*0.83)+"+swayPh*1.3)*"+(amount*0.7)+"*swayW;}");
   };
   mat.customProgramCacheKey=function(){return "sway"+amount};
+  return mat}
+/* Vegetation parts around the diver: fronds within arm's reach of
+   the eyes fade out instead of plastering across the mask (owner:
+   kelp frond stuck on his face, moving with him). Nothing
+   vegetation-like may attach to the camera. */
+function addNearFade(mat){
+  var prev=mat.onBeforeCompile;
+  mat.onBeforeCompile=function(sh){
+    if(prev)prev(sh);
+    sh.vertexShader=sh.vertexShader.replace("#include <common>",
+      "#include <common>\nvarying vec3 vNearW;")
+      .replace("#include <project_vertex>",
+      "#include <project_vertex>\n"+
+      "{vec4 nearWP=vec4(transformed,1.0);\n"+
+      "#ifdef USE_INSTANCING\nnearWP=instanceMatrix*nearWP;\n#endif\n"+
+      "vNearW=(modelMatrix*nearWP).xyz;}");
+    sh.fragmentShader=sh.fragmentShader.replace("#include <common>",
+      "#include <common>\nvarying vec3 vNearW;")
+      .replace("#include <map_fragment>",
+      "#include <map_fragment>\n"+
+      "{float nearD=distance(vNearW,cameraPosition);\n"+
+      "if(nearD<0.30)discard;\n"+
+      "diffuseColor.a*=smoothstep(0.30,0.78,nearD);}");
+  };
+  var prevKey=mat.customProgramCacheKey;
+  mat.customProgramCacheKey=function(){
+    return (prevKey?prevKey():"")+"nearfade"};
   return mat}
 
 /* ============================== terrain & reef ============================== */
@@ -1935,7 +1965,7 @@ var coralRockMat=addCaustics(new THREE.MeshStandardMaterial({map:coralRockTex,
   var geo=THREE.BufferGeometryUtils.mergeGeometries([blade,blade2]);
   var mat=new THREE.MeshStandardMaterial({map:grassTex,transparent:true,alphaTest:0.34,
     side:THREE.DoubleSide,roughness:0.8,envMapIntensity:0.35});
-  addSway(mat,"0.09","1.25");
+  addSway(mat,"0.09","1.25");addNearFade(mat);
   var spots=[];
   for(var i=0;i<650;i++){
     var cx=rand(-46,46),cz=rand(-34,30);
@@ -2007,7 +2037,7 @@ var kelpSnagFronds=null;
   blade.computeVertexNormals();
   var mat=new THREE.MeshStandardMaterial({map:kelpTex,transparent:true,alphaTest:0.36,
     side:THREE.DoubleSide,roughness:0.62,envMapIntensity:0.55});
-  addSway(mat,"0.55","0.55");
+  addSway(mat,"0.55","0.55");addNearFade(mat);
   var spots=scatter(320,4,46,-0.1);
   /* cluster into groves with swim-through lanes (canopy light gaps)
      between them; nothing grows in the urchin barren */
@@ -2056,7 +2086,9 @@ var kelpSnagFronds=null;
   registerKelp(stipes,spots,stTransforms);
   /* --- storey 1: holdfasts — haptera fingers gripping the rock --- */
   var hfParts=[];
-  var hfCore=new THREE.SphereGeometry(0.34,12,9);hfCore.scale(1.25,0.55,1.25);
+  /* holdfast = tangled haptera mass ~40 cm across, NOT a smooth
+     metre-wide olive blob (owner playtest) */
+  var hfCore=new THREE.SphereGeometry(0.19,12,9);hfCore.scale(1.3,0.42,1.3);
   hfCore.translate(0,0.10,0);hfParts.push(hfCore);
   for(var hfi=0;hfi<14;hfi++){
     var hang=hfi/14*Math.PI*2+rand(-0.15,0.15);
@@ -2070,12 +2102,12 @@ var kelpSnagFronds=null;
     hfParts.push(finger);
   }
   var hfGeo=THREE.BufferGeometryUtils.mergeGeometries(hfParts);
-  var hfMat=new THREE.MeshStandardMaterial({color:0x5c4a26,roughness:0.85,envMapIntensity:0.35});
+  var hfMat=new THREE.MeshStandardMaterial({color:0x46381e,roughness:0.95,envMapIntensity:0.25});
   var hfSpots=spots.filter(function(s,i){return i%3===0});
   var holdfasts=new THREE.InstancedMesh(hfGeo,hfMat,hfSpots.length);
   var hfTransforms=[];
   hfSpots.forEach(function(s,i){
-    var sc=rand(0.9,1.9); /* a mature holdfast mass runs a foot and more */
+    var sc=rand(0.7,1.15); /* 35-55 cm across with haptera */
     hfTransforms.push({rot:[0,rand(0,6.28),0],sc:[sc,sc*0.85,sc],yOff:-0.04});
     dummy.position.set(s.x,s.y+0.06,s.z);dummy.rotation.set(0,hfTransforms[i].rot[1],0);
     dummy.scale.set(sc,sc*0.85,sc);dummy.updateMatrix();
@@ -2132,13 +2164,14 @@ var kelpSnagFronds=null;
   canopyIM.userData.full=200;
   kelpGroup.add(canopyIM);
   /* pneumatocysts: gas bladders along the upper stipes, pulling up */
-  var bulbGeo=new THREE.SphereGeometry(0.10,10,8);bulbGeo.scale(1,1.55,1);
-  var bulbMat=new THREE.MeshStandardMaterial({color:0x93a83e,roughness:0.4,envMapIntensity:0.75});
+  /* pneumatocysts are 5-10 cm gas bladders, not 45 cm olives */
+  var bulbGeo=new THREE.SphereGeometry(0.042,10,8);bulbGeo.scale(1,1.6,1);
+  var bulbMat=new THREE.MeshStandardMaterial({color:0x7d8f3a,roughness:0.45,envMapIntensity:0.65});
   var bulbs=new THREE.InstancedMesh(bulbGeo,bulbMat,spots.length*3);
   spots.forEach(function(s,i){
     for(var k=0;k<3;k++){
       dummy.position.set(s.x+rand(-0.35,0.35),s.y+rand(5.5,10.5),s.z+rand(-0.35,0.35));
-      dummy.rotation.set(0,0,rand(-0.4,0.4));dummy.scale.setScalar(rand(0.8,1.5));
+      dummy.rotation.set(0,0,rand(-0.4,0.4));dummy.scale.setScalar(rand(0.8,1.3));
       dummy.updateMatrix();bulbs.setMatrixAt(i*3+k,dummy.matrix);
     }
   });
@@ -2243,7 +2276,9 @@ var kelpSnagFronds=null;
     frond.renderOrder=8;kelpSnagFronds.add(frond);
   });
   kelpSnagFronds.visible=false;
-  camera.add(kelpSnagFronds);
+  /* NOT camera-attached: snag fronds draped over the view read as a
+     frond stuck to the mask (owner playtest). The snag itself —
+     drag, hint, knife cut — stays; the face overlay goes. */
 })();
 /* conform the barren disc + critters to the active habitat floor */
 function layoutKelpFloor(){
@@ -3241,7 +3276,7 @@ function nearestGrabPoint(hand){return nearestSolid(hand,0.92)}
    stays enterable) and the cave is a tube: inside, you are kept off
    the wall; the mouths stay open. prevPos tells which side of the
    cave wall you came from. Returns true if it pushed. ---- */
-function resolveSolidCollision(pos,radius,vel,prevPos){
+function resolveSolidCollision(pos,radius,vel,prevPos,cheap){
   var pushed=false;
   function pushOut(nx,ny,nz,depth){
     if(depth<=0)return;
@@ -3282,11 +3317,11 @@ function resolveSolidCollision(pos,radius,vel,prevPos){
         var c=structureColliders[ci];
         if(c.label==="wreck hull"||c.label==="wreck bow")continue;
         if(Math.abs(c.x-pos.x)>4.5||Math.abs(c.z-pos.z)>4.5)continue;
-        if(c.cyl)cylinder(c.x,c.z,c.r*0.92,c.y0,c.y1);
-        else sphere(c.x,c.y,c.z,c.r*0.88);
+        if(c.cyl)cylinder(c.x,c.z,c.r*0.98,c.y0,c.y1);
+        else sphere(c.x,c.y,c.z,c.r*0.97);
       }
     }
-    scatterRegistry.forEach(function(r){
+    if(!cheap)scatterRegistry.forEach(function(r){
       if(r.tag!=="coralhead"||!r.im.parent||!r.im.parent.visible)return;
       for(var i=0;i<Math.min(r.im.count,r.spots.length);i++){
         var sp=r.spots[i],sc=r.transforms[i].sc;
@@ -3296,7 +3331,7 @@ function resolveSolidCollision(pos,radius,vel,prevPos){
           Math.max(sc[0],sc[2])*0.55);
       }
     });
-    if(propGroups.wreck&&propGroups.wreck.visible){
+    if(!cheap&&propGroups.wreck&&propGroups.wreck.visible){
       for(var ri=0;ri<7;ri++){
         var rx=-8+ri*2.4,ry=terrainH(rx,-14)+0.4,rr=3.4-ri*0.16;
         var ang=clamp(Math.atan2(pos.y-ry,pos.x-rx),0,Math.PI);
@@ -3307,7 +3342,7 @@ function resolveSolidCollision(pos,radius,vel,prevPos){
       segment(new THREE.Vector3(-3,terrainH(-3,-14)+0.5,-14),
         new THREE.Vector3(-4.5,terrainH(-3,-14)+10.5,-14),0.13);
     }
-    if(propGroups.rig&&propGroups.rig.visible&&window.__rigLegs){
+    if(!cheap&&propGroups.rig&&propGroups.rig.visible&&window.__rigLegs){
       var legs=window.__rigLegs;
       [-6,-14,-22].forEach(function(y){
         for(var li=0;li<4;li++){
@@ -3683,7 +3718,7 @@ var FISH_TYPES={
   grunt:{depth:0.46,width:0.15,tail:"round",tailS:0.85},
   hog:{depth:0.34,width:0.14,tail:"fork",tailS:1},
   mahi:{depth:0.50,width:0.14,tail:"fork",tailS:1.15,forehead:true},
-  trigger:{depth:0.62,width:0.105,tail:"round",tailS:0.8},
+  trigger:{depth:0.58,width:0.14,tail:"round",tailS:0.8}, /* deep-bodied, not a disc */
   tuna:{depth:0.33,width:0.155,tail:"lunate",tailS:1.1},
   cuda:{depth:0.24,width:0.11,tail:"fork",tailS:0.9},
   lion:{depth:0.46,width:0.14,tail:"round",tailS:1.05},
@@ -3809,7 +3844,11 @@ function fishBodyGeo(type){
   }
   for(var r2=0;r2<rings;r2++)for(var s2=0;s2<segs;s2++){
     var a0=r2*segs+s2,b0=r2*segs+(s2+1)%segs,c0=(r2+1)*segs+s2,d0=(r2+1)*segs+(s2+1)%segs;
-    indices.push(a0,c0,b0,b0,c0,d0);
+    /* outward winding (a,b,c)/(b,d,c): the old (a,c,b) order faced
+       every quad INWARD — near side culled, far-side skin visible
+       through the body (hollow/inside-out, owner playtest), normals
+       inverted so dorsal/belly shading swapped too */
+    indices.push(a0,b0,c0,b0,d0,c0);
   }
   /* snout + peduncle caps */
   var tailC=positions.length/3;positions.push(-0.515,0,0);uvs.push(0,0.5);
@@ -3856,11 +3895,11 @@ function tailGeo(style,scale){
       [-0.13,0.02,-0.16,0.1],[-0.11,-0.01,-0.12,-0.05],[-0.15,-0.12],
       [-0.1,-0.09,-0.04,-0.05],[0.01,-0.035]],true);
   }else if(style==="round"){
-    g=shapeGeo([[0.01,0.04],[-0.15,0.15,-0.1,0.14],[-0.19,0.02,-0.2,0.1],
-      [-0.19,-0.02,-0.2,-0.1],[-0.15,-0.15,-0.1,-0.14],[0.01,-0.04]],true);
+    g=shapeGeo([[0.01,0.035],[-0.12,0.125,-0.08,0.115],[-0.165,0.015,-0.175,0.08],
+      [-0.165,-0.015,-0.175,-0.08],[-0.12,-0.125,-0.08,-0.115],[0.01,-0.035]],true);
   }else{
-    g=shapeGeo([[0.01,0.04],[-0.15,0.18,-0.06,0.13],[-0.2,0.19],[-0.12,0.01,-0.13,0.09],
-      [-0.12,-0.01,-0.13,-0.09],[-0.2,-0.19],[-0.15,-0.18,-0.06,-0.13],[0.01,-0.04]],true);
+    g=shapeGeo([[0.01,0.035],[-0.13,0.155,-0.05,0.11],[-0.185,0.175],[-0.115,0.012,-0.12,0.08],
+      [-0.115,-0.012,-0.12,-0.08],[-0.185,-0.175],[-0.13,-0.155,-0.05,-0.11],[0.01,-0.035]],true);
   }
   g.scale(scale,scale,1);
   tailGeoCache[key]=g;return g;
@@ -3877,14 +3916,14 @@ function finsGeo(type){
   }
   function topY(x){return fishHeightAt(type,x+0.5)/2}
   function botY(x){return -fishHeightAt(type,x+0.5)/2}
-  var dh=T.depth*0.34;
+  var dh=T.depth*0.21; /* low swept dorsal, not a sail */
   /* dorsal fin following the back */
   parts.push(tagFin(shapeGeo([
-    [-0.34,topY(-0.34)-0.02],
-    [-0.16,topY(-0.16)+dh,-0.28,topY(-0.28)+dh*0.75],
-    [0.1,topY(0.1)+dh*0.72,0.0,topY(0)+dh],
-    [0.24,topY(0.24)-0.015,0.18,topY(0.18)+dh*0.3],
-    [0.05,topY(0.05)-0.03],[-0.18,topY(-0.18)-0.03]
+    [-0.36,topY(-0.36)-0.015],
+    [-0.22,topY(-0.22)+dh*0.82,-0.32,topY(-0.32)+dh*0.55],
+    [0.02,topY(0.02)+dh,-0.08,topY(-0.08)+dh*0.95],
+    [0.22,topY(0.22)-0.01,0.14,topY(0.14)+dh*0.55],
+    [0.04,topY(0.04)-0.025],[-0.2,topY(-0.2)-0.025]
   ],true),0));
   /* anal fin */
   parts.push(tagFin(shapeGeo([
@@ -3900,8 +3939,8 @@ function finsGeo(type){
   ],true),0));
   /* pectoral fins, angled off the flank */
   [-1,1].forEach(function(side){
-    var pec=shapeGeo([[0,0.035],[-0.17,0.1,-0.1,0.09],[-0.2,0.0,-0.19,0.06],
-      [-0.1,-0.045,-0.15,-0.03],[0,-0.03]],true);
+    var pec=shapeGeo([[0,0.028],[-0.13,0.075,-0.07,0.07],[-0.165,-0.005,-0.155,0.045],
+      [-0.08,-0.038,-0.12,-0.028],[0,-0.024]],true);
     var m=new THREE.Matrix4()
       .makeRotationFromEuler(new THREE.Euler(side*0.55,side*-0.85,-0.35));
     m.setPosition(0.26,-T.depth*0.14,side*fishWidthAt(type,0.76)/2*0.92);
@@ -3916,10 +3955,24 @@ function finsGeo(type){
    the eye painted in the texture sheet. Small, glossy, seated
    flush in the socket so it reads as a wet eye over the texture. */
 var eyeGeo=(function(){
-  var g=new THREE.SphereGeometry(0.016,14,11);g.scale(1,1,0.5);return g;
+  var g=new THREE.SphereGeometry(0.0135,14,11);g.scale(1,1,0.45);return g;
 })();
 var eyeMat=new THREE.MeshPhysicalMaterial({color:0x14100c,roughness:0.05,
   metalness:0,clearcoat:1,clearcoatRoughness:0.08,envMapIntensity:2.2});
+/* Mouths are a curved jawline slit hugging the head (tube along the
+   jaw), never a round disc (owner playtest: orca mouth was round).
+   pts are [x,y,z] in unit body space, one side; mirrored here. */
+var mouthMat=new THREE.MeshStandardMaterial({color:0x1a1210,roughness:0.55,
+  envMapIntensity:0.4});
+function addMouthLine(parent,pts,radius,mat){
+  [-1,1].forEach(function(side){
+    var curve=new THREE.CatmullRomCurve3(pts.map(function(q){
+      return new THREE.Vector3(q[0],q[1],side*Math.abs(q[2]))}));
+    var tube=new THREE.Mesh(new THREE.TubeGeometry(curve,20,radius,6),
+      mat||mouthMat);
+    tube.name="mouthLine";parent.add(tube);
+  });
+}
 /* Fish animation in the vertex shader (no extra draw calls):
    body bend with per-style wavelength/stiffness, breathing jaw drop +
    operculum (gill cover) flare on the body, dorsal/anal undulation
@@ -4106,6 +4159,13 @@ function updateFishAnim(f,dt,ctx){
   if(ctx.quiver>0){f.bend.breath.value=0.85*ctx.quiver;
     f.bend.gill.value=0.9*ctx.quiver}
   if(ctx.dead){f.bend.breath.value=0.25;f.bend.gill.value=0.1}
+  /* mammals: no operculum, mouth stays shut — the generic jaw-drop
+     shader pumped a round open mouth on the orca (owner playtest) */
+  if(f.kind==="dolphin"||f.kind==="orca"||f.kind==="whale"){
+    f.bend.breath.value*=0.05;f.bend.gill.value=0;
+  }else if(f.kind==="shark"||f.kind==="turtle"||f.kind==="ray"){
+    f.bend.breath.value*=0.35;f.bend.gill.value*=0.4;
+  }
   /* wildlife propulsion through the same beat: horizontal fluke
      pitches, turtle flippers row, ray disc undulates */
   var ud=f.group?f.group.userData:null;
@@ -4144,8 +4204,8 @@ function makeFish(id,depthBand){
   var finCol=new THREE.Color(sp.col2).lerp(new THREE.Color(sp.col),0.35)
     .offsetHSL(rand(-0.03,0.03),rand(-0.08,0.08),rand(-0.06,0.06));
   var finMat=addFishBend(new THREE.MeshStandardMaterial({
-    color:finCol,map:finTex,transparent:true,alphaTest:0.1,side:THREE.DoubleSide,
-    roughness:0.5,envMapIntensity:0.65}),bend,0,"fin");
+    color:finCol,map:finTex,transparent:true,opacity:0.9,alphaTest:0.04,
+    side:THREE.DoubleSide,roughness:0.5,envMapIntensity:0.65}),bend,0,"fin");
   var fins=new THREE.Mesh(finsGeo(type),finMat);g.add(fins);
   var tailMat=addFishBend(finMat.clone(),bend,-0.47,"tail");
   var tailPivot=new THREE.Group();tailPivot.position.x=-0.47;g.add(tailPivot);
@@ -4162,6 +4222,12 @@ function makeFish(id,depthBand){
     eye.position.set(eyeT-0.5,eyeY,side*eyeZ);
     g.add(eye);
   });
+  /* lips/jaw slit: snout tip curving back below the eye; grouper-like
+     types get a heavier lip line, slim pelagics a fine one */
+  var mw=fishWidthAt(type,0.86)/2,mh=fishHeightAt(type,0.86)/2;
+  addMouthLine(g,[[0.508,-mh*0.18,0.004],[0.478,-mh*0.34,mw*0.62],
+    [0.425,-mh*0.40,mw*0.94],[0.365,-mh*0.26,mw*1.0]],
+    (type==="standard"||type==="deep")?0.0042:0.0032);
   var band=depthBand||[-sp.depth[1],-sp.depth[0]];
   var depthM=rand(band[0],band[1]);
   var depthFrac=clamp((depthM-band[0])/Math.max(1,band[1]-band[0]),0,1);
@@ -4216,6 +4282,9 @@ function makeFish(id,depthBand){
     state:"swim",stamina:0,home:g.position.clone(),flee:0,depthBand:band,
     curiosityT:0,inspect:0,protected:!!sp.protected,name:sp.name,
     kelpLayer:kelpLayer,grove:grove,edgeAngle:rand(0,6.28)};
+  /* heading starts aligned with velocity — identity heading with a
+     random velocity swam sideways/backwards for the first second */
+  orientFish(f,f.vel,10,100);
   fishList.push(f);return f;
 }
 function disposeFishGroup(g){
@@ -4292,22 +4361,28 @@ function stockFish(){
    humpback's blubber/brain depth put stoning out of shaft reach. */
 var WILDLIFE_SP={
  dolphin:{name:"Bottlenose dolphin",latin:"Tursiops truncatus",protected:true,
-  burst:0.85,spook:3.5,wary:0.35,kgK:14.5,stonePen:0.52,brainX:0.16,brainY:0.72,
+  burst:0.85,spook:3.5,wary:0.35,speed:3.2,curiosity:0.8,schooling:0.75,bottom:0,flasher:0.3,
+  kgK:14.5,stonePen:0.52,brainX:0.16,brainY:0.72,
   season:"Protected — illegal to shoot (marine mammal)"},
  orca:{name:"Orca",latin:"Orcinus orca",protected:true,
-  burst:0.90,spook:5,wary:0.4,kgK:15,stonePen:0.92,brainX:0.15,brainY:0.70,skull:true,
+  burst:0.90,spook:5,wary:0.4,speed:2.6,curiosity:0.45,schooling:0.8,bottom:0,flasher:0.15,
+  kgK:15,stonePen:0.92,brainX:0.15,brainY:0.70,skull:true,
   season:"Protected — illegal to shoot (marine mammal)"},
  whale:{name:"Humpback whale",latin:"Megaptera novaeangliae",protected:true,
-  burst:0.55,spook:8,wary:0.45,kgK:15.4,stonePen:1.10,brainX:0.14,brainY:0.68,skull:true,
+  burst:0.55,spook:8,wary:0.45,speed:1.7,curiosity:0.25,schooling:0.3,bottom:0,
+  kgK:15.4,stonePen:1.10,brainX:0.14,brainY:0.68,skull:true,
   season:"Protected — illegal to shoot (marine mammal)"},
  shark:{name:"Caribbean reef shark",latin:"Carcharhinus perezi",protected:true,
-  burst:0.85,spook:6,wary:0.55,kgK:11,stonePen:0.50,brainX:0.20,brainY:0.68,
+  burst:0.85,spook:6,wary:0.55,speed:2.2,curiosity:0.5,schooling:0,bottom:0.3,flasher:0.2,
+  kgK:11,stonePen:0.50,brainX:0.20,brainY:0.68,
   season:"Protected — shark spearing prohibited here"},
  turtle:{name:"Green sea turtle",latin:"Chelonia mydas",protected:true,
-  burst:0.30,spook:4,wary:0.4,kgK:7,stonePen:0.62,brainX:0.08,brainY:0.55,skull:true,
+  burst:0.30,spook:4,wary:0.4,speed:0.95,curiosity:0.3,schooling:0,bottom:0.6,
+  kgK:7,stonePen:0.62,brainX:0.08,brainY:0.55,skull:true,
   season:"Protected — illegal to shoot"},
  ray:{name:"Southern stingray",latin:"Hypanus americanus",protected:true,
-  burst:0.55,spook:3.5,wary:0.4,kgK:4.5,stonePen:0.45,brainX:0.18,brainY:0.55,
+  burst:0.55,spook:3.5,wary:0.4,speed:1.1,curiosity:0.2,schooling:0.2,bottom:0.65,
+  kgK:4.5,stonePen:0.45,brainX:0.18,brainY:0.55,
   season:"Protected — illegal to shoot here"}
 };
 var wildlife=[];
@@ -4326,8 +4401,12 @@ var wildlife=[];
       protected:true,sp:sp,len:cm/100,
       type:kind==="shark"?"reefshark":kind,
       hitScale:(kind==="turtle"||kind==="ray")?cm/100:1,
-      state:"swim",flee:0,stamina:0,blend:1,spotVisible:true,
-      vel:new THREE.Vector3(1,0,0),fleeVel:new THREE.Vector3(),
+      state:"swim",flee:0,fleeGoal:0,stamina:0,blend:1,spotVisible:true,
+      inspect:0,spookMem:0,startleT:0,startleAmt:0,retarget:rand(0,3),
+      depthBand:[Math.max(1,-y-3),Math.max(4,-y+5)],
+      swim:swimStyleFor(kind==="turtle"?"sheephead":
+        kind==="ray"?"lionfish":"tuna"),
+      vel:new THREE.Vector3(1,0,0).multiplyScalar((sp.speed||1.5)*0.7),
       bend:group.userData.bend||makeBend(SWIM_STYLES.carangiform,"slim"),
       tail:group.userData.tail||null,bodyMat:bodyMat,
       beatPhase:rand(0,6.28),breathPhase:rand(0,6.28),pecPhase:rand(0,6.28),
@@ -4464,7 +4543,11 @@ var wildlife=[];
     for(var r2=0;r2<rings;r2++)for(var s2=0;s2<segs;s2++){
       var a0=r2*segs+s2,b0=r2*segs+(s2+1)%segs,
           c0=(r2+1)*segs+s2,d0=(r2+1)*segs+(s2+1)%segs;
-      indices.push(a0,c0,b0,b0,c0,d0);
+      /* outward winding (a,b,c)/(b,d,c): the old (a,c,b) order faced
+         every quad INWARD — near side culled, far-side skin visible
+         through the body (hollow/inside-out, owner playtest), normals
+         inverted so dorsal/belly shading swapped too */
+      indices.push(a0,b0,c0,b0,d0,c0);
     }
     var tailC=positions.length/3;positions.push(-0.515,0,0);uvs.push(0,0.5);
     var headC=positions.length/3;
@@ -4524,27 +4607,30 @@ var wildlife=[];
     var finMat=addFishBend(new THREE.MeshStandardMaterial({color:tailCol,
       roughness:0.5,side:THREE.DoubleSide,envMapIntensity:0.65}),bend,0,"fin");
     /* triangular dorsal, second dorsal, pectorals, heterocercal tail */
-    var dorsal=new THREE.Mesh(finGeo(0.20,0.17,0.35,0.012),finMat);
+    var dorsal=new THREE.Mesh(finGeo(0.20,0.17,0.35,0.006),finMat);
     dorsal.rotation.z=Math.PI/2-0.42;dorsal.position.set(0.10,0.105,0);
     grp.add(dorsal);
-    var dorsal2=new THREE.Mesh(finGeo(0.10,0.075,0.3,0.009),finMat);
+    var dorsal2=new THREE.Mesh(finGeo(0.10,0.075,0.3,0.005),finMat);
     dorsal2.rotation.z=Math.PI/2-0.5;dorsal2.position.set(-0.30,0.062,0);
     grp.add(dorsal2);
     [-1,1].forEach(function(side){
-      var pec=new THREE.Mesh(finGeo(0.30,0.105,0.45,0.010),finMat);
+      var pec=new THREE.Mesh(finGeo(0.30,0.105,0.45,0.005),finMat);
       pec.position.set(0.24,-0.085,side*0.055);
       orientFin(pec,[-0.52,-0.42,side*0.85],[0.15,1,side*0.25]);
       grp.add(pec);
       var eye=new THREE.Mesh(eyeGeo,eyeMat);
-      eye.scale.setScalar(1.15);
+      eye.scale.setScalar(0.55);
       eye.position.set(0.405,0.005,side*0.058);grp.add(eye);
     });
+    /* shark mouth: wide arc on the underside of the snout */
+    addMouthLine(grp,[[0.485,-0.045,0.003],[0.44,-0.062,0.038],
+      [0.385,-0.058,0.062],[0.335,-0.038,0.072]],0.0035);
     var tailPivot=new THREE.Group();tailPivot.position.x=-0.47;grp.add(tailPivot);
     var tailMat=addFishBend(finMat.clone(),bend,-0.47,"tail");
-    var upper=new THREE.Mesh(finGeo(0.34,0.13,0.5,0.011),tailMat);
+    var upper=new THREE.Mesh(finGeo(0.34,0.13,0.5,0.005),tailMat);
     orientFin(upper,[-0.58,1,0],[0,0,1]);upper.position.set(-0.02,0.01,0);
     tailPivot.add(upper);
-    var lower=new THREE.Mesh(finGeo(0.20,0.10,0.4,0.010),tailMat);
+    var lower=new THREE.Mesh(finGeo(0.20,0.10,0.4,0.005),tailMat);
     orientFin(lower,[-0.52,-1,0],[0,0,1]);lower.position.set(-0.02,-0.01,0);
     tailPivot.add(lower);
     grp.userData.tail=tailPivot;grp.userData.bend=bend;
@@ -4592,13 +4678,13 @@ var wildlife=[];
     /* dorsal fin: falcate dolphin, tall triangular orca, tiny humpback */
     var dorsal;
     if(kind==="orca"){
-      dorsal=new THREE.Mesh(finGeo(0.30,0.15,0.12,0.016),finMat);
+      dorsal=new THREE.Mesh(finGeo(0.30,0.15,0.12,0.006),finMat);
       dorsal.rotation.z=Math.PI/2-0.16;dorsal.position.set(0.02,0.155,0);
     }else if(kind==="whale"){
-      dorsal=new THREE.Mesh(finGeo(0.11,0.075,0.4,0.012),finMat);
+      dorsal=new THREE.Mesh(finGeo(0.11,0.075,0.4,0.005),finMat);
       dorsal.rotation.z=Math.PI/2-0.55;dorsal.position.set(-0.30,0.115,0);
     }else{
-      dorsal=new THREE.Mesh(finGeo(0.19,0.115,0.55,0.011),finMat);
+      dorsal=new THREE.Mesh(finGeo(0.19,0.115,0.55,0.005),finMat);
       dorsal.rotation.z=Math.PI/2-0.48;dorsal.position.set(0.0,0.115,0);
     }
     grp.add(dorsal);
@@ -4606,15 +4692,15 @@ var wildlife=[];
     [-1,1].forEach(function(side){
       var pec;
       if(kind==="whale"){
-        pec=new THREE.Mesh(finGeo(0.27,0.062,0.25,0.012),whiteMat);
+        pec=new THREE.Mesh(finGeo(0.27,0.062,0.25,0.005),whiteMat);
         pec.position.set(0.22,-0.10,side*0.085);
         orientFin(pec,[-0.28,-0.30,side*1],[0.1,1,side*0.3]);
       }else if(kind==="orca"){
-        pec=new THREE.Mesh(finGeo(0.21,0.13,0.15,0.014),finMat);
+        pec=new THREE.Mesh(finGeo(0.21,0.13,0.15,0.006),finMat);
         pec.position.set(0.24,-0.12,side*0.09);
         orientFin(pec,[-0.45,-0.50,side*0.85],[0.15,1,side*0.25]);
       }else{
-        pec=new THREE.Mesh(finGeo(0.20,0.085,0.5,0.009),finMat);
+        pec=new THREE.Mesh(finGeo(0.20,0.085,0.5,0.004),finMat);
         pec.position.set(0.24,-0.09,side*0.06);
         orientFin(pec,[-0.55,-0.42,side*0.82],[0.15,1,side*0.25]);
       }
@@ -4625,7 +4711,7 @@ var wildlife=[];
     var flukePivot=new THREE.Group();flukePivot.position.x=-0.485;grp.add(flukePivot);
     [-1,1].forEach(function(side){
       var blade=new THREE.Mesh(
-        finGeo(kind==="whale"?0.30:0.24,kind==="whale"?0.11:0.095,0.55,0.010),
+        finGeo(kind==="whale"?0.30:0.24,kind==="whale"?0.11:0.095,0.55,0.004),
         finMat);
       blade.position.set(-0.015,0,side*0.012);
       orientFin(blade,[-0.34,0.02,side*1],[0,1,0]);
@@ -4638,12 +4724,38 @@ var wildlife=[];
     }
     [-1,1].forEach(function(side){
       var eye=new THREE.Mesh(eyeGeo,eyeMat);
-      eye.scale.setScalar(kind==="whale"?0.9:1.25);
+      /* unit eye x body scale: orca ~6 cm, dolphin ~3.5 cm, whale ~7 cm
+         (the old 1.25 scale made a 25 cm eye on the orca) */
+      eye.scale.setScalar(kind==="whale"?0.22:kind==="orca"?0.34:0.55);
       eye.position.set(kind==="whale"?0.345:0.385,
-        kind==="orca"?-0.01:0.0,
-        side*(kind==="orca"?0.098:kind==="whale"?0.105:0.068));
+        kind==="orca"?-0.035:kind==="whale"?-0.045:-0.01,
+        side*(kind==="orca"?0.100:kind==="whale"?0.108:0.070));
       grp.add(eye);
     });
+    /* species mouths: orca curved jawline smile with conical teeth,
+       dolphin beak line, humpback long jawline over the throat */
+    if(kind==="orca"){
+      addMouthLine(grp,[[0.508,-0.052,0.004],[0.468,-0.068,0.052],
+        [0.415,-0.066,0.088],[0.355,-0.045,0.108],[0.305,-0.018,0.116]],0.0032);
+      var toothMat=new THREE.MeshStandardMaterial({color:0xf2ead8,
+        roughness:0.35,envMapIntensity:0.7});
+      [-1,1].forEach(function(side){
+        for(var ti=0;ti<7;ti++){
+          var tt=ti/6;
+          var tooth=new THREE.Mesh(new THREE.ConeGeometry(0.0021,0.0075,6),toothMat);
+          tooth.position.set(0.492-tt*0.13,-0.062+tt*tt*0.038,
+            side*(0.018+tt*0.082));
+          tooth.rotation.x=Math.PI; /* points down from the upper jaw */
+          grp.add(tooth);
+        }
+      });
+    }else if(kind==="dolphin"){
+      addMouthLine(grp,[[0.60,-0.062,0.002],[0.53,-0.066,0.020],
+        [0.46,-0.058,0.042],[0.40,-0.038,0.058]],0.0024);
+    }else{
+      addMouthLine(grp,[[0.505,-0.062,0.004],[0.45,-0.082,0.055],
+        [0.37,-0.088,0.095],[0.27,-0.072,0.118]],0.0034);
+    }
     grp.scale.set(lenM,lenM,lenM);
     grp.userData.fluke=flukePivot;grp.userData.bend=bend;
     grp.userData.beatPhase=rand(0,6.28);
@@ -4746,21 +4858,74 @@ var loadAnim={active:false,mode:"auto",phase:"brace",t:0,progress:1,startDist:0,
   fromPos:null,fromQuat:null,leftFromPos:null,leftFromQuat:null,returnT:0,retFromPos:null,retFromQuat:null};
 var bandProgressShown=1;
 var controlsVisible=false,vrPaused=false;
+/* Lofted organic form: superellipse cross-sections along +X.
+   sections: [x, halfWidth(z), top(+y), bottom(-y mag), zCentre, yCentre]
+   UV u along length, v around (v=1 top, 0 bottom, .5 flanks) so wood
+   laminate / camo land correctly. Optional two-material split:
+   faces with sin(angle) > splitY get material 0, else material 1. */
+function loftGeo(sections,radial,splitY,uScale){
+  radial=radial||22;
+  var positions=[],uvs=[],idxA=[],idxB=[];
+  var x0=sections[0][0],x1=sections[sections.length-1][0];
+  sections.forEach(function(sec){
+    var x=sec[0],hw=sec[1],top=sec[2],bot=sec[3],
+      zc=sec[4]||0,yc=sec[5]||0;
+    for(var si=0;si<radial;si++){
+      var a=si/radial*Math.PI*2,cy=Math.cos(a),sz=Math.sin(a);
+      /* a=0 at top (+y), a=pi/2 at +z flank */
+      var y=yc+(cy>=0?top:-bot)*Math.sign(cy)*Math.pow(Math.abs(cy),0.78);
+      var z=zc+hw*Math.sign(sz)*Math.pow(Math.abs(sz),0.72);
+      positions.push(x,y,z);
+      uvs.push((x-x0)/Math.max(0.001,x1-x0)*(uScale||1),0.5+cy*0.5);
+    }
+  });
+  for(var r=0;r<sections.length-1;r++)for(var s2=0;s2<radial;s2++){
+    var a0=r*radial+s2,b0=r*radial+(s2+1)%radial,
+      c0=(r+1)*radial+s2,d0=(r+1)*radial+(s2+1)%radial;
+    /* outward winding for +X loft with a from top toward +z */
+    var midSin=Math.sin((s2+0.5)/radial*Math.PI*2);
+    var topness=Math.cos((s2+0.5)/radial*Math.PI*2);
+    var arr=(splitY===undefined||topness>splitY)?idxA:idxB;
+    arr.push(a0,c0,b0,b0,c0,d0);
+  }
+  /* end caps */
+  function cap(sec,flip){
+    var ci=positions.length/3;
+    positions.push(sec[0],sec[5]||0,sec[4]||0);
+    uvs.push(flip?1:0,0.5);
+    var base=flip?(sections.length-1)*radial:0;
+    for(var s3=0;s3<radial;s3++){
+      if(flip)idxA.push(ci,base+s3,base+(s3+1)%radial);
+      else idxA.push(ci,base+(s3+1)%radial,base+s3);
+    }
+  }
+  cap(sections[0],false);cap(sections[sections.length-1],true);
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+  geo.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));
+  geo.setIndex(idxA.concat(idxB));
+  if(splitY!==undefined){
+    geo.addGroup(0,idxA.length,0);
+    geo.addGroup(idxA.length,idxB.length,1);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
 (function buildGun(){
   var wood=new THREE.MeshPhysicalMaterial({map:gunTeakTex,normalMap:teakNor,
-    normalScale:new THREE.Vector2(0.22,0.22),roughness:0.46,
-    color:0xffffff,clearcoat:0.85,clearcoatRoughness:0.24,envMapIntensity:1.15});
-  var walnut=new THREE.MeshPhysicalMaterial({map:gunTeakTex,color:0x8a5c34,
-    roughness:0.5,clearcoat:0.6,clearcoatRoughness:0.3,envMapIntensity:0.9});
+    normalScale:new THREE.Vector2(0.18,0.18),roughness:0.44,
+    color:0xe8d8c4,clearcoat:0.8,clearcoatRoughness:0.26,envMapIntensity:1.1});
+  var walnut=new THREE.MeshPhysicalMaterial({map:gunTeakTex,color:0x7a4e2a,
+    roughness:0.5,clearcoat:0.55,clearcoatRoughness:0.32,envMapIntensity:0.9});
   var carbon=new THREE.MeshPhysicalMaterial({map:gunCarbonTex,bumpMap:gunCarbonTex,
-    bumpScale:0.35,roughness:0.34,metalness:0.12,clearcoat:0.9,
-    clearcoatRoughness:0.18,envMapIntensity:1.25});
-  var steel=new THREE.MeshStandardMaterial({color:0xd7e3ec,roughness:0.13,metalness:1,envMapIntensity:1.7});
-  var dark=new THREE.MeshStandardMaterial({color:0x232b32,roughness:0.42,metalness:0.55,envMapIntensity:0.95});
-  /* planar side-projection UVs for extruded parts: ExtrudeGeometry's raw
-     UVs are in metres, which smeared the teak into muddy streaks — the
-     main reason the gun looked cheap. Map x along the grain, y across
-     the laminate stripes. */
+    bumpScale:0.3,roughness:0.32,metalness:0.12,clearcoat:0.9,
+    clearcoatRoughness:0.16,envMapIntensity:1.25});
+  var steel=new THREE.MeshStandardMaterial({color:0xd7e3ec,roughness:0.14,
+    metalness:1,envMapIntensity:1.7});
+  var dark=new THREE.MeshStandardMaterial({color:0x232b32,roughness:0.42,
+    metalness:0.55,envMapIntensity:0.95});
+  var rubber=new THREE.MeshStandardMaterial({map:gripTex,color:0x9aa4ac,
+    roughness:0.9,envMapIntensity:0.35});
   function sideUV(geo,x0,x1,y0,y1){
     var pos=geo.attributes.position,uv=new Float32Array(pos.count*2);
     for(var i=0;i<pos.count;i++){
@@ -4769,263 +4934,318 @@ var controlsVisible=false,vrPaused=false;
     }
     geo.setAttribute("uv",new THREE.BufferAttribute(uv,2));return geo;
   }
-  var rubber=new THREE.MeshStandardMaterial({map:gripTex,roughness:0.88,envMapIntensity:0.4});
-  /* tapered laminated teak stock: extruded side profile, beveled edges */
-  var prof=new THREE.Shape();
-  prof.moveTo(-0.36,0.038);
-  prof.quadraticCurveTo(0.1,0.045,0.6,0.032);
-  prof.quadraticCurveTo(0.73,0.026,0.73,-0.008);
-  prof.quadraticCurveTo(0.5,-0.038,0.24,-0.048);
-  prof.lineTo(-0.18,-0.062);
-  prof.quadraticCurveTo(-0.37,-0.055,-0.36,0.038);
-  var stockGeo=new THREE.ExtrudeGeometry(prof,{depth:0.052,bevelEnabled:true,
-    bevelThickness:0.014,bevelSize:0.013,bevelSegments:3,curveSegments:14});
-  stockGeo.translate(0,0,-0.026);
-  sideUV(stockGeo,-0.42,0.78,-0.085,0.068);
-  var stock=new THREE.Mesh(stockGeo,wood);stock.castShadow=true;gun.add(stock);
-  /* carbon inlay pinstripes along both flanks + steel stock pins */
+  /* laminated teak stock: lofted, tapered in width AND depth —
+     deep at the grip, slim at the muzzle (the old extruded plank
+     was 8 cm wide the whole length and read as a board) */
+  /* real teak gun proportions: long but SLIM — 4 cm max width
+     tapering to a 2.4 cm muzzle (owner: the old gun covered the
+     view; real barrels are 3-4 cm) */
+  var stock=new THREE.Mesh(loftGeo([
+    [-0.405,0.014,0.044,0.034],[-0.34,0.019,0.043,0.046],
+    [-0.20,0.020,0.041,0.049],[-0.05,0.0195,0.039,0.044],
+    [0.15,0.018,0.037,0.039],[0.35,0.016,0.034,0.032],
+    [0.55,0.014,0.031,0.025],[0.68,0.012,0.028,0.018],
+    [0.735,0.010,0.023,0.012]],26),wood);
+  stock.castShadow=true;gun.add(stock);
+  /* carbon inlay line following the flank taper + stock pins */
   [-1,1].forEach(function(side){
-    var strip=new THREE.Mesh(new THREE.BoxGeometry(0.92,0.007,0.003),carbon);
-    strip.position.set(0.14,-0.030,side*0.041);strip.rotation.z=0.012;gun.add(strip);
-    [-0.24,0.05,0.42].forEach(function(px){
-      var pin=new THREE.Mesh(new THREE.CylinderGeometry(0.0075,0.0075,0.004,14),steel);
-      pin.rotation.x=Math.PI/2;pin.position.set(px,-0.004,side*0.0415);gun.add(pin);
+    var pts=[[-0.32,-0.030,0.0195],[-0.05,-0.028,0.0200],
+      [0.25,-0.023,0.0170],[0.55,-0.016,0.0145],[0.68,-0.010,0.0125]]
+      .map(function(q){return new THREE.Vector3(q[0],q[1],side*q[2])});
+    var strip=new THREE.Mesh(new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3(pts),24,0.0022,6),carbon);
+    gun.add(strip);
+    [[-0.26,0.0200],[0.08,0.019],[0.42,0.0155]].forEach(function(q){
+      var pin=new THREE.Mesh(new THREE.CylinderGeometry(0.005,0.005,0.003,14),steel);
+      pin.rotation.x=Math.PI/2;pin.position.set(q[0],-0.002,side*q[1]);gun.add(pin);
     });
   });
-  /* maker decal on the left flank */
+  /* maker decal, both flanks */
   (function(){
     var c=document.createElement("canvas");c.width=512;c.height=64;
     var g=c.getContext("2d");g.clearRect(0,0,512,64);
-    g.fillStyle="rgba(46,26,10,0.92)";g.font="900 40px Georgia,serif";
-    g.textAlign="center";g.fillText("S P E A R O · 110",256,45);
+    g.fillStyle="rgba(46,26,10,0.92)";g.font="900 38px Georgia,serif";
+    g.textAlign="center";g.fillText("S P E A R O · 110",256,44);
     var t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
-    var decal=new THREE.Mesh(new THREE.PlaneGeometry(0.34,0.042),
-      new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:0.5,
-        polygonOffset:true,polygonOffsetFactor:-2}));
-    decal.position.set(0.02,0.0,0.0445);gun.add(decal);
-    var decal2=decal.clone();decal2.position.z=-0.0445;decal2.rotation.y=Math.PI;gun.add(decal2);
+    [-1,1].forEach(function(side){
+      var decal=new THREE.Mesh(new THREE.PlaneGeometry(0.30,0.037),
+        new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:0.5,
+          polygonOffset:true,polygonOffsetFactor:-2}));
+      decal.position.set(0.03,0.004,side*0.0203);
+      if(side<0)decal.rotation.y=Math.PI;
+      gun.add(decal);
+    });
   })();
-  /* enclosed shaft track */
-  var rail=new THREE.Mesh(new THREE.BoxGeometry(1.04,0.014,0.024),carbon);
-  rail.position.set(0.2,0.047,0);gun.add(rail);
-  var railLip=new THREE.Mesh(new THREE.BoxGeometry(1.04,0.006,0.034),walnut);
-  railLip.position.set(0.2,0.04,0);gun.add(railLip);
-  /* shaft with tip, flopper and shark-fin loading tabs */
-  var shaft=new THREE.Group();
-  var shaftRod=new THREE.Mesh(new THREE.CylinderGeometry(0.0042,0.0042,1.28,10),steel);
-  shaftRod.rotation.z=Math.PI/2;shaft.add(shaftRod);
-  var tip=new THREE.Mesh(new THREE.ConeGeometry(0.0105,0.075,12),steel);
-  tip.rotation.z=-Math.PI/2;tip.position.x=0.675;shaft.add(tip);
-  var flopper=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.0022,0.017),steel);
-  flopper.position.set(0.585,0.013,0);flopper.rotation.z=0.55;shaft.add(flopper);
-  [-0.34,-0.18].forEach(function(fx){
-    var fin=new THREE.Mesh(new THREE.BoxGeometry(0.028,0.02,0.004),steel);
-    fin.position.set(fx,0.013,0);fin.rotation.z=-0.25;shaft.add(fin);
+  /* enclosed shaft track: carbon rail with raised side lips */
+  var rail=new THREE.Mesh(new THREE.BoxGeometry(1.04,0.007,0.019),carbon);
+  rail.position.set(0.19,0.0395,0);gun.add(rail);
+  [-1,1].forEach(function(side){
+    var lip=new THREE.Mesh(new THREE.BoxGeometry(1.04,0.009,0.004),walnut);
+    lip.position.set(0.19,0.043,side*0.0105);gun.add(lip);
   });
-  var notch=new THREE.Mesh(new THREE.TorusGeometry(0.009,0.003,7,14),steel);
-  notch.position.set(-0.6,0,0);notch.rotation.y=Math.PI/2;shaft.add(notch);
-  shaft.position.set(0.24,0.06,0);gun.add(shaft);gunParts.shaft=shaft;
-  /* muzzle block with band slots + line guide */
-  var muzzle=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.07,0.078),carbon);
-  muzzle.position.set(0.685,0.008,0);gun.add(muzzle);
+  /* shaft: 7 mm steel, pencil tip, hinged flopper, shark-fin tabs */
+  var shaft=new THREE.Group();
+  var shaftRod=new THREE.Mesh(new THREE.CylinderGeometry(0.0035,0.0035,1.28,12),steel);
+  shaftRod.rotation.z=Math.PI/2;shaft.add(shaftRod);
+  var tip=new THREE.Mesh(new THREE.ConeGeometry(0.0058,0.075,12),steel);
+  tip.rotation.z=-Math.PI/2;tip.position.x=0.677;shaft.add(tip);
+  var flopper=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.0018,0.013),steel);
+  flopper.position.set(0.575,0.009,0);flopper.rotation.z=0.42;shaft.add(flopper);
+  [-0.36,-0.20].forEach(function(fx){ /* gun-space -0.06 (loaded wishbone seat) and 0.10 */
+    var finShape=new THREE.Shape();
+    finShape.moveTo(-0.014,0);finShape.lineTo(0.006,0.016);
+    finShape.lineTo(0.014,0.002);finShape.lineTo(0.014,0);finShape.closePath();
+    var finGeo=new THREE.ExtrudeGeometry(finShape,{depth:0.0032,
+      bevelEnabled:false});
+    finGeo.translate(0,0,-0.0016);
+    var fin=new THREE.Mesh(finGeo,steel);
+    fin.position.set(fx,0.002,0);shaft.add(fin);
+  });
+  shaft.position.set(0.30,0.050,0);gun.add(shaft);gunParts.shaft=shaft;
+  /* muzzle: carbon block lofted into the stock taper, band slots,
+     anchor pins, line guide underneath */
+  var muzzle=new THREE.Mesh(loftGeo([
+    [0.655,0.014,0.030,0.021],[0.705,0.0155,0.031,0.023],
+    [0.75,0.0135,0.026,0.018],[0.765,0.010,0.021,0.013]],22),carbon);
+  muzzle.castShadow=true;gun.add(muzzle);
   [-1,1].forEach(function(side){[0,1].forEach(function(bi){
-    var anchor=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,0.03,10),steel);
+    var slot=new THREE.Mesh(new THREE.BoxGeometry(0.055,0.011,0.004),dark);
+    slot.position.set(0.715,0.018-bi*0.017,side*0.0155);gun.add(slot);
+    var anchor=new THREE.Mesh(new THREE.CylinderGeometry(0.0035,0.0035,0.02,10),steel);
     anchor.rotation.x=Math.PI/2;
-    anchor.position.set(0.69,0.028-bi*0.02,side*(0.03+bi*0.014));gun.add(anchor);
+    anchor.position.set(0.715,0.018-bi*0.017,side*0.016);gun.add(anchor);
   })});
-  var muzzleCap=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,0.1,18),carbon);
-  muzzleCap.rotation.z=Math.PI/2;muzzleCap.scale.set(1,1,0.82);
-  muzzleCap.position.set(0.72,0.008,0);gun.add(muzzleCap);
-  var guide=new THREE.Mesh(new THREE.TorusGeometry(0.016,0.0035,7,16),steel);
-  guide.position.set(0.7,-0.045,0);gun.add(guide);
-  /* twin power bands: geometry is rebuilt from the wishbone position, so
-     slack bands hang at the muzzle and stretch back to the shaft tabs as
-     you pull (setBandProgress below) */
+  var guide=new THREE.Mesh(new THREE.TorusGeometry(0.013,0.0028,7,16),steel);
+  guide.position.set(0.72,-0.034,0);gun.add(guide);
+  /* twin 16 mm power bands: two loops, geometry rebuilt from the
+     wishbone position (setBandProgress) — slack at the muzzle,
+     stretched to the shark-fin tabs when loaded */
   gunParts.bands=[];gunParts.bandDefs=[];gunParts.wishbones=[];
   [-1,1].forEach(function(side){
     [0,1].forEach(function(bi){
-      var bandMat=new THREE.MeshPhysicalMaterial({color:0x1d4ed8,roughness:0.36,
-        bumpMap:gripTex,bumpScale:0.4,clearcoat:0.55,clearcoatRoughness:0.35,
-        envMapIntensity:1.0});
+      var bandMat=new THREE.MeshPhysicalMaterial({color:0x1d4ed8,
+        roughness:0.48,bumpMap:gripTex,bumpScale:0.25,clearcoat:0.35,
+        clearcoatRoughness:0.45,envMapIntensity:0.8});
       var band=new THREE.Mesh(new THREE.BufferGeometry(),bandMat);
       band.castShadow=true;gun.add(band);gunParts.bands.push(band);
       gunParts.bandDefs.push({side:side,bi:bi,mesh:band,
-        z0:side*(0.03+bi*0.014),zMid:side*(0.078+bi*0.016),y0:0.028-bi*0.02,
-        radius:0.0135-bi*0.0015});
-      var wish=new THREE.Mesh(new THREE.CylinderGeometry(0.0032,0.0032,0.055,7),steel);
-      wish.rotation.x=Math.PI/2;wish.rotation.z=0.15;
+        z0:side*(0.012+bi*0.006),zMid:side*(0.023+bi*0.006),
+        y0:0.018-bi*0.017,radius:0.0078-bi*0.0007});
+      var wish=new THREE.Mesh(new THREE.CylinderGeometry(0.0026,0.0026,0.045,7),steel);
+      wish.rotation.x=Math.PI/2;wish.rotation.z=0.12;
       gun.add(wish);gunParts.wishbones.push({mesh:wish,side:side});
     });
   });
-  /* pulsing ring on the band you grab — only while bands are unloaded */
-  var grabRing=new THREE.Mesh(new THREE.TorusGeometry(0.085,0.0075,10,36),
+  var grabRing=new THREE.Mesh(new THREE.TorusGeometry(0.075,0.006,10,36),
     new THREE.MeshBasicMaterial({color:0x5eead4,transparent:true,opacity:0.8,depthWrite:false}));
   grabRing.rotation.y=Math.PI/2;grabRing.visible=false;grabRing.renderOrder=7;
   gun.add(grabRing);gunParts.grabRing=grabRing;
-  /* sculpted handle, trigger + guard, safety */
+  /* sculpted pistol grip: raked, palm swell, finger grooves */
   var gripShape=new THREE.Shape();
-  gripShape.moveTo(-0.035,0.02);
-  gripShape.quadraticCurveTo(0.045,0.015,0.042,-0.05);
-  gripShape.quadraticCurveTo(0.04,-0.13,0.005,-0.155);
-  gripShape.quadraticCurveTo(-0.045,-0.16,-0.052,-0.1);
-  gripShape.quadraticCurveTo(-0.055,-0.03,-0.035,0.02);
-  var gripGeo=new THREE.ExtrudeGeometry(gripShape,{depth:0.042,bevelEnabled:true,
-    bevelThickness:0.011,bevelSize:0.011,bevelSegments:3,curveSegments:12});
-  gripGeo.translate(0,0,-0.021);sideUV(gripGeo,-0.07,0.06,-0.17,0.03);
+  gripShape.moveTo(-0.030,0.012);
+  gripShape.quadraticCurveTo(0.028,0.010,0.030,-0.030);
+  gripShape.quadraticCurveTo(0.026,-0.062,0.030,-0.082);
+  gripShape.quadraticCurveTo(0.024,-0.104,0.028,-0.122);
+  gripShape.quadraticCurveTo(0.020,-0.148,-0.012,-0.152);
+  gripShape.quadraticCurveTo(-0.046,-0.150,-0.050,-0.108);
+  gripShape.quadraticCurveTo(-0.054,-0.055,-0.044,-0.012);
+  gripShape.quadraticCurveTo(-0.040,0.008,-0.030,0.012);
+  var gripGeo=new THREE.ExtrudeGeometry(gripShape,{depth:0.032,
+    bevelEnabled:true,bevelThickness:0.009,bevelSize:0.009,
+    bevelSegments:3,curveSegments:14});
+  gripGeo.translate(0,0,-0.016);sideUV(gripGeo,-0.06,0.04,-0.16,0.02);
   var grip=new THREE.Mesh(gripGeo,rubber);
-  grip.position.set(-0.2,-0.045,0);grip.rotation.z=0.18;gun.add(grip);
-  var mech=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.055,0.055),carbon);
-  var lineRelease=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.008,0.014),steel);
-  lineRelease.position.set(-0.05,-0.028,0.033);lineRelease.rotation.z=0.25;gun.add(lineRelease);
-  mech.position.set(-0.16,-0.045,0);gun.add(mech);
-  var guard=new THREE.Mesh(new THREE.TorusGeometry(0.047,0.0055,8,22,Math.PI),steel);
-  guard.position.set(-0.085,-0.07,0);guard.rotation.z=Math.PI;guard.scale.set(1.25,1,1);gun.add(guard);
-  var trigger=new THREE.Mesh(new THREE.BoxGeometry(0.011,0.052,0.009),steel);
-  trigger.position.set(-0.1,-0.082,0);trigger.rotation.z=0.32;gun.add(trigger);
-  var safety=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.011,0.07,10),
+  grip.position.set(-0.198,-0.038,0);grip.rotation.z=0.10;
+  grip.castShadow=true;gun.add(grip);
+  [-1,1].forEach(function(side){
+    var panel=new THREE.Mesh(new THREE.ExtrudeGeometry(gripShape,
+      {depth:0.002,bevelEnabled:true,bevelThickness:0.002,
+       bevelSize:0.002,bevelSegments:1,curveSegments:10}),walnut);
+    panel.scale.set(0.82,0.86,1);
+    panel.position.set(-0.198,-0.048,side*0.0245);
+    panel.rotation.z=0.10;gun.add(panel);
+  });
+  /* trigger mechanism housing, guard, blade, line release, safety */
+  var mech=new THREE.Mesh(loftGeo([
+    [-0.245,0.021,0.012,0.026],[-0.16,0.023,0.014,0.030],
+    [-0.085,0.020,0.012,0.024]],18),carbon);
+  mech.position.y=-0.038;gun.add(mech);
+  var guardPts=[[-0.155,-0.062],[-0.105,-0.098],[-0.045,-0.100],
+    [-0.008,-0.070]].map(function(q){return new THREE.Vector3(q[0],q[1],0)});
+  var guard=new THREE.Mesh(new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3(guardPts),20,0.0038,8),steel);
+  gun.add(guard);
+  var trigger=new THREE.Mesh(new THREE.BoxGeometry(0.009,0.042,0.007),steel);
+  trigger.position.set(-0.095,-0.072,0);trigger.rotation.z=0.30;gun.add(trigger);
+  var lineRelease=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.006,0.011),steel);
+  lineRelease.position.set(-0.055,-0.030,0.021);lineRelease.rotation.z=0.22;
+  gun.add(lineRelease);
+  var safety=new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.008,0.056,12),
     new THREE.MeshStandardMaterial({color:0xb91c1c,roughness:0.45,envMapIntensity:0.7}));
-  safety.rotation.x=Math.PI/2;safety.position.set(-0.2,-0.038,0);gun.add(safety);
-  /* reel: vented side plates, wound line, drag knob, mount */
-  var reel=new THREE.Group();reel.position.set(0.14,-0.115,0);
-  var spool=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.046,26),
+  safety.rotation.x=Math.PI/2;safety.position.set(-0.205,-0.030,0);gun.add(safety);
+  /* reel: vented carbon plates, wound line, drag knob, crank, mount */
+  var reel=new THREE.Group();reel.position.set(0.17,-0.102,0);
+  var spool=new THREE.Mesh(new THREE.CylinderGeometry(0.041,0.041,0.038,26),
     new THREE.MeshStandardMaterial({map:reelLineTex,roughness:0.75,envMapIntensity:0.4}));
   spool.rotation.x=Math.PI/2;reel.add(spool);
-  [-0.03,0.03].forEach(function(z){
-    var plate=new THREE.Mesh(new THREE.CylinderGeometry(0.068,0.068,0.009,32),carbon);
+  [-0.025,0.025].forEach(function(z){
+    var plate=new THREE.Mesh(new THREE.CylinderGeometry(0.057,0.057,0.007,32),carbon);
     plate.rotation.x=Math.PI/2;plate.position.z=z;reel.add(plate);
-    var lip=new THREE.Mesh(new THREE.TorusGeometry(0.068,0.005,8,28),steel);
+    var lip=new THREE.Mesh(new THREE.TorusGeometry(0.057,0.004,8,32),steel);
     lip.position.z=z;reel.add(lip);
     for(var hi=0;hi<6;hi++){
-      var hole=new THREE.Mesh(new THREE.CylinderGeometry(0.009,0.009,0.012,10),
+      var hole=new THREE.Mesh(new THREE.CylinderGeometry(0.0075,0.0075,0.010,10),
         new THREE.MeshBasicMaterial({color:0x0a0e11}));
       var ha=hi/6*6.283;
       hole.rotation.x=Math.PI/2;
-      hole.position.set(Math.cos(ha)*0.045,Math.sin(ha)*0.045,z);
+      hole.position.set(Math.cos(ha)*0.038,Math.sin(ha)*0.038,z);
       reel.add(hole);
     }
   });
-  var knob=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.023,0.024,14),rubber);
-  knob.rotation.x=Math.PI/2;knob.position.z=0.048;reel.add(knob);
-  var crank=new THREE.Mesh(new THREE.BoxGeometry(0.055,0.011,0.011),steel);
-  crank.position.set(0.028,0,0.045);crank.rotation.z=0.5;reel.add(crank);
-  var mount=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.07,0.03),dark);
-  mount.position.set(0,0.075,0);reel.add(mount);
+  var knob=new THREE.Mesh(new THREE.CylinderGeometry(0.016,0.019,0.020,14),rubber);
+  knob.rotation.x=Math.PI/2;knob.position.z=0.040;reel.add(knob);
+  var crank=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.009,0.009),steel);
+  crank.position.set(0.022,0,0.038);crank.rotation.z=0.5;reel.add(crank);
+  var mount=new THREE.Mesh(new THREE.BoxGeometry(0.042,0.058,0.026),dark);
+  mount.position.set(0,0.062,0);reel.add(mount);
   gun.add(reel);gunParts.reel=reel;
-  /* shooting line from muzzle guide back along the stock to the reel */
+  /* shooting line: muzzle guide -> along stock -> line release -> reel */
   var lineCurve=new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.7,-0.045,0.01),new THREE.Vector3(0.45,-0.055,0.045),
-    new THREE.Vector3(0.24,-0.06,0.045),new THREE.Vector3(0.15,-0.085,0.03)]);
-  var shootLine=new THREE.Mesh(new THREE.TubeGeometry(lineCurve,20,0.0028,6),
+    new THREE.Vector3(0.72,-0.034,0.008),new THREE.Vector3(0.48,-0.040,0.030),
+    new THREE.Vector3(0.24,-0.046,0.030),new THREE.Vector3(0.18,-0.072,0.020)]);
+  var shootLine=new THREE.Mesh(new THREE.TubeGeometry(lineCurve,24,0.0022,6),
     new THREE.MeshStandardMaterial({color:0xf0e2c0,roughness:0.8}));
   gun.add(shootLine);
-  /* loading butt pad with grip grooves */
-  var butt=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.115,0.078),rubber);
-  butt.position.set(-0.385,-0.008,0);gun.add(butt);
+  /* loading butt pad */
+  var butt=new THREE.Mesh(loftGeo([
+    [-0.448,0.018,0.046,0.040],[-0.425,0.020,0.049,0.043],
+    [-0.402,0.019,0.046,0.040]],20),rubber);
+  gun.add(butt);
   for(var gi=0;gi<3;gi++){
-    var groove=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.1,0.082),dark);
-    groove.position.set(-0.4,-0.008,0);groove.position.x-=gi*0.004;
-    groove.scale.y=1-gi*0.12;gun.add(groove);
+    var groove=new THREE.Mesh(new THREE.TorusGeometry(0.047,0.0028,6,24),dark);
+    groove.rotation.y=Math.PI/2;groove.scale.set(1,0.92,0.44);
+    groove.position.set(-0.438+gi*0.011,0.003,0);gun.add(groove);
   }
 })();
 function makeHand(mirror){
-  /* HAND ONLY — no forearm, no upper arm (owner playtest: the arm was
-     locked to the hand like a stick and obstructed the view). A short
-     glove cuff ends at the wrist; the freedive watch straps over the
-     left cuff. Jointed fingers (3 phalanges each) + opposed thumb,
-     driven by grip/trigger analog values or Quest hand-tracking joint
-     poses when exposed. Local axes: +X fingers, +Y back of hand,
-     thumb on z = side. Materials: generated seamless reef-camo
-     neoprene + stippled grip scans, wet clearcoat sheen. */
+  /* HAND ONLY, anatomically proportioned gloved hand (owner playtest:
+     the old sphere-palm + sausage fingers were a terrible model, and
+     the finger order was inverted — pinky next to the thumb).
+     Local axes: +X fingers, +Y back of hand, thumb on z=side.
+     Palm lofted wrist->knuckles (8.4 cm wide, 2.4 cm thick),
+     fingers tapered with knuckle bulges, index nearest the thumb,
+     opposed thumb with thenar mound, camo back / grip palm split. */
   var hand=new THREE.Group();
   var side=mirror?-1:1;
   var camo=new THREE.MeshPhysicalMaterial({map:gloveCamoTex,bumpMap:gloveCamoTex,
-    bumpScale:0.05,roughness:0.62,clearcoat:0.38,clearcoatRoughness:0.5,
-    envMapIntensity:0.62});
+    bumpScale:0.04,roughness:0.55,clearcoat:0.42,clearcoatRoughness:0.45,
+    emissive:0x232b18,emissiveIntensity:0.85,envMapIntensity:1.1});
   var grip=new THREE.MeshPhysicalMaterial({map:gloveGripTex,bumpMap:gloveGripTex,
-    bumpScale:0.07,roughness:0.78,clearcoat:0.22,clearcoatRoughness:0.6,
+    bumpScale:0.06,roughness:0.78,clearcoat:0.22,clearcoatRoughness:0.6,
     envMapIntensity:0.45});
-  var dark=new THREE.MeshPhysicalMaterial({color:0x141a1e,roughness:0.66,
+  var dark=new THREE.MeshPhysicalMaterial({color:0x1a2126,roughness:0.66,
     clearcoat:0.3,clearcoatRoughness:0.55,envMapIntensity:0.5});
-  var seamMat=new THREE.MeshStandardMaterial({color:0x1e2a22,roughness:0.85});
-  function ball(pos,r,sx,sy,sz,mat,parent){
-    var mesh=new THREE.Mesh(new THREE.SphereGeometry(r,20,15),mat);
-    mesh.position.copy(pos);mesh.scale.set(sx,sy,sz);
-    mesh.castShadow=true;(parent||hand).add(mesh);return mesh;
+  var seamMat=new THREE.MeshStandardMaterial({color:0x222e26,roughness:0.85});
+  /* palm + wrist loft, thenar shift toward the thumb side */
+  var palm=new THREE.Mesh(loftGeo([
+    [-0.072,0.027,0.010,0.011,0],
+    [-0.045,0.031,0.011,0.014,side*0.002],
+    [-0.015,0.037,0.012,0.015,side*0.003],
+    [0.015,0.041,0.0115,0.013,side*0.001],
+    [0.040,0.042,0.0105,0.0115,0],
+    [0.056,0.040,0.009,0.0095,0],
+    [0.065,0.033,0.006,0.006,0]],26,-0.18,3.6),[camo,grip]);
+  palm.castShadow=true;hand.add(palm);
+  /* thenar (thumb) + hypothenar mounds on the palm */
+  function mound(x,y,z,sx,sy,sz,rz){
+    var m=new THREE.Mesh(new THREE.SphereGeometry(1,20,15),grip);
+    m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.rotation.z=rz||0;
+    m.castShadow=true;hand.add(m);return m;
   }
-  /* palm volume: camo back panel, grip palm, thenar/hypothenar pads */
-  ball(new THREE.Vector3(0,0.005,0),0.056,1.34,0.58,1.04,camo);
-  ball(new THREE.Vector3(0.004,-0.027,0),0.052,1.26,0.42,0.96,grip);
-  ball(new THREE.Vector3(-0.018,-0.019,side*0.034),0.034,1.28,0.62,0.80,grip);
-  ball(new THREE.Vector3(-0.012,-0.017,-side*0.038),0.030,1.22,0.58,0.74,grip);
-  /* knuckle armour pads + metacarpal ridges on the glove back */
-  for(var mi=0;mi<4;mi++){
-    var mz=(mi-1.5)*0.0215*side;
-    ball(new THREE.Vector3(0.030,0.030,mz),0.0135,1.7,0.55,0.85,dark);
-    ball(new THREE.Vector3(0.057,0.019,mz),0.0128,1,0.85,1,camo);
+  mound(-0.020,-0.011,side*0.024,0.034,0.013,0.017,-0.25);
+  mound(-0.008,-0.010,-side*0.028,0.030,0.011,0.014,-0.1);
+  /* one phalange: lofted, tapered, knuckle bulge at both ends */
+  function phalange(len,r0,r1,tip){
+    var secs=[[-0.005,r0*0.94,r0*0.86,r0*0.84],
+      [0.002,r0*1.05,r0*0.98,r0*0.92],
+      [len*0.45,(r0+r1)/2*0.96,(r0+r1)/2*0.88,(r0+r1)/2*0.86],
+      [len-0.003,r1*1.04,r1*0.96,r1*0.90],
+      [len+0.001,r1*0.96,r1*0.88,r1*0.84]];
+    if(tip)secs.push([len+0.007,r1*0.62,r1*0.55,r1*0.55],
+      [len+0.011,r1*0.28,r1*0.26,r1*0.26]);
+    var mesh=new THREE.Mesh(loftGeo(secs,18,-0.25,2.6),[camo,grip]);
+    mesh.castShadow=true;return mesh;
   }
-  /* jointed finger: three phalange groups nested at the knuckles,
-     tapered segments with seam rings; curl rotates each joint */
-  function makeFinger(baseZ,lengths,radii){
-    var joints=[],parent=hand,pos=new THREE.Vector3(0.054,-0.004,baseZ);
+  function makeDigit(basePos,lengths,radii,baseQuat){
+    var joints=[],parent=hand;
     for(var j=0;j<3;j++){
       var joint=new THREE.Group();
-      joint.position.copy(j===0?pos:new THREE.Vector3(lengths[j-1],0,0));
+      if(j===0){
+        joint.position.copy(basePos);
+        if(baseQuat){joint.quaternion.copy(baseQuat);
+          joint.userData.baseQuat=baseQuat.clone();}
+      }else joint.position.set(lengths[j-1],0,0);
       parent.add(joint);joints.push(joint);
-      var len=lengths[j],r=radii[j];
-      var seg=new THREE.Mesh(
-        new THREE.CylinderGeometry(r*0.92,r,len,14,1),j===2?grip:camo);
-      seg.rotation.z=-Math.PI/2;seg.position.x=len/2;seg.castShadow=true;
-      joint.add(seg);
-      ball(new THREE.Vector3(0,0,0),r*1.04,1,0.92,1,camo,joint);
-      if(j===2)ball(new THREE.Vector3(len,0,0),r*0.92,1.1,0.9,1,dark,joint);
-      var ring=new THREE.Mesh(new THREE.TorusGeometry(r*1.01,0.0016,6,16),seamMat);
-      ring.rotation.y=Math.PI/2;ring.position.x=len*0.92;joint.add(ring);
+      joint.add(phalange(lengths[j],radii[j],
+        radii[j+1]!==undefined?radii[j+1]:radii[j]*0.82,j===2));
+      if(j<2){
+        var ring=new THREE.Mesh(
+          new THREE.TorusGeometry(radii[j+1]*0.99,0.0011,6,18),seamMat);
+        ring.rotation.y=Math.PI/2;ring.scale.set(1,0.92,1);
+        ring.position.x=lengths[j]-0.001;joint.add(ring);
+      }
       parent=joint;
     }
     return joints;
   }
-  var fingerLen=[0.92,1.06,1.0,0.78];
+  /* index..pinky: lengths/radii anatomical, index nearest thumb,
+     knuckle arc (middle furthest, pinky back and lower) */
+  var fingerSpec=[
+    {len:[0.040,0.026,0.021],r:[0.0086,0.0080,0.0072],x:0.052,y:-0.002},
+    {len:[0.044,0.030,0.022],r:[0.0089,0.0083,0.0075],x:0.058,y:-0.001},
+    {len:[0.042,0.028,0.021],r:[0.0086,0.0080,0.0072],x:0.054,y:-0.002},
+    {len:[0.032,0.020,0.017],r:[0.0073,0.0067,0.0060],x:0.043,y:-0.005}];
   var fingers=[];
-  for(var i=0;i<4;i++){
-    var fl=fingerLen[i];
-    fingers.push(makeFinger((i-1.5)*0.0215*side,
-      [0.036*fl,0.027*fl,0.023*fl],[0.0118,0.0108,0.0096]));
-  }
-  /* opposed thumb: base rotated toward the fingers, two phalanges */
-  var thumbBase=new THREE.Group();
-  thumbBase.position.set(-0.008,-0.014,side*0.047);
-  thumbBase.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),
-    new THREE.Vector3(0.82,-0.18,-side*0.42).normalize());
-  hand.add(thumbBase);
-  var thumbJoints=[],tParent=thumbBase,tLens=[0.038,0.032,0.026];
-  for(var tj=0;tj<3;tj++){
-    var tJoint=new THREE.Group();
-    tJoint.position.set(tj===0?0:tLens[tj-1],0,0);
-    tParent.add(tJoint);thumbJoints.push(tJoint);
-    var tSeg=new THREE.Mesh(new THREE.CylinderGeometry(
-      0.0115-tj*0.0012,0.013-tj*0.0012,tLens[tj],14,1),tj===2?grip:camo);
-    tSeg.rotation.z=-Math.PI/2;tSeg.position.x=tLens[tj]/2;
-    tSeg.castShadow=true;tJoint.add(tSeg);
-    ball(new THREE.Vector3(0,0,0),0.0135-tj*0.0012,1,0.92,1,camo,tJoint);
-    if(tj===2)ball(new THREE.Vector3(tLens[tj],0,0),0.010,1.1,0.9,1,dark,tJoint);
-    tParent=tJoint;
-  }
+  fingerSpec.forEach(function(spec,i){
+    var z=(1.5-i)*0.0198*side;
+    var joints=makeDigit(new THREE.Vector3(spec.x,spec.y,z),
+      spec.len,spec.r,null);
+    fingers.push(joints);
+    /* knuckle pad on the glove back, subtle */
+    var pad=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),camo);
+    pad.scale.set(0.013,0.0038,0.0088);
+    pad.position.set(spec.x+0.004,0.0095,z);hand.add(pad);
+    /* metacarpal ridge toward the wrist */
+    var ridge=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),camo);
+    ridge.scale.set(0.026,0.0032,0.0062);
+    ridge.position.set(spec.x-0.026,0.0105,z*0.92);hand.add(ridge);
+  });
+  /* opposed thumb: base at the thenar mound, angled forward and
+     across the palm, two long phalanges + metacarpal */
+  var thumbDir=new THREE.Vector3(0.74,-0.30,-side*0.34).normalize();
+  var thumbQuat=new THREE.Quaternion().setFromUnitVectors(
+    new THREE.Vector3(1,0,0),thumbDir);
+  var thumbJoints=makeDigit(
+    new THREE.Vector3(-0.030,-0.010,side*0.034),
+    [0.034,0.028,0.024],[0.0108,0.0100,0.0090],thumbQuat);
   hand.userData.fingers=fingers;
   hand.userData.thumbJoints=thumbJoints;
   hand.userData.side=side;
-  /* short glove cuff ending at the wrist — nothing beyond it */
-  var cuff=new THREE.Mesh(new THREE.CylinderGeometry(0.047,0.054,0.062,20),camo);
-  cuff.rotation.z=Math.PI/2;cuff.position.set(-0.082,-0.013,0);
+  /* glove cuff ending at the wrist — nothing beyond it */
+  var cuff=new THREE.Mesh(loftGeo([
+    [-0.118,0.031,0.017,0.017],[-0.098,0.030,0.016,0.016],
+    [-0.078,0.028,0.014,0.014],[-0.064,0.027,0.012,0.012]],24,-0.2,2),
+    [camo,grip]);
   cuff.castShadow=true;hand.add(cuff);
-  var cuffBand=new THREE.Mesh(new THREE.CylinderGeometry(0.0545,0.056,0.020,20),dark);
-  cuffBand.rotation.z=Math.PI/2;cuffBand.position.set(-0.108,-0.014,0);
-  hand.add(cuffBand);
-  var seal=new THREE.Mesh(new THREE.TorusGeometry(0.047,0.0068,8,24),dark);
-  seal.rotation.y=Math.PI/2;seal.position.set(-0.054,-0.012,0);hand.add(seal);
-  var cuffSeam=new THREE.Mesh(new THREE.TorusGeometry(0.053,0.0028,7,24),seamMat);
-  cuffSeam.rotation.y=Math.PI/2;cuffSeam.position.set(-0.096,-0.014,0);hand.add(cuffSeam);
+  var cuffBand=new THREE.Mesh(new THREE.TorusGeometry(0.030,0.0045,8,28),dark);
+  cuffBand.rotation.y=Math.PI/2;cuffBand.scale.set(1,0.58,1.02);
+  cuffBand.position.set(-0.104,0,0);hand.add(cuffBand);
+  var seal=new THREE.Mesh(new THREE.TorusGeometry(0.026,0.0032,7,26),seamMat);
+  seal.rotation.y=Math.PI/2;seal.scale.set(1,0.5,1.0);
+  seal.position.set(-0.066,0,0);hand.add(seal);
   return hand;
 }
+
 function setHandCurl(hand,curl,perFinger){
   /* curl 0 = open flat palm, 1 = full grip. perFinger (optional
      [index,middle,ring,pinky,thumb] 0..1) overrides per digit —
@@ -5042,15 +5262,21 @@ function setHandCurl(hand,curl,perFinger){
     var c=hand.userData.digitCurl[i],cp=Math.pow(c,1.25);
     if(i<4){
       var joints=hand.userData.fingers[i];
-      joints[0].rotation.z=-0.10-0.92*cp;
-      joints[0].rotation.y=(i-1.5)*0.055*(1-c)*side; /* spread when open */
-      joints[1].rotation.z=-0.06-1.02*cp;
-      joints[2].rotation.z=-0.04-0.72*cp;
+      var factor=[0.92,1,1.04,1.14][i]; /* pinky wraps furthest */
+      joints[0].rotation.z=-0.15-1.0*cp*factor; /* relaxed rest curl */
+      joints[0].rotation.y=(i-1.5)*0.028*(1-c)*side; /* spread when open */
+      joints[1].rotation.z=-0.11-1.2*cp*factor;
+      joints[2].rotation.z=-0.03-0.85*cp*factor;
     }else{
       var tj=hand.userData.thumbJoints;
-      tj[0].rotation.z=-0.08-0.55*cp;
-      tj[1].rotation.z=-0.05-0.62*cp;
-      tj[2].rotation.z=-0.04-0.45*cp;
+      /* compose curl onto the opposed base orientation */
+      if(tj[0].userData.baseQuat){
+        tj[0].quaternion.copy(tj[0].userData.baseQuat).multiply(
+          new THREE.Quaternion().setFromAxisAngle(
+            new THREE.Vector3(0,0,1),-0.06-0.62*cp));
+      }else tj[0].rotation.z=-0.06-0.62*cp;
+      tj[1].rotation.z=-0.04-0.72*cp;
+      tj[2].rotation.z=-0.03-0.52*cp;
     }
   }
 }
@@ -5058,7 +5284,7 @@ var rightHand=makeHand(false);
 rightHand.position.set(-0.205,-0.115,0.012);rightHand.rotation.z=-0.32;setHandCurl(rightHand,0.85);
 gun.add(rightHand);
 var leftHand=makeHand(true);
-var gunTip=new THREE.Object3D();gunTip.position.set(0.94,0.06,0);gun.add(gunTip);
+var gunTip=new THREE.Object3D();gunTip.position.set(0.94,0.05,0);gun.add(gunTip);
 var gunBase=new THREE.Object3D();gunBase.position.set(0.1,0,0);gun.add(gunBase);
 /* gun handling: held only while the right grip is squeezed. Release it
    and it floats/dangles neutrally buoyant on its float line; a live fish
@@ -5136,11 +5362,33 @@ function grabGun(){
 }
 function updateGunState(dt,vr){
   if(loadAnim.active){gunFloatLine.visible=false;return}
+  /* ALWAYS an exit (owner: never soft-locked on a hooked fish):
+     knife out + hold left trigger / K cuts the line in any hooked
+     state, tangled or not. Fish escapes wounded, shaft reloads. */
+  var cutHeld=gunState.knife&&shot.fish&&
+    (shot.state==="fight"||shot.state==="grab"||shot.state==="dragged")&&
+    ((vr&&vr.leftTrigger)||keys.KeyK||touchBtn.knife);
+  if(cutHeld){
+    gunState.cutT+=dt;
+    if(gunState.cutT>0.8){
+      gunState.cutT=0;
+      var cf=shot.fish;
+      cf.state="swim";cf.blend=0;cf.fleeGoal=2.2;
+      cf.flee=Math.max(cf.flee||0,1.1);cf.spookMem=40;
+      cf.wounded={severity:0.65,t:0,dieAt:rand(24,55)};
+      toast("Line cut","Fish gone wounded, gun saved. Reload the shaft and load the bands.");
+      shot.fish=null;startReload();
+    }
+  }else gunState.cutT=Math.max(0,gunState.cutT-dt*2);
   if(state.inVR&&vr&&state.playing){
     if(vr.rightGrip)gunState.everHeldVR=true;
     if(gunState.held&&gunState.everHeldVR&&!vr.rightGrip&&
        !controlsVisible&&!vrPaused&&!vrMenuOpen)releaseGun();
-    else if(!gunState.held&&vr.rightGrip&&vrHands.right){
+    else if(!gunState.held&&vr.rightGrip&&vrHands.right&&
+        !(shot.fish&&(shot.state==="fight"||shot.state==="grab"||
+          shot.state==="dragged"))){
+      /* fish on the shaft/line: right grip is for grabbing the fish,
+         NOT auto-drawing the gun (owner directive) */
       /* holding the right grip ALWAYS drags the gun into the hand and
          locks it in — no solid-surface veto, no distance limit, works
          even with the controls panel or menu up. (The old veto: any
@@ -5223,18 +5471,6 @@ function updateGunState(dt,vr){
     resolveSolidCollision(gun.position,0.14,gunState.vel,null);
   gunFloatLine.visible=true;
   setLine(gunFloatLine,floatBall.position,gun.position);
-  /* knife cutting a tangled line: hold left trigger / K near the line */
-  var cutHeld=gunState.knife&&(shot.state==="fight")&&
-    ((vr&&vr.leftTrigger)||keys.KeyK||touchBtn.knife);
-  if(cutHeld&&shot.tangle>0.3){
-    gunState.cutT+=dt;
-    if(gunState.cutT>0.8){
-      gunState.cutT=0;
-      toast("Line cut","Fish gone, gun saved. Reload the shaft and load the bands.");
-      if(shot.fish)shot.fish.state="swim";
-      shot.fish=null;startReload();
-    }
-  }else gunState.cutT=Math.max(0,gunState.cutT-dt*2);
 }
 /* flat-screen placement: lower right, angled in, left hand steadying the stock */
 var gunFlatPos=new THREE.Vector3(0.225,-0.265,-0.62);
@@ -5256,14 +5492,35 @@ function attachGunFlat(){
   }
 }
 attachGunFlat();
+function applyGunOpacity(){
+  var op=SETTINGS.gunOpacity===undefined?1:SETTINGS.gunOpacity;
+  var handMeshes=new Set();
+  [rightHand,leftHand].forEach(function(h){
+    if(h)h.traverse(function(o){handMeshes.add(o)})});
+  gun.traverse(function(o){
+    if(handMeshes.has(o))return;
+    if(o.isMesh&&o.material&&o.material.opacity!==undefined){
+      if(o.material.userData.baseOpacity===undefined)
+        o.material.userData.baseOpacity=o.material.opacity;
+      var base=o.material.userData.baseOpacity;
+      o.material.transparent=op<0.999||base<0.999;
+      o.material.opacity=base*op;
+      o.material.depthWrite=op>0.85&&base>0.85;
+    }
+  });
+}
 function applyGearVisual(){
   gun.scale.setScalar(state.gear.scale*(state.inVR?1:0.94));
-  gunParts.bands.forEach(function(b){b.material.color.setHex(state.gear.band)});
+  gunParts.bands.forEach(function(b){
+    b.material.color.setHex(state.gear.band);
+    /* latex, not neon: pull saturation/lightness down from the gear swatch */
+    b.material.color.offsetHSL(0,-0.52,-0.23);
+  });
 }
 /* wishbone (band grab point) in gun space for a load progress 0..1:
    0 = slack at the muzzle, 1 = seated on the rear shark-fin tab */
 function wishbonePoint(p,out){
-  return out.set(0.60+( -0.06-0.60)*p,0.035+(0.07-0.035)*p,0);
+  return out.set(0.60+( -0.06-0.60)*p,0.030+(0.064-0.030)*p,0);
 }
 function setBandProgress(p,force){
   p=clamp(p,0,1);
@@ -5274,8 +5531,8 @@ function setBandProgress(p,force){
   gunParts.bandDefs.forEach(function(d){
     var curve=new THREE.CatmullRomCurve3([
       new THREE.Vector3(0.69,d.y0,d.z0),
-      new THREE.Vector3(0.66+(0.48-0.66)*p,d.y0+0.03-sag*0.5,d.zMid),
-      new THREE.Vector3((0.69+wp.x)/2,(d.y0+wp.y)/2+0.028-sag,d.zMid*0.88),
+      new THREE.Vector3(0.66+(0.48-0.66)*p,d.y0+0.012-sag*0.5,d.zMid),
+      new THREE.Vector3((0.69+wp.x)/2,(d.y0+wp.y)/2+0.010-sag,d.zMid*0.88),
       new THREE.Vector3(wp.x+0.015,wp.y,d.side*0.018)]);
     var geo=new THREE.TubeGeometry(curve,22,d.radius,9);
     d.mesh.geometry.dispose();d.mesh.geometry=geo;
@@ -5291,11 +5548,11 @@ var shaftFly=new THREE.Group();
 (function(){
   var steel=new THREE.MeshStandardMaterial({color:0xdce8f0,roughness:0.16,metalness:1,
     emissive:0x2a3a44,emissiveIntensity:0.55,envMapIntensity:1.6});
-  var rod=new THREE.Mesh(new THREE.CylinderGeometry(0.0078,0.0078,1.35,10),steel);
+  var rod=new THREE.Mesh(new THREE.CylinderGeometry(0.0042,0.0042,1.35,10),steel);
   rod.rotation.z=Math.PI/2;shaftFly.add(rod);
-  var tip=new THREE.Mesh(new THREE.ConeGeometry(0.014,0.09,12),steel);
+  var tip=new THREE.Mesh(new THREE.ConeGeometry(0.0075,0.09,12),steel);
   tip.rotation.z=-Math.PI/2;tip.position.x=0.71;shaftFly.add(tip);
-  var flop=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.0026,0.022),steel);
+  var flop=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.002,0.015),steel);
   flop.position.set(0.62,0.016,0);flop.rotation.z=0.55;shaftFly.add(flop);
   /* motion streak: a translucent tapered wake so the shaft reads in
      flight — fast, but visible, with a bubble trail spawned per frame */
@@ -5346,7 +5603,7 @@ function refreshColliders(){
   scatterRegistry.forEach(function(r){
     if(r.tag!=="rock"||!r.im.parent||!r.im.parent.visible)return;
     for(var i=0;i<Math.min(r.im.count,r.spots.length);i++){
-      var sc=r.transforms[i].sc,rad=Math.max(sc[0],sc[2])*0.72;
+      var sc=r.transforms[i].sc,rad=Math.max(sc[0],sc[2])*0.82;
       if(rad<0.55)continue;
       structureColliders.push({x:r.spots[i].x,
         y:terrainH(r.spots[i].x,r.spots[i].z)+sc[1]*0.35,z:r.spots[i].z,
@@ -5489,10 +5746,17 @@ aimLine.visible=false;aimLine.frustumCulled=false;aimLine.renderOrder=8;scene.ad
    the arc bends down as the shaft slows — it never just dies. */
 function shaftStep(pos,vel,dt,lineOut,lineLen,tipPos){
   var spd=vel.length();
-  var dragC=0.062+0.0011*Math.max(0,lineOut||0); /* line drag grows as it pays out */
-  vel.addScaledVector(vel,-dragC*spd*dt);
-  var planing=clamp(spd/24,0,1);
-  vel.y-=8.6*(1-0.88*planing)*dt; /* net steel-in-water gravity, planing lift while fast */
+  if(pos.y>0){
+    /* in air (surface shot): almost no drag, full gravity; water
+       entry below applies hydrodynamic drag from the next step */
+    vel.addScaledVector(vel,-0.0016*spd*dt);
+    vel.y-=9.81*dt;
+  }else{
+    var dragC=0.062+0.0011*Math.max(0,lineOut||0); /* line drag grows as it pays out */
+    vel.addScaledVector(vel,-dragC*spd*dt);
+    var planing=clamp(spd/24,0,1);
+    vel.y-=8.6*(1-0.88*planing)*dt; /* net steel-in-water gravity, planing lift while fast */
+  }
   if(tipPos&&lineLen&&lineOut>lineLen){
     /* line runs out: tension pulls back toward the muzzle, shaft
        decelerates, swings and hangs/sinks on the line */
@@ -5507,7 +5771,7 @@ function shaftStep(pos,vel,dt,lineOut,lineLen,tipPos){
 }
 function updateAimGuide(){
   var show=state.aimGuide&&state.playing&&shot.state==="loaded"&&
-    state.phase!=="surface"&&!controlsVisible&&!vrPaused&&!loadAnim.active;
+    !controlsVisible&&!vrPaused&&!loadAnim.active;
   aimLine.visible=!!show;
   if(!show)return;
   var p=new THREE.Vector3(),d=new THREE.Vector3();
@@ -5542,13 +5806,17 @@ function fire(){
     hint("shaft","Shaft not in",state.inVR?"Tap B / Y to slide the shaft back in, then load the bands.":
       "Press T to slide the shaft back in, then hold L to load the bands.","Reload the shaft first");return}
   if(shot.state!=="loaded")return;
-  if(state.phase==="surface"&&state.depth<0.4){
-    toast("Duck-dive first","You can't shoot from the surface — look down and pull the LEFT stick down, then stalk.");return}
+  /* shooting is allowed at the surface and at any depth (owner:
+     point and shoot at a fish beside you while floating) */
+  /* legality NEVER blocks the trigger (owner directive): MPA /
+     protected / undersize is warning + catch-log readout only.
+     He can shoot anything; consequences are physical, not refusal. */
   var inMPA=Math.hypot(rig.position.x-MPA.x,rig.position.z-MPA.z)<MPA.r;
   if(inMPA){
     state.violations++;
-    toast("No-take MPA!","Yellow buoys mark the reserve. Shot confiscated — swim out.");
-    sfx("bad");updateHUD();return}
+    toast("No-take MPA — illegal here","Yellow buoys mark the reserve. The shot still goes; the take is marked illegal in the log.");
+    updateHUD();
+  }
   var p=new THREE.Vector3(),d=new THREE.Vector3();gunWorld(p,d);
   if(state.inVR&&supportBlend<0.5){ /* one-handed: muzzle wander */
     d.x+=rand(-0.006,0.006)*(1-supportBlend);
@@ -5561,7 +5829,7 @@ function fire(){
   gunParts.shaft.visible=false;state.shots++;
   loadProgress=0;setBandProgress(0); /* bands snap slack to the muzzle */
   sfx("shot");spawnBubbles(p,7,0.08);
-  scareFish(p,10,0.85); /* perceived after a reaction delay — see scareFish */
+  scareFish(p,17,1.3); /* band snap + shaft whoosh: whole area reacts */
   safeVibrate(35);
   pulseController(0.7,60);
 }
@@ -5600,7 +5868,7 @@ function processFlee(f,dt){
   }
   /* flee decays slowly: a spooked fish stays spooked for seconds,
      not frames (owner: shot fish + neighbours acted unspooked) */
-  f.fleeGoal=Math.max(0,(f.fleeGoal||0)-dt*0.26);
+  f.fleeGoal=Math.max(0,(f.fleeGoal||0)-dt*0.15); /* stays spooked */
   var goal=f.fleeGoal||0;
   if(f.flee<goal)f.flee=Math.min(goal,f.flee+fleeRampRate(f)*dt);
   else f.flee=Math.max(goal,f.flee-dt*0.34);
@@ -5610,7 +5878,7 @@ function scareFish(center,radius,power){
     if(f.dead||shot.fish===f)return;
     var d=f.group.position.distanceTo(center);
     if(d>=radius)return;
-    var amt=power*(1-d/radius)*2.2;
+    var amt=power*(1-0.55*d/radius)*2.4; /* shallow falloff: sound carries */
     if(amt<0.14)return;
     /* sound crosses the gap at ~1500 m/s (negligible); the delay is
        neural + muscle recruitment, slower in big animals, faster in
@@ -5625,14 +5893,58 @@ function scareFish(center,radius,power){
     /* lasting wariness: a gunshot/hit/blood in the water is
        remembered — no curiosity inspection, wider spook distance,
        for tens of seconds after the startle itself fades */
-    if(amt>0.30)f.spookMem=Math.max(f.spookMem||0,10+amt*9);
+    if(amt>0.30)f.spookMem=Math.max(f.spookMem||0,14+amt*11);
+    f.inspect=0; /* inspection ends instantly at a shot */
+    if(amt>0.55&&(f.sp.holeUp||0)>0.55&&f.home){
+      f.target.copy(f.home);f.retarget=Math.max(f.retarget||0,3);
+    }
   });
 }
 /* heading follows velocity through a turn-rate-limited slerp, so a
    fish arcs into a turn (head leading) instead of snapping around */
 var orientTmp=new THREE.Object3D();
+/* Rotate unit vector cur toward unit desired by at most maxAng rad.
+   THE locomotion invariant: velocity/run direction and body heading
+   both turn through this cap, heading at least as fast as velocity,
+   so a fish can never travel tail-first or snap to a new heading
+   (owner playtests: backwards fish, speared fish teleport-turning). */
+function turnDirToward(cur,desired,maxAng){
+  var cosA=clamp(cur.dot(desired),-1,1),ang=Math.acos(cosA);
+  if(ang<=maxAng||ang<0.0001){cur.copy(desired);return cur}
+  var sinA=Math.sin(ang);
+  var wa=Math.sin(ang-maxAng)/sinA,wb=Math.sin(maxAng)/sinA;
+  cur.set(cur.x*wa+desired.x*wb,cur.y*wa+desired.y*wb,
+    cur.z*wa+desired.z*wb).normalize();
+  return cur;
+}
+function fishTurnRate(f,urgent){
+  return (urgent?3.1:1.9)*(0.75+((f.sp&&f.sp.burst)||0.5)*0.7)/
+    (1+(f.sizeCm||60)/240);
+}
+/* Most fish swim mostly horizontal (owner: too much vertical
+   up/down). Pitch slope cap by species/state: gentle diagonal
+   depth changes; steep only brief flee/feeding/porpoising. */
+function maxPitchSlope(f){
+  if(f.kind==="dolphin")return 0.85;      /* porpoising arcs */
+  if(f.kind==="whale"||f.kind==="orca")return 0.42;
+  if(f.kind==="ray"||f.kind==="turtle")return 0.34;
+  if(f.flee>0.6)return 0.62;              /* brief escape dive/climb */
+  if(f.sp&&(f.sp.holeUp||0)>0.6&&f.flee>0.3)return 0.55;
+  var style=f.sp&&f.sp.swim;
+  if(style==="hover"||style==="labriform")return 0.46;
+  if(f.sp&&((f.sp.bottom||0)>0.55||f.sp.flat))return 0.40;
+  return 0.32;                            /* ~18 degrees cruise */
+}
+function clampPitch(dir,slope){
+  var horiz=Math.hypot(dir.x,dir.z);
+  if(horiz<0.0001){dir.y=clamp(dir.y,-slope,slope);dir.x=0.6}
+  else dir.y=clamp(dir.y,-slope*horiz,slope*horiz);
+  return dir.normalize();
+}
 function orientFish(f,dir,dt,rate,rollZ){
   if(dir.lengthSq()<0.0016)return;
+  dir=clampPitch(dir.clone(),
+    f.state==="hooked"?0.85:maxPitchSlope(f)*1.15);
   var p=f.group.position;
   orientTmp.position.copy(p);
   orientTmp.lookAt(p.x+dir.x,p.y+dir.y,p.z+dir.z);
@@ -5642,7 +5954,10 @@ function orientFish(f,dir,dt,rate,rollZ){
      fraction dt*r turns fastest exactly when the heading error is
      largest, which read as an instant flip to face the diver.
      Small fish turn quicker; fleeing turns quicker; nothing snaps. */
-  var maxTurn=rate||(2.15/(1+(f.sizeCm||60)/260))*(f.flee>0.25?1.3:1);
+  /* heading turns at least as fast as the velocity direction can
+     (fishTurnRate) — the old slower cap let heading lag velocity
+     through escape turns, so fish travelled sideways/tail-first */
+  var maxTurn=rate||fishTurnRate(f,f.flee>0.25)*1.5;
   /* cap by FULL quaternion angle, not just head direction: feeding
      roll / up-vector correction otherwise pitch the body instantly
      when head error is small (frac would be 1) */
@@ -5841,7 +6156,7 @@ var wrist=new THREE.Group();
     var btn=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,0.012,10),caseMat);
     btn.rotation.x=Math.PI/2;btn.position.set(0.018,0.058,z*1.45);wrist.add(btn);
   });
-  wrist.position.set(-0.088,-0.010,0);wrist.scale.setScalar(1.02); /* strapped over the glove cuff at the wrist */
+  wrist.position.set(-0.090,-0.006,0);wrist.scale.setScalar(0.64); /* 6.5 cm dive computer over the cuff (was a 10 cm puck) */
   leftHand.add(wrist);
 })();
 var comfortRing=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.4),
@@ -6224,43 +6539,139 @@ $("enterVR").addEventListener("click",enterVR);
 
 var snapCooldown=0,byHoldT=0,byHoldFired=false;
 var vrMenuRow=0;
-var VR_MENU_ROWS=["Spot","Breath","Spookiness","Wildlife","Lead","Body weight","Wetsuit","Torch","Auto-reload","Resume","Exit dive"];
+var VR_MENU_ROWS=["Call / grunt","Flasher","Sanding","Chum / burley",
+  "Spot","Gun","Clarity","Breath","Spookiness","Wildlife","Lead",
+  "Body weight","Wetsuit","Torch","Auto-reload","Gun opacity","Catch log",
+  "Resume","Exit dive"];
 function vrMenuChange(){
-  if(vrMenuRow===0){
+  var row=VR_MENU_ROWS[vrMenuRow];
+  var attract={ "Call / grunt":"call","Flasher":"flasher",
+    "Sanding":"sanding","Chum / burley":"chum" }[row];
+  if(attract){
+    closeVRMenu();executeAttraction(attract);return;
+  }
+  if(row==="Spot"){
     state.spot=SPOTS[(SPOTS.indexOf(state.spot)+1)%SPOTS.length];applySpot();
-  }else if(vrMenuRow===1){
+  }else if(row==="Gun"){
+    state.gear=GEARS[(GEARS.indexOf(state.gear)+1)%GEARS.length];
+    applyGearVisual();buildPills();updateHUD();
+    toast("Gun: "+state.gear.name,state.gear.sub);
+  }else if(row==="Clarity"){
+    var steps=[15,35,62,85,100];
+    var ci=steps.findIndex(function(v){return v>state.clar+1});
+    state.clar=steps[ci<0?0:ci];
+    $("rClar").value=state.clar;
+    $("oClar").textContent=state.clar<30?"Murky":state.clar<55?"Green":
+      state.clar<80?"Clear":"Gin-clear";
+    scene.fog.density=baseFogD=state.spot.fogD*clarFactor()*0.62;
+  }else if(row==="Breath"){
     SETTINGS.breathSec=SETTINGS.breathSec>=180?30:SETTINGS.breathSec+15;
     $("rBreath").value=SETTINGS.breathSec;
     $("oBreath").textContent=SETTINGS.breathSec+" s";syncSettings();
-  }else if(vrMenuRow===2){
+  }else if(row==="Spookiness"){
     SETTINGS.spook=SETTINGS.spook>=100?0:SETTINGS.spook+25;
     $("rSpook").value=SETTINGS.spook;syncSettings();
-  }else if(vrMenuRow===3){
+  }else if(row==="Wildlife"){
     SETTINGS.wildlife=!SETTINGS.wildlife;
     $("rWild").value=SETTINGS.wildlife?1:0;
     $("oWild").textContent=SETTINGS.wildlife?"On":"Off";
     syncSettings();applySpot();
-  }else if(vrMenuRow===4){
+  }else if(row==="Lead"){
     state.leadKg=state.leadKg>=14?0:state.leadKg+0.5;syncWeightSliders();
-  }else if(vrMenuRow===5){
+  }else if(row==="Body weight"){
     state.bodyKg=state.bodyKg>=110?50:state.bodyKg+2;syncWeightSliders();
-  }else if(vrMenuRow===6){
+  }else if(row==="Wetsuit"){
     var si=SUIT_MM.indexOf(state.suitMm);
     state.suitMm=SUIT_MM[(si+1)%SUIT_MM.length];syncWeightSliders();
-  }else if(vrMenuRow===7){toggleTorch();
-  }else if(vrMenuRow===8){
+  }else if(row==="Torch"){toggleTorch();
+  }else if(row==="Auto-reload"){
     SETTINGS.autoReload=!SETTINGS.autoReload;
     $("rAuto").value=SETTINGS.autoReload?1:0;
     $("oAuto").textContent=SETTINGS.autoReload?"On":"Off";syncSettings();
-  }else if(vrMenuRow===9){vrMenuOpen=false;vrPaused=false;return;
-  }else if(vrMenuRow===10){
-    /* exit: end the XR session and show the dive summary */
+  }else if(row==="Gun opacity"){
+    var ops=[1,0.85,0.7,0.55];
+    var oi=ops.indexOf(SETTINGS.gunOpacity);
+    SETTINGS.gunOpacity=ops[(oi+1)%ops.length];
+    applyGunOpacity();
+  }else if(row==="Catch log"){
+    var kg=state.catch.reduce(function(a,c){return a+(c.kg||0)},0);
+    var last=state.catch.slice(-4).map(function(c){
+      return c.name+" "+c.cm+"cm"}).join(" · ");
+    toast("Catch log — "+state.catch.length+" fish · "+kg.toFixed(1)+" kg",
+      last||"Nothing landed yet this session.");
+  }else if(row==="Resume"){closeVRMenu();return;
+  }else if(row==="Exit dive"){
     vrMenuOpen=false;vrPaused=false;
     var sess=renderer.xr.getSession();
     if(sess)sess.end();
     showSummary();return;
-  }else{vrMenuOpen=false;return}
+  }
   tone(660,880,0.08,"triangle",0.08);drawVRMenu();
+}
+/* Bulletproof menu access (owner could not open it pressing every
+   button): menu button, hold Y, hold B, both-grips double-squeeze,
+   or look at the wrist watch + tap left trigger. Works in EVERY
+   state — controls panel up, fish on, stuck. X next row, A select,
+   B/Y close. */
+var menuTrig={prev:{},holdY:0,holdB:0,fired:{},bothDownAt:-9,bothCount:0,byPress:{},
+  bothWas:false};
+function openVRMenu(){
+  menuTrig.bothDownAt=-9;menuTrig.bothCount=0;
+  controlsVisible=false;vrPaused=true;vrMenuOpen=true;drawVRMenu();
+  toast("Paused — menu","Point a hand at a row and pull the trigger. Resume and Exit dive are at the bottom.");
+  pulseController(0.5,50);
+}
+function closeVRMenu(){
+  menuTrig.bothDownAt=-9;menuTrig.bothCount=0;
+  vrMenuOpen=false;vrPaused=false;
+  toast("Resumed","");
+}
+function pollMenuTriggers(dt,session){
+  var btns={left:{},right:{}};
+  session.inputSources.forEach(function(src){
+    if(!src.gamepad||!btns[src.handedness])return;
+    src.gamepad.buttons.forEach(function(b,i){
+      btns[src.handedness][i]=!!(b&&b.pressed)});
+  });
+  function edge(side,i){
+    var k=side+i,p=!!btns[side][i],was=!!menuTrig.prev[k];
+    menuTrig.prev[k]=p;return p&&!was;
+  }
+  var fire=false;
+  if(edge("left",6)||edge("right",6))fire=true; /* menu button */
+  /* hold Y or hold B 0.6 s (re-arm only after release) */
+  [["left","holdY"],["right","holdB"]].forEach(function(pair){
+    var side=pair[0],key=pair[1];
+    if(btns[side][5]){
+      menuTrig[key]+=dt;
+      if(menuTrig[key]>0.5&&!menuTrig.fired[key]){
+        menuTrig.fired[key]=true;fire=true;
+      }
+    }else{menuTrig[key]=0;menuTrig.fired[key]=false}
+  });
+  /* both grips double-squeeze */
+  var both=!!(btns.left[1]&&btns.right[1]);
+  if(both&&!menuTrig.bothWas){
+    if(elapsed-menuTrig.bothDownAt<1.6){
+      menuTrig.bothCount++;
+      if(menuTrig.bothCount>=1){fire=true;menuTrig.bothCount=0;
+        menuTrig.bothDownAt=-9}
+    }else menuTrig.bothDownAt=elapsed;
+  }
+  menuTrig.bothWas=both;
+  /* look at the wrist watch + tap left trigger */
+  if(edge("left",0)&&typeof wrist!=="undefined"){
+    var head=new THREE.Vector3();headWorldPos(head);
+    var fwd=new THREE.Vector3();headForward(fwd);
+    var wp=wrist.getWorldPosition(new THREE.Vector3());
+    var toW=wp.clone().sub(head);
+    if(toW.length()<1.0&&toW.normalize().dot(fwd)>0.90)fire=true;
+  }
+  if(fire){
+    if(vrMenuOpen)closeVRMenu();else openVRMenu();
+    return true;
+  }
+  return false;
 }
 function pollVR(dt){
   var session=renderer.xr.getSession();if(!session)return null;
@@ -6269,6 +6680,7 @@ function pollVR(dt){
     leftDown:0,leftTriggerVal:0,rightTriggerVal:0,
     leftGripVal:0,rightGripVal:0};
   var byHeld=false;
+  pollMenuTriggers(dt,session); /* before any state branch can veto */
   session.inputSources.forEach(function(src,idx){
     if(!src.gamepad)return;
     var ax=src.gamepad.axes,btn=src.gamepad.buttons;
@@ -6289,16 +6701,19 @@ function pollVR(dt){
       if(edge(5))vrMenuOpen=true;         /* B/Y while paused opens menu (resume/exit) */
       return}
     var gripEdge=edge(1);
-    /* pull-up menu: three-lines/menu button (index 6 where exposed).
-       Settings live here or on the start screen — NEVER on thumbstick
-       axes, so nothing changes by accident mid-dive. */
-    if(edge(6)){vrMenuOpen=!vrMenuOpen;if(vrMenuOpen)drawVRMenu()}
+    edge(6); /* menu button handled in pollMenuTriggers (pause-synced) */
     if(vrMenuOpen){
-      /* menu navigation is buttons only: X next row, A change value,
-         B/Y close. Sticks are dead while the menu is up. */
+      /* laser + trigger is primary; X next row, A select as fallback.
+         B/Y: short tap closes on release; holding B/Y toggles via
+         pollMenuTriggers — closing on the press edge made hold-B
+         close-then-reopen (menu input felt broken/laggy). */
       if(src.handedness==="left"&&edge(4)){vrMenuRow=(vrMenuRow+1)%VR_MENU_ROWS.length;drawVRMenu()}
       if(src.handedness==="right"&&edge(4))vrMenuChange();
-      if(edge(5))vrMenuOpen=false;
+      if(edge(5))menuTrig.byPress[src.handedness]=elapsed;
+      if(!pressed(5)&&menuTrig.byPress[src.handedness]){
+        if(elapsed-menuTrig.byPress[src.handedness]<0.45)closeVRMenu();
+        menuTrig.byPress[src.handedness]=0;
+      }
       edge(3);
       return;
     }
@@ -6328,15 +6743,8 @@ function pollVR(dt){
     }
     if(pressed(1)){move.reel=true;move.breathe=true}  /* either grip */
   });
-  /* hold B / Y ~1 s: pause / resume (tap still reloads / opens menu) */
-  if(byHeld&&!controlsVisible){
-    byHoldT+=dt;
-    if(byHoldT>0.95&&!byHoldFired){
-      byHoldFired=true;vrPaused=!vrPaused;
-      toast(vrPaused?"Paused":"Resumed",vrPaused?"Menu open: X next row, A select — Resume or Exit dive. Breath and fish are frozen.":"");
-      if(vrPaused){vrMenuOpen=true;drawVRMenu()}else vrMenuOpen=false;
-    }
-  }else{byHoldT=0;byHoldFired=false}
+  /* hold B/Y menu handling lives in pollMenuTriggers (redundant
+     triggers, every state); tap B/Y still reloads below */
   if(controlsVisible||vrPaused){move.x=move.y=move.z=move.turn=0;move.reel=false}
   if(vrMenuOpen){
     move.x=move.y=move.z=move.turn=0;move.reel=false;move.breathe=false;
@@ -6448,7 +6856,8 @@ function applySpot(){
         s.habitat==="reef_wall"||s.habitat==="oil_rig";
       if(state.mode.wildlife)w.spotVisible=true;
       else{
-        var chance=w.kind==="dolphin"?0.20:w.kind==="orca"?0.06:0.09;
+        /* rare events when wildlife mode is off (owner playtest) */
+        var chance=w.kind==="dolphin"?0.10:w.kind==="orca"?0.02:0.035;
         w.spotVisible=pelagic&&Math.random()<chance;
       }
       if(w.spotVisible&&state.mode.wildlife)
@@ -6605,7 +7014,10 @@ function startPlay(vr){
   $("start").classList.add("hidden");$("summary").classList.add("hidden");
   $("hud").classList.remove("hidden");
   if(state.phase==="surface"&&state.breath<0.4)state.breath=0.55;
-  if(vr)controlsVisible=true;
+  if(vr){controlsVisible=true;
+    setTimeout(function(){if(state.inVR)toast("Menu, any time",
+      "Hold Y or B, double-squeeze both grips, or look at your watch and tap the left trigger. X next row, A select, B/Y close.")},2500);
+  }
   hint("breathe",state.spot.name+" — breathe up first",
     vr?"Hold either grip to breathe up, stop in the green zone, then look down + pull the LEFT stick down to duck-dive. You float shallow, go neutral ~"+(state.neutralDepth>=99?"30+":state.neutralDepth.toFixed(0))+" m, then freefall. Grip solid rock to hold/pull/push; open palm on solid structure pushes you off. Sand holds nothing.":
        "Hold B to breathe up, stop in the green zone, then press V to duck-dive. You float shallow, go neutral ~"+(state.neutralDepth>=99?"30+":state.neutralDepth.toFixed(0))+" m, then freefall. Hold G on solid rock to hold/pull/push (WASD drags you), Y pushes off. Sand holds nothing.",
@@ -6707,42 +7119,121 @@ $("dlReadme").addEventListener("click",function(){
 });
 
 /* in-VR surface menu panel */
-var vrMenuCanvas=document.createElement("canvas");vrMenuCanvas.width=640;vrMenuCanvas.height=640;
+var vrMenuCanvas=document.createElement("canvas");vrMenuCanvas.width=640;vrMenuCanvas.height=820;
 var vrMenuTex=new THREE.CanvasTexture(vrMenuCanvas);vrMenuTex.colorSpace=THREE.SRGBColorSpace;
-var vrMenu=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.15),
-  new THREE.MeshBasicMaterial({map:vrMenuTex,transparent:true,opacity:0.96}));
-vrMenu.visible=false;scene.add(vrMenu);
+var vrMenu=new THREE.Mesh(new THREE.PlaneGeometry(1.02,1.31),
+  new THREE.MeshBasicMaterial({map:vrMenuTex,transparent:true,
+    opacity:0.97,depthTest:false,fog:false}));
+vrMenu.visible=false;vrMenu.renderOrder=90;scene.add(vrMenu);
+/* hands as cursors: laser ray from each controller while the menu is
+   open, hover highlights the row, trigger selects (owner spec).
+   X/A/B-Y button navigation still works as a fallback. */
+var menuRays={};
+["left","right"].forEach(function(side){
+  var geo=new THREE.BufferGeometry().setFromPoints(
+    [new THREE.Vector3(),new THREE.Vector3(0,0,-3)]);
+  var line=new THREE.Line(geo,new THREE.LineBasicMaterial({
+    color:0x5eead4,transparent:true,opacity:0.85,depthTest:false}));
+  line.renderOrder=95;line.visible=false;line.frustumCulled=false;
+  scene.add(line);
+  var dot=new THREE.Mesh(new THREE.SphereGeometry(0.012,12,9),
+    new THREE.MeshBasicMaterial({color:0x5eead4,depthTest:false}));
+  dot.renderOrder=96;dot.visible=false;scene.add(dot);
+  menuRays[side]={line:line,dot:dot,prevTrigger:false};
+});
+var menuRaycaster=new THREE.Raycaster();
+function updateMenuPointers(){
+  var show=state.inVR&&vrMenuOpen&&vrMenu.visible;
+  var session=renderer.xr.getSession();
+  var trig={left:false,right:false};
+  if(session)session.inputSources.forEach(function(src){
+    if(src.gamepad&&trig[src.handedness]!==undefined)
+      trig[src.handedness]=!!(src.gamepad.buttons[0]&&
+        src.gamepad.buttons[0].pressed);
+  });
+  ["left","right"].forEach(function(side){
+    var ray=menuRays[side],hand=vrHands[side];
+    if(!show||!hand||!hand.ctrl){
+      ray.line.visible=false;ray.dot.visible=false;
+      ray.prevTrigger=trig[side];return;
+    }
+    var origin=new THREE.Vector3();
+    hand.ctrl.getWorldPosition(origin);
+    var dir=new THREE.Vector3(0,0,-1).applyQuaternion(
+      hand.ctrl.getWorldQuaternion(new THREE.Quaternion()));
+    var posAttr=ray.line.geometry.attributes.position;
+    posAttr.setXYZ(0,origin.x,origin.y,origin.z);
+    var end=origin.clone().addScaledVector(dir,3);
+    posAttr.setXYZ(1,end.x,end.y,end.z);
+    posAttr.needsUpdate=true;
+    ray.line.visible=true;
+    menuRaycaster.set(origin,dir);
+    var hits=menuRaycaster.intersectObject(vrMenu);
+    if(hits.length&&hits[0].uv){
+      var hit=hits[0];
+      ray.dot.visible=true;ray.dot.position.copy(hit.point);
+      posAttr.setXYZ(1,hit.point.x,hit.point.y,hit.point.z);
+      posAttr.needsUpdate=true;
+      /* canvas layout: row i baseline y=172+i*33 (820 tall) */
+      var py=(1-hit.uv.y)*820;
+      var row=Math.floor((py-146)/33);
+      /* hover only claims the row when the ray actually MOVES to a
+         new row — a resting controller must not fight X-button
+         navigation by resetting the row every frame */
+      var moved=!ray.lastDir||ray.lastDir.angleTo(dir)>0.012;
+      if(row>=0&&row<VR_MENU_ROWS.length&&row!==vrMenuRow&&
+          (moved||ray.lastRow!==row)&&moved){
+        vrMenuRow=row;drawVRMenu();pulseController(0.18,18);
+      }
+      ray.lastRow=row;ray.lastDir=dir.clone();
+      if(trig[side]&&!ray.prevTrigger&&
+          row>=0&&row<VR_MENU_ROWS.length){
+        vrMenuRow=row;vrMenuChange();
+      }
+    }else ray.dot.visible=false;
+    ray.prevTrigger=trig[side];
+  });
+}
 function drawVRMenu(){
   var g=vrMenuCanvas.getContext("2d");
-  g.fillStyle="rgba(3,26,36,0.94)";g.fillRect(0,0,640,640);
-  g.strokeStyle="#5eead4";g.lineWidth=5;g.strokeRect(5,5,630,630);
-  g.fillStyle="#5eead4";g.font="800 30px system-ui";g.fillText("SPEARO — MENU",28,52);
-  g.fillStyle="#fff";g.font="900 44px system-ui";g.fillText(state.spot.name,28,118);
-  g.font="700 30px system-ui";g.fillStyle="#cfeef4";
-  g.fillText(state.spot.sub,28,162);
-  g.fillText("Breath "+SETTINGS.breathSec+" s · spookiness "+SETTINGS.spook+" · wildlife "+(SETTINGS.wildlife?"on":"off"),28,216);
-  g.fillText("Gear: "+state.gear.name,28,266);
-  var neutral=neutralDepthFor(state.bodyKg,state.leadKg,state.suitMm,0.85);
+  g.fillStyle="rgba(3,26,36,0.95)";g.fillRect(0,0,640,820);
+  g.strokeStyle="#5eead4";g.lineWidth=5;g.strokeRect(5,5,630,810);
+  g.fillStyle="#fda4af";g.font="900 34px system-ui";
+  g.fillText("❚❚ PAUSED — breath frozen",28,48);
   g.fillStyle="#fff";g.font="800 30px system-ui";
+  g.fillText(state.spot.name+" · "+state.gear.name,28,92);
+  var neutral=neutralDepthFor(state.bodyKg,state.leadKg,state.suitMm,0.85);
+  g.font="700 24px system-ui";g.fillStyle="#cfeef4";
   g.fillText("Body "+state.bodyKg+" kg + lead "+state.leadKg.toFixed(1)+
-    " kg · "+state.suitMm+" mm suit",28,316);
-  g.fillStyle=neutral<=0||neutral<5||neutral>20?"#fda4af":"#5eead4";
-  g.fillText("Neutral ≈ "+(neutral>=99?">30":neutral.toFixed(1))+" m · surface "+
-    buoyLabel(netBuoyancyKg(0,state.bodyKg,state.leadKg,state.suitMm,0.85)),28,356);
-  g.font="700 27px system-ui";
-  var rowVals=[state.spot.name,SETTINGS.breathSec+" s",SETTINGS.spook,
-    SETTINGS.wildlife?"on":"off",state.leadKg.toFixed(1)+" kg",
-    state.bodyKg+" kg",state.suitMm+" mm",torchOn?"on":"off",
-    SETTINGS.autoReload?"on":"off","",""];
+    " kg · "+state.suitMm+" mm · neutral ≈ "+
+    (neutral>=99?">30":neutral.toFixed(1))+" m",28,128);
+  var kg=state.catch.reduce(function(a,c){return a+(c.kg||0)},0);
+  var rowVals={
+    "Call / grunt":attractionState.active==="call"?"active":"amberjack",
+    "Flasher":attractionState.active==="flasher"?"active":"pelagics",
+    "Sanding":attractionState.active==="sanding"?"active":"hogfish",
+    "Chum / burley":attractionState.chumCharges+" charges",
+    "Spot":state.spot.name,"Gun":state.gear.name,
+    "Clarity":state.clar+"%","Breath":SETTINGS.breathSec+" s",
+    "Spookiness":SETTINGS.spook,
+    "Wildlife":SETTINGS.wildlife?"on":"off (rare)",
+    "Lead":state.leadKg.toFixed(1)+" kg","Body weight":state.bodyKg+" kg",
+    "Wetsuit":state.suitMm+" mm","Torch":torchOn?"on":"off",
+    "Auto-reload":SETTINGS.autoReload?"on":"off",
+    "Gun opacity":Math.round(SETTINGS.gunOpacity*100)+"%",
+    "Catch log":state.catch.length+" fish · "+kg.toFixed(1)+" kg",
+    "Resume":"","Exit dive":""};
   g.font="700 25px system-ui";
   VR_MENU_ROWS.forEach(function(r,i){
-    var y=386+i*21;
-    g.fillStyle=i===vrMenuRow?"#5eead4":"#7fa8b4";
-    g.fillText((i===vrMenuRow?"▶ ":"   ")+r+(rowVals[i]?": "+rowVals[i]:""),28,y);
+    var y=172+i*33;
+    if(i===vrMenuRow){g.fillStyle="rgba(94,234,212,0.16)";
+      g.fillRect(16,y-26,608,32)}
+    g.fillStyle=i===vrMenuRow?"#5eead4":"#a8c8d2";
+    g.fillText((i===vrMenuRow?"▶ ":"   ")+r+
+      (rowVals[r]?": "+rowVals[r]:""),28,y);
   });
   g.font="600 23px system-ui";g.fillStyle="#8fd4e2";
-  g.fillText(vrPaused?"PAUSED — X: next row · A: select (Resume / Exit dive)":
-    "X: next row · A: change/select · B/Y or menu button: close",28,622);
+  g.fillText("Point + trigger to select · X/A/B-Y also work",28,796);
   vrMenuTex.needsUpdate=true;
 }
 /* in-headset controls panel: shown on entering VR, B/Y or a trigger
@@ -6750,7 +7241,7 @@ function drawVRMenu(){
 var ctrlCanvas=document.createElement("canvas");ctrlCanvas.width=1152;ctrlCanvas.height=720;
 var ctrlTex=new THREE.CanvasTexture(ctrlCanvas);ctrlTex.colorSpace=THREE.SRGBColorSpace;
 var ctrlPanel=new THREE.Mesh(new THREE.PlaneGeometry(1.62,1.01),
-  new THREE.MeshBasicMaterial({map:ctrlTex,transparent:true,opacity:0.97,depthTest:false}));
+  new THREE.MeshBasicMaterial({map:ctrlTex,transparent:true,opacity:0.97,depthTest:false,fog:false}));
 ctrlPanel.visible=false;ctrlPanel.renderOrder=90;scene.add(ctrlPanel);
 (function drawControls(){
   var g=ctrlCanvas.getContext("2d");
@@ -6882,10 +7373,35 @@ function updateFish(dt){
       if(best){pred.strikeTarget=best;pred.strikeT=2.6}
     }
   }
-  fishList.forEach(function(f){
+  /* ONE behavior system for every animal: regular fish and wildlife
+     share spook/flee/turn/inertia/wound logic; wildlife differ only
+     by species parameters + circuit home target (owner directive) */
+  fishList.concat(wildlife).forEach(function(f){
     if(shot.fish===f)return; /* handled by fight / grab */
+    if(f.kind&&typeof VIEW!=="undefined"&&VIEW==="wildlife")return;
+    if(f.kind&&!f.group.visible&&!f.dead)return;
     if(f.state==="posed"){updateFishAnim(f,dt,{speed:0,stress:0.25});return}
     var p=f.group.position;
+    if(f.kind&&f.dead){
+      f.deadT=(f.deadT||0)+dt;f.respawnT=(f.respawnT||60)-dt;
+      if(!f.gone&&f.group.visible){
+        var deadFloorW=terrainH(p.x,p.z)+0.6;
+        if(p.y>deadFloorW)p.y=Math.max(deadFloorW,p.y-dt*0.14);
+        f.group.rotateX(dt*0.55);
+        updateFishAnim(f,dt,{speed:0,stress:0,dead:true});
+        if(f.deadT>30){f.gone=true;f.group.visible=false}
+      }
+      if(f.respawnT<=0){
+        f.dead=false;f.gone=false;f.state="swim";f.stoned=false;
+        f.wounded=null;f.flee=0;f.fleeGoal=0;f.blend=1;f.deadT=0;
+        (f.wounds||[]).forEach(function(m){f.group.remove(m)});
+        f.wounds=[];f.group.rotation.set(0,0,0);
+        f.group.position.copy(f.center);
+        f.vel.set(f.sp.speed*0.7,0,0);
+        f.group.visible=f.spotVisible;
+      }
+      return;
+    }
     if(f.dead){
       f.deadT=(f.deadT||0)+dt;
       var deadFloor=terrainH(p.x,p.z)+0.35;
@@ -6965,16 +7481,53 @@ function updateFish(dt){
     /* barracuda hovers and stares, amberjack circles bolder each pass,
        mahi school follows — all via curiosity inspection below */
     f.inspect=Math.max(0,(f.inspect||0)-dt*0.08);
-    if(f.sp.nest&&distP<4.5&&state.phase!=="surface"&&(f.sp.aggression||0)>0.3){
-      /* triggerfish defends its nest crater */
-      desired=tmpV.copy(tmpV3).sub(p).normalize();
-      f.vel.lerp(tmpV2.copy(desired).multiplyScalar(2.6),clamp(dt*3,0,1));
-      p.addScaledVector(f.vel,dt);
-      if(distP<0.8&&Math.random()<dt*0.8){
-        toast("Triggerfish bite!","You drifted over its nest. Back off slowly.");
-        sfx("bad");pulseController(0.8,90);f.fleeGoal=1.4;
+    if(f.sp.nest&&distP<5.5&&state.phase!=="surface"&&(f.sp.aggression||0)>0.3){
+      /* triggerfish defends its nest: charge to a STANDOFF arc ~1.2 m
+         from your mask, flare, retreat to the crater, repeat. Never
+         parks on your eyes (owner: flat fish blocking the view). */
+      f.nestT=(f.nestT||0)-dt;
+      if(f.nestT<=0){
+        f.nestPhase=f.nestPhase==="charge"?"retreat":"charge";
+        f.nestT=f.nestPhase==="charge"?rand(1.2,2.0):rand(1.6,2.8);
+        f.nestSide=Math.random()<0.5?-1:1;
       }
-      orientFish(f,f.vel,dt,2.7); /* turn-rate limited, never a snap */
+      var nestGoal;
+      if(f.nestPhase==="charge"){
+        var toHead=tmpV.copy(tmpV3).sub(p);
+        var sideV=tmpV2.set(-toHead.z,0,toHead.x).normalize()
+          .multiplyScalar((f.nestSide||1)*0.55);
+        nestGoal=tmpV3.clone().add(sideV);
+        nestGoal.y=tmpV3.y-0.15;
+        /* standoff shell: goal never inside 1.15 m of the eyes */
+        var gd=nestGoal.clone().sub(tmpV3);
+        if(gd.length()<1.15)nestGoal.copy(tmpV3).add(gd.setLength(1.15));
+      }else{
+        nestGoal=(f.home||p).clone();
+        nestGoal.y+=0.7;
+      }
+      desired=nestGoal.sub(p);
+      var nd=desired.length();desired.normalize();
+      var nestSpeed=f.nestPhase==="charge"?2.3:1.7;
+      if(nd<0.5)nestSpeed*=nd/0.5+0.25; /* ease into the standoff */
+      var curNest=f.vel.length();
+      if(curNest>0.05){
+        var nd2=tmpV2.copy(f.vel).divideScalar(curNest);
+        turnDirToward(nd2,desired,fishTurnRate(f,true)*dt);
+        desired.copy(nd2);
+      }
+      var newNest=curNest+clamp(nestSpeed-curNest,-6*dt,6*dt);
+      f.vel.copy(desired).multiplyScalar(Math.max(newNest,0.05));
+      var prevNest=tmpV2.copy(p);
+      p.addScaledVector(f.vel,dt);
+      /* hard standoff: body never inside 0.95 m of the eyes */
+      var eyeD=p.clone().sub(tmpV3);
+      if(eyeD.length()<0.95)p.copy(tmpV3).add(eyeD.setLength(0.95));
+      resolveSolidCollision(p,0.16,f.vel,prevNest,true);
+      if(distP<1.25&&f.nestPhase==="charge"&&Math.random()<dt*0.35){
+        toast("Triggerfish charges!","It is defending its nest crater — back off slowly, finning backwards.");
+        sfx("bad");pulseController(0.5,60);
+      }
+      orientFish(f,f.vel,dt,fishTurnRate(f,true)*1.25);
       updateFishAnim(f,dt,{speed:f.vel.length(),stress:1.1});
       return;
     }
@@ -6989,7 +7542,7 @@ function updateFish(dt){
         f.target.y=terrainH(f.target.x,f.target.z)+0.55;
       }
     }
-    var feeding=isGrazer&&f.feedT>0&&f.flee<0.2;
+    var feeding=isGrazer&&f.feedT>0&&f.flee<0.2&&p.y<terrainH(p.x,p.z)+1.6;
     if(feeding){
       f.target.y=terrainH(f.target.x,f.target.z)+0.55;
       if(Math.random()<dt*2.6){
@@ -7146,6 +7699,38 @@ function updateFish(dt){
           .add(tmpV2.set(rand(-2,2),rand(-0.6,0.6),rand(-2,2)));
       }
     }
+    if(f.kind){
+      /* circuit = home-range target generation only; steering, flee,
+         spook, turn and inertia below are the shared fish system.
+         Chum/blood pull the home centre, like attraction for fish. */
+      var attracted=(f.kind==="shark"||f.kind==="dolphin"||f.kind==="orca");
+      if(attracted&&attractionState.active==="chum"){
+        f.center.lerp(attractionState.pos,clamp(dt*0.35,0,1));
+        f.radius=lerp(f.radius,f.kind==="orca"?13:10,clamp(dt*0.35,0,1));
+        f.y=lerp(f.y,attractionState.pos.y,clamp(dt*0.4,0,1));
+      }else if(attracted&&bloodLevel>0.12&&shot.fish&&shot.fish!==f){
+        f.center.lerp(shot.fish.group.position,clamp(dt*0.25*bloodLevel,0,1));
+        f.radius=lerp(f.radius,f.kind==="orca"?11:7,clamp(dt*0.3,0,1));
+        f.y=lerp(f.y,shot.fish.group.position.y,clamp(dt*0.4,0,1));
+      }else if(f.kind==="shark"){
+        f.radius=lerp(f.radius,34,clamp(dt*0.05,0,1));
+        f.center.lerp(tmpV2.set(0,-10,-16),clamp(dt*0.05,0,1));
+        f.y=lerp(f.y,-10,clamp(dt*0.1,0,1));
+      }
+      f.ph+=dt*f.speed*(1+f.flee*0.8);
+      var ca=Math.atan2(p.z-f.center.z,p.x-f.center.x)+
+        clamp((f.sp.speed*2.2)/Math.max(6,f.radius),0.12,0.5);
+      var crad=f.radius+f.flee*2.0;
+      var cpx=f.center.x+Math.cos(ca)*crad;
+      var cpz=f.center.z+Math.sin(ca)*crad;
+      var cpy=f.kind==="ray"?Math.max(f.y,terrainH(cpx,cpz)+0.7):
+        f.kind==="dolphin"?f.y+0.5+Math.sin(elapsed*0.55+f.ph*4)*1.7:
+        f.kind==="orca"?f.y+Math.sin(elapsed*0.32+f.ph)*1.6:
+        f.kind==="whale"?f.y+Math.sin(elapsed*0.16+f.ph)*2.4:
+        f.y+Math.sin(elapsed*0.4+f.ph)*0.8;
+      if(f.flee<0.35)f.target.set(cpx,cpy,cpz);
+      f.home.copy(f.center);
+    }
     var striking=false;
     if(f.strikeTarget&&f.strikeT>0){
       f.strikeT-=dt;striking=true;
@@ -7173,7 +7758,7 @@ function updateFish(dt){
       desired.addScaledVector(currentState.vec,
         -0.16*((f.sp.bottom||0)>0.4||(f.sp.schooling||0)>0.5?1:0.35)).normalize();
     }
-    if(dLen<1.2)f.retarget=0;
+    if(dLen<2.0)f.retarget=0; /* don't orbit the target point */
     desired.normalize();
     /* Curiosity inspection: circle the diver tangentially, angled
        to watch with one eye — most species never square up head-on,
@@ -7221,12 +7806,19 @@ function updateFish(dt){
        (owner playtest). Slow species still cruise at a real pace;
        only true resters (nurse by day, halibut shuffle, wedged
        gag/tautog, feeding grazers) are capped below, by design. */
-    var burstSpeed=1.2+(f.sp.burst||0.5)*5.2;
-    var cruise=Math.max(f.sp.speed*0.72,0.55);
+    var burstSpeed=(1.2+(f.sp.burst||0.5)*5.2)*(f.flee>0.6?1.22:1);
+    /* cruise floor by swim style: pelagics never dawdle, reef fish
+       visibly travel, only true hover species (lionfish/rockfish)
+       station-keep slowly. Owner: fish almost stationary. */
+    var styleFloor=f.swim&&f.swim.name==="carangiform"?1.15:
+      f.swim&&f.swim.name==="hover"?0.38:
+      f.swim&&f.swim.name==="labriform"?0.78:
+      f.swim&&f.swim.name==="anguilliform"?0.70:0.88;
+    var cruise=Math.max(f.sp.speed*0.85,styleFloor);
     var speed=lerp(cruise,burstSpeed,clamp(f.flee,0,1))*
       ((f.sp.schooling||0)>0.7?0.92:1);
     if(f.wounded)speed*=Math.max(0.35,1-f.wounded.t*0.02);
-    if(feeding)speed=Math.min(speed,0.42);
+    if(feeding)speed=Math.min(speed,0.55); /* graze-and-move, not parked */
     if(striking)speed=burstSpeed*1.25;
     /* halibut: invisible shuffle on the sand, then an explosive burst
        that kicks up a sand cloud when you get too close */
@@ -7257,22 +7849,12 @@ function updateFish(dt){
       if(curSpd>0.05)desired.copy(f.vel).normalize();
       else desired.set(1,0,0);
     }
-    var turnRate=(f.flee>0.2?2.9:1.8)*
-      (0.75+(f.sp.burst||0.5)*0.7)/(1+(f.sizeCm||60)/240);
+    clampPitch(desired,maxPitchSlope(f));
+    var turnRate=fishTurnRate(f,f.flee>0.2);
     if(curSpd>0.05&&desired.lengthSq()>0.0001){
       var curDir=tmpV2.copy(f.vel).divideScalar(curSpd);
-      var cosA=clamp(curDir.dot(desired),-1,1);
-      var ang=Math.acos(cosA);
-      var maxTurn=turnRate*dt;
-      if(ang>maxTurn&&ang>0.0001){
-        /* slerp direction by maxTurn/ang of the way */
-        var sinA=Math.sin(ang);
-        var wa=Math.sin(ang-maxTurn)/sinA,wb=Math.sin(maxTurn)/sinA;
-        desired.set(
-          curDir.x*wa+desired.x*wb,
-          curDir.y*wa+desired.y*wb,
-          curDir.z*wa+desired.z*wb).normalize();
-      }
+      turnDirToward(curDir,desired,turnRate*dt);
+      desired.copy(curDir);
     }
     /* acceleration-capped speed change along the (turn-limited)
        direction: cruise builds gently, burst over ~0.3-0.6 s */
@@ -7281,20 +7863,34 @@ function updateFish(dt){
       1.5+(f.sp.burst||0.5)*2.4;
     var newSpd=curSpd+clamp(speed-curSpd,-accelMax*dt,accelMax*dt);
     f.vel.copy(desired).multiplyScalar(Math.max(newSpd,0.001));
+    var prevP=tmpV2.copy(p);
     p.addScaledVector(f.vel,dt);
+    /* fish NEVER swim through rock/structure (owner playtest):
+       same solid resolver as the diver, body-radius scaled, inward
+       velocity killed so they slide along the surface */
+    if(resolveSolidCollision(p,clamp((f.len||0.6)*0.30,0.10,0.55),
+        f.vel,prevP,true))
+      f.retarget=Math.min(f.retarget,0.35); /* pick a way around */
     p.addScaledVector(currentState.vec,dt*((f.sp.bottom||0)<0.25?0.16:0.045));
     var floorY=terrainH(p.x,p.z)+(f.sp.flat?0.16:0.55);
     if(p.y<floorY)p.y=floorY;
-    var ceilY=f.kelpLayer==="canopy"?-0.55:-1.2; /* bait up in the mat */
+    var ceilY=f.kind==="dolphin"?0.35:
+      f.kelpLayer==="canopy"?-0.55:-1.2; /* bait up in the mat */
     if(p.y>ceilY)p.y=ceilY;
     var rr=Math.hypot(p.x,p.z+4);
     if(rr>68){p.x*=68/rr;p.z=(p.z+4)*68/rr-4;f.retarget=0}
     /* orient + tail beat */
-    orientFish(f,f.vel,dt,null,
-      feeding?-0.52+Math.sin(elapsed*6+f.ph)*0.13:0);
+    orientFish(f,f.vel,dt,turnRate*1.55,
+      feeding?-0.22+Math.sin(elapsed*6+f.ph)*0.06:0); /* head-down graze, not vertical */
     updateFishAnim(f,dt,{speed:f.vel.length(),
       stress:clamp(f.flee,0,1.2)+(striking?0.7:0)+(threat>0.42?0.3:0),
       feeding:feeding});
+    if(f.kind==="dolphin"&&state.playing&&distP<26&&Math.random()<dt*1.4)
+      for(var ci=0;ci<4;ci++)
+        setTimeout(function(){tone(1900,2600,0.045,"sine",0.035)},ci*90);
+    if(f.kind==="whale"&&p.y>-3.4&&Math.random()<dt*0.25)
+      spawnBubbles(p,14,0.5); /* blow */
+    if(f.kind==="ray"&&Math.random()<dt*0.7)spawnSand(p,10,1.3);
   });
   for(var ri2=fishList.length-1;ri2>=0;ri2--){
     if(fishList[ri2].removeMe){
@@ -7305,125 +7901,10 @@ function updateFish(dt){
       if(entry2)makeFish(rf.id,[entry2[1],entry2[2]]);
     }
   }
-  /* Wildlife swim their circuits, but through the fish state system:
-     gunshots and close approaches spook them, wounds bleed and can
-     kill, carcasses roll and sink, and a speared animal that tore
-     out rejoins its circuit gradually instead of teleporting. */
-  wildlife.forEach(function(w){
-    if(typeof VIEW!=="undefined"&&VIEW==="wildlife")return; /* QA lineup */
-    if(shot.fish===w)return; /* fight / grab / dragged owns it */
-    if(w.dead){
-      w.deadT=(w.deadT||0)+dt;
-      w.respawnT=(w.respawnT||60)-dt;
-      if(!w.gone&&w.group.visible){
-        var deadFloor=terrainH(w.group.position.x,w.group.position.z)+0.6;
-        if(w.group.position.y>deadFloor)
-          w.group.position.y=Math.max(deadFloor,w.group.position.y-dt*0.14);
-        w.group.rotateX(dt*0.55); /* rolls belly-up as it sinks */
-        updateFishAnim(w,dt,{speed:0,stress:0,dead:true});
-        if(w.deadT>30){w.gone=true;w.group.visible=false}
-      }
-      if(w.respawnT<=0){ /* a fresh animal takes its place */
-        w.dead=false;w.gone=false;w.state="swim";w.stoned=false;
-        w.wounded=null;w.flee=0;w.fleeGoal=0;w.blend=1;w.deadT=0;
-        (w.wounds||[]).forEach(function(m){w.group.remove(m)});
-        w.wounds=[];
-        w.group.rotation.set(0,0,0);
-        w.group.position.copy(w.center);
-        w.group.visible=w.spotVisible;
-      }
-      return;
-    }
-    if(!w.group.visible)return;
-    if(w.wounded){
-      w.wounded.t+=dt;
-      if(Math.random()<dt*5)spawnBlood(w.group.position,3,w.len||0.6,0.7);
-      bloodLevel=clamp(bloodLevel+dt*0.02,0,1.6);
-      if(w.wounded.t>w.wounded.dieAt&&Math.random()<w.wounded.severity){
-        w.dead=true;w.deadT=0;w.respawnT=rand(50,100);w.wounded=null;
-        headWorldPos(tmpV);
-        if(w.group.position.distanceTo(tmpV)<30)
-          toast("It died of the wound","The escaped "+w.sp.name.toLowerCase()+
-            " rolled over and sank. Illegal and wasted — check the readout before you shoot.");
-        return;
-      }
-      if(w.wounded.t>w.wounded.dieAt+20)w.wounded=null; /* survived */
-    }
-    /* spooking: close approach inside its spook distance, scaled by
-       the spookiness setting — dolphins/orcas are curious, whales wary */
-    processFlee(w,dt);
-    if(state.playing&&state.phase!=="surface"){
-      headWorldPos(tmpV);
-      var distW=w.group.position.distanceTo(tmpV);
-      var spookM=(w.sp.spook||5)*state.mode.wary;
-      if(distW<spookM){
-        var prox=1-distW/spookM;
-        raiseFlee(w,clamp(0.25+prox*1.6,0,2.0)*
-          (player.exertion<0.12?0.45:1),dt); /* stillness settles them */
-      }
-    }
-    /* feeding attraction: chum and blood pull predators in */
-    var attracted=(w.kind==="shark"||w.kind==="dolphin"||w.kind==="orca");
-    if(attracted&&attractionState.active==="chum"){
-      w.center.lerp(attractionState.pos,clamp(dt*0.35,0,1));
-      w.radius=lerp(w.radius,w.kind==="orca"?13:10,clamp(dt*0.35,0,1));
-      w.y=lerp(w.y,attractionState.pos.y,clamp(dt*0.4,0,1));
-    }else if(attracted&&bloodLevel>0.12&&shot.fish&&shot.fish!==w){
-      var sp2=shot.fish.group.position;
-      w.center.lerp(sp2,clamp(dt*0.25*bloodLevel,0,1));
-      w.radius=lerp(w.radius,w.kind==="orca"?11:7,clamp(dt*0.3,0,1));
-      w.y=lerp(w.y,sp2.y,clamp(dt*0.4,0,1));
-    }else if(w.kind==="shark"){
-      w.radius=lerp(w.radius,34,clamp(dt*0.05,0,1));
-      w.center.lerp(tmpV.set(0,-10,-16),clamp(dt*0.05,0,1));
-      w.y=lerp(w.y,-10,clamp(dt*0.1,0,1));
-    }
-    w.ph+=dt*w.speed*(1+w.flee*0.8)*(w.wounded?0.72:1);
-    var a=w.ph*2.4;
-    var rad=w.radius+w.flee*2.0; /* flee widens the circuit gradually (flee itself ramps) */
-    var px=w.center.x+Math.cos(a)*rad;
-    var pz=w.center.z+Math.sin(a)*rad;
-    var py=w.kind==="ray"?Math.max(w.y,terrainH(px,pz)+0.7):
-      w.kind==="dolphin"?w.y+0.5+Math.sin(a*4+w.ph)*1.7: /* porpoising */
-      w.kind==="orca"?w.y+Math.sin(elapsed*0.32+w.ph)*1.6:
-      w.kind==="whale"?w.y+Math.sin(elapsed*0.16+w.ph)*2.4:
-      w.y+Math.sin(elapsed*0.4+w.ph)*0.8;
-    tmpV.set(px,py,pz);
-    /* blend back onto the circuit after a fight/tear-out */
-    w.blend=Math.min(1,(w.blend===undefined?1:w.blend)+dt*0.22);
-    tmpV2.copy(w.group.position);
-    w.group.position.lerp(tmpV,clamp(dt*(0.45+w.blend*2.6),0,1)); /* no positional teleport */
-    if(w.fleeVel&&w.fleeVel.lengthSq()>0.001){
-      w.group.position.addScaledVector(w.fleeVel,dt);
-      w.fleeVel.multiplyScalar(Math.max(0,1-dt*0.55));
-    }
-    tmpV2.copy(w.group.position).sub(tmpV2);
-    if(tmpV2.lengthSq()>0.000001){
-      orientFish(w,tmpV2,dt,2.4/(1+(w.sizeCm||200)/320));
-      w.vel.copy(tmpV2).divideScalar(Math.max(dt,0.001));
-    }
-    if(w.kind==="ray"&&Math.random()<dt*0.7)
-      spawnSand(w.group.position,10,1.3);
-    var swimSpd=rad*w.speed*2.4*(1+w.flee*0.8);
-    updateFishAnim(w,dt,{speed:swimSpd,stress:clamp(w.flee,0,1.2)});
-    if(w.kind==="dolphin"&&state.playing&&
-       w.group.position.distanceTo(tmpV3)<26&&Math.random()<dt*1.4){
-      for(var ci=0;ci<4;ci++)
-        setTimeout(function(){tone(1900,2600,0.045,"sine",0.035)},ci*90);
-    }
-    if(w.kind==="whale"&&py>-3.4&&Math.random()<dt*0.25)
-      spawnBubbles(w.group.position,14,0.5); /* blow */
-    if(w.kind==="shark"&&w.group.userData.breathPhase!==undefined){
-      w.group.userData.breathPhase+=dt*6.283*0.5;
-      var bp=w.group.userData.breathPhase;
-      if(w.group.userData.bend){
-        w.group.userData.bend.breath.value=
-          Math.pow(Math.max(Math.sin(bp),0),1.4)*0.5;
-        w.group.userData.bend.gill.value=
-          Math.pow(Math.max(Math.sin(bp-0.95),0),1.25)*0.7;
-      }
-    }
-  });
+  /* Wildlife run through the SAME per-animal update above as regular
+     fish (owner: no separate behavior path) — species parameters
+     only: speed/curiosity/schooling/spook in WILDLIFE_SP, circuit
+     home target, size-scaled turn/accel. */
   /* buddy: slow patrol far from you, own float above him */
   var ba=elapsed*0.045;
   buddy.position.set(Math.cos(ba)*30,-5.5+Math.sin(elapsed*0.22)*2.6,Math.sin(ba)*30-6);
@@ -7585,12 +8066,15 @@ function tearOut(){
   f.spookMem=Math.max(f.spookMem||0,40);
   f.inspect=0;f.retarget=0;
   if((f.sp.holeUp||0)>0.55&&f.home)f.target.copy(f.home);
-  if(f.fleeVel)f.fleeVel.copy(fp).sub(rig.position).normalize()
-    .multiplyScalar(1.4+(f.sp.burst||0.5)*1.6);
+  /* escapes along the direction it was already running (C-start
+     arc continues through flee steering), never snapped away */
+  var escDir=shot.runDir?shot.runDir.clone():
+    new THREE.Vector3(1,0,0).applyQuaternion(f.group.quaternion);
+  /* (shared vel set below from escDir) */
   f.wounded={severity:shot.zone==="soft"?0.55:0.85,t:0,
     dieAt:rand(24,55)};
-  f.vel.copy(fp).sub(rig.position).normalize()
-    .multiplyScalar(Math.max(f.vel.length(),1.7)); /* burst builds from here */
+  f.vel.copy(escDir)
+    .multiplyScalar(Math.max(shot.runSpeed||0,f.vel.length(),1.5));
   scareFish(fp,15,1.15); /* neighbours: startle + scatter + memory */
   toast("Tore out!","The shaft ripped free of the "+
     (f.sp.name||"fish")+" — it escapes wounded. Hold REEL to recover the dropped shaft.");
@@ -7600,6 +8084,40 @@ function tearOut(){
   shot.vel.copy(f.vel).multiplyScalar(0.25);
   shot.vel.y-=0.4;
   $("tensionWrap").classList.add("hidden");
+}
+/* Line physics (owner: big fish dragged him while the line was
+   still slack). Slack line exerts ZERO force. The fish takes off,
+   line pays out against reel drag; only when the line comes taut
+   does force appear, proportional to tension/drag. At the hard end
+   of the reel the fish is locked to the line length. */
+function updateLinePhysics(fp,tip,dt){
+  var dist=fp.distanceTo(tip);
+  var cap=shot.lineLen||24;
+  if(shot.lineOut===undefined)shot.lineOut=dist+0.9;
+  var paying=false;
+  if(shot.reelHeld&&gunState.held){
+    shot.lineOut=Math.max(1.1,shot.lineOut-
+      dt*2.1/(1+(shot.power||0.6)*0.35));
+  }else if(dist>shot.lineOut&&shot.lineOut<cap){
+    shot.lineOut=Math.min(cap,dist);paying=true; /* reel spins */
+  }
+  var stretch=dist-shot.lineOut;
+  shot.lineDist=dist;shot.lineStretch=stretch;
+  shot.taut01=clamp((dist-(shot.lineOut-1.4))/1.4,0,1);
+  var locked=shot.lineOut>=cap-0.01&&stretch>0.05;
+  if(locked&&dist>cap+0.6){
+    /* hard end: fish arcs around the diver, cannot run further */
+    fp.addScaledVector(tmpV.copy(tip).sub(fp).normalize(),
+      dist-(cap+0.6));
+    dist=cap+0.6;shot.lineDist=dist;
+  }
+  shot.lineLocked=locked;
+  /* force the diver actually feels, 0 while slack */
+  shot.dragForce=locked?1.5:
+    paying?(0.20+Math.min(shot.power||0.6,2.4)*0.10):
+    shot.taut01*(shot.reelHeld?Math.max(shot.tension||0,0.25):0.12);
+  if(shot.taut01<0.15)shot.dragForce=0;
+  return shot.taut01;
 }
 function updateShot(dt){
   var tipPos=tmpV3;gunTip.getWorldPosition(tipPos);
@@ -7657,6 +8175,7 @@ function updateShot(dt){
       shot.dragT=0;shot.depredT=0;shot.depredAt=rand(10,22);
       shot.threatShown=false;
       shot.hold=hit.hold;shot.tear=0;shot.pen=hit.pen;
+      shot.slip=0;shot.slipWarned=false;shot.releaseArmT=0;
       /* pass-through: unless the fish is really big, the shaft punches
          clean through, the line follows through the fish, and the
          flopper toggles open on the far side. The shaft then hangs
@@ -7668,6 +8187,16 @@ function updateShot(dt){
       var flopMesh=shaftFly.children[2];
       if(flopMesh)flopMesh.rotation.z=shot.through?1.35:0.55; /* toggled */
       f.state="hooked";f.hitZone=hit.zone;f.blend=0;
+      /* C-start from where it actually is: run direction starts at
+         the fish's current heading/velocity and steers away through
+         turn-rate limits — never an instant heading replacement
+         (owner playtest: speared fish snapped to directly-away) */
+      shot.runDir=new THREE.Vector3(1,0,0)
+        .applyQuaternion(f.group.quaternion);
+      if(f.vel&&f.vel.lengthSq()>0.04)
+        shot.runDir.lerp(tmpV2.copy(f.vel).normalize(),0.5).normalize();
+      shot.runSpeed=f.vel?f.vel.length():0.6;
+      shot.hitT=0;
       f.stoned=(hit.zone==="brain"||hit.zone==="spine");
       f.paralyzed=hit.zone==="paralysis";
       f.quiverT=f.stoned?rand(4.5,7.5):0;
@@ -7689,6 +8218,8 @@ function updateShot(dt){
         (f.stoned?0.05:hit.zone==="head"?1.4:hit.zone==="gill"?0.85:
          f.paralyzed?0.55:hit.zone==="soft"?1.25:1);
       shot.tension=f.stoned?0.12:0.35;
+      shot.lineOut=tipPos.distanceTo(fp)+0.9; /* starts slack */
+      shot.taut01=0;shot.dragForce=0;shot.landStage=0;
       sfx("hit");spawnBubbles(fp,16,0.25);scareFish(fp,12,1);
       /* stoned: minimal blood, no shark attraction */
       spawnBlood(fp,f.stoned?14:hit.zone==="gill"?110:80,f.len||0.6,
@@ -7816,40 +8347,58 @@ function updateShot(dt){
     }
   }else if(shot.state==="dragged"&&shot.fish){
     var af=shot.fish,ap=af.group.position;
-    shot.dragT=(shot.dragT||0)+dt;
-    shot.tension=1;shot.pos.copy(ap);
+    updateLinePhysics(ap,tipPos,dt);
+    /* slack: it runs and the line pays out — you feel nothing and
+       the snap/rip clocks do not run until the line is taut */
+    if(shot.taut01>0.6)shot.dragT=(shot.dragT||0)+dt;
+    shot.tension=clamp(shot.dragForce,0,1);shot.pos.copy(ap);
     shaftFly.position.copy(ap);
     updateRope(tipPos,ap,dt,0.05);
-    /* it runs for open water, dragging you and your float with it */
+    /* it runs for open water, dragging you and your float with it —
+       steering from its hit heading through turn limits, like fight */
     tmpV.copy(ap).sub(rig.position);tmpV.y*=0.25;
     if(tmpV.lengthSq()<0.01)tmpV.set(0,0,-1);tmpV.normalize();
+    if(!shot.runDir)shot.runDir=new THREE.Vector3(1,0,0)
+      .applyQuaternion(af.group.quaternion);
+    shot.hitT=(shot.hitT||0)+dt;
+    turnDirToward(shot.runDir,tmpV,
+      fishTurnRate(af,true)*(shot.hitT<0.4?1.45:1)*dt);
+    tmpV.copy(shot.runDir);
     var runSpeed=2.2+(af.sp.burst||0.5)*3.4;
-    ap.addScaledVector(tmpV,runSpeed*dt);
+    shot.runSpeed=(shot.runSpeed||0)+clamp(runSpeed-(shot.runSpeed||0),
+      -3.2*dt,3.2*dt);
+    ap.addScaledVector(tmpV,shot.runSpeed*dt);
     if(ap.y>-1.2)ap.y=-1.2;
     var dragFloor=terrainH(ap.x,ap.z)+1.2;
     if(ap.y<dragFloor)ap.y=dragFloor;
-    tmpV2.copy(ap).add(tmpV);af.group.lookAt(tmpV2);af.group.rotateY(-Math.PI/2);
+    orientFish(af,tmpV,dt,fishTurnRate(af,true)*1.3);
     updateFishAnim(af,dt,{speed:runSpeed,stress:1.3,fighting:true});
     if(Math.random()<dt*10)spawnBlood(ap,4,af.len||1,0.9);
     bloodLevel=clamp(bloodLevel+dt*0.08,0,1.6);
-    if(!grabState.anchored)
-      player.vel.addScaledVector(tmpV,dt*(2.2+af.sizeCm/220));
-    floatBall.position.x=lerp(floatBall.position.x,ap.x,clamp(dt*1.6,0,1));
-    floatBall.position.z=lerp(floatBall.position.z,ap.z,clamp(dt*1.6,0,1));
-    pulseController(0.9,70);
+    if(!grabState.anchored&&shot.dragForce>0)
+      player.vel.addScaledVector(tmpV,
+        dt*(2.2+af.sizeCm/220)*shot.dragForce);
+    floatBall.position.x=lerp(floatBall.position.x,ap.x,
+      clamp(dt*1.6*shot.taut01,0,1));
+    floatBall.position.z=lerp(floatBall.position.z,ap.z,
+      clamp(dt*1.6*shot.taut01,0,1));
+    if(shot.dragForce>0)pulseController(0.9*shot.dragForce,70);
     $("tensionWrap").classList.remove("hidden");
-    $("tensionFill").style.width="100%";
+    $("tensionFill").style.width=
+      Math.round(clamp(shot.dragForce,0,1)*100)+"%";
     $("tensionFill").style.background="#e5484d";
-    $("tensionLabel").textContent="IT IS TAKING YOU — LET GO OF THE REEL";
+    $("tensionLabel").textContent=shot.taut01<0.5?
+      "LINE PAYING OUT — SLACK, NO PULL YET":
+      "IT IS TAKING YOU — LET GO OF THE REEL";
     /* the shaft can still tear out of a soft hit under this load */
     shot.tear=(shot.tear||0)+dt*(shot.zone==="soft"?0.30:
       shot.zone==="gill"?0.10:0.035)*(1.25-(shot.hold||0.7));
     if(shot.tear>=1){
       tearOut();
-    }else if(!shot.reelHeld&&shot.dragT>0.35){
+    }else if(!shot.reelHeld&&shot.dragT>0.35&&shot.taut01>0.6){
       af.state="swim";af.blend=0;af.fleeGoal=2.4;af.flee=Math.max(af.flee||0,1.2);
       af.wounded={severity:0.7,t:0,dieAt:rand(30,70)};
-      if(af.fleeVel)af.fleeVel.copy(tmpV).multiplyScalar(runSpeed);
+      af.vel.copy(tmpV).multiplyScalar(Math.max(shot.runSpeed||0,runSpeed*0.7));
       toast("Line snapped","You let go in time and kept your gun. The "+
         af.sp.name+" swims off wounded with the shaft.");
       sfx("bad");shot.fish=null;shot.state="spent";
@@ -7858,7 +8407,7 @@ function updateShot(dt){
       gunState.held=false; /* gun ripped from your hand */
       af.state="swim";af.blend=0;af.fleeGoal=2.4;af.flee=Math.max(af.flee||0,1.2);
       af.wounded={severity:0.7,t:0,dieAt:rand(30,70)};
-      if(af.fleeVel)af.fleeVel.copy(tmpV).multiplyScalar(runSpeed);
+      af.vel.copy(tmpV).multiplyScalar(Math.max(shot.runSpeed||0,runSpeed*0.7));
       toast("Gun ripped away!","The "+af.sp.name+
         " took your speargun with it. Recover it floating, if you can.");
       sfx("bad");pulseController(1,220);
@@ -7870,17 +8419,61 @@ function updateShot(dt){
     var f2=shot.fish,fp2=f2.group.position;
     headWorldPos(tmpV);
     var dist=fp2.distanceTo(tmpV);
+    updateLinePhysics(fp2,tipPos,dt);
+    /* hand-over-hand: squeeze a grip with a hand on/near the line,
+       shaft or fish and haul — forgiving radius, taught in context */
+    shot.handHaul=false;
+    var vrHaul=window.__lastVR;
+    if(vrHaul&&(vrHaul.leftGrip||vrHaul.rightGrip)){
+      var lhP=leftHand.getWorldPosition(new THREE.Vector3());
+      var rhP=rightHand.getWorldPosition(new THREE.Vector3());
+      var nearLine=Math.min(lhP.distanceTo(fp2),rhP.distanceTo(fp2))<1.3;
+      if(!nearLine&&typeof ropePts!=="undefined")
+        for(var rpi=0;rpi<ropePts.length;rpi+=4){
+          if(Math.min(lhP.distanceTo(ropePts[rpi]),
+              rhP.distanceTo(ropePts[rpi]))<1.15){nearLine=true;break}
+        }
+      if(!nearLine&&shot.shaftPos)
+        nearLine=Math.min(lhP.distanceTo(shot.shaftPos),
+          rhP.distanceTo(shot.shaftPos))<1.15;
+      if(nearLine){
+        shot.handHaul=true;
+        shot.lineOut=Math.max(1.1,(shot.lineOut||dist)-dt*2.6);
+      }
+    }
+    /* staged landing teaching, once per stage per fish */
+    var stage=dist>7?1:dist>3.5?2:3;
+    if(stage>(shot.landStage||0)&&!f2.stoned){
+      shot.landStage=stage;
+      if(stage===1)hint("land1","Fish on — let it run first",
+        "Slack line pulls nothing. Hold either grip to reel once it slows; ease off when tension maxes. It works loose if you leave it, so keep pressure on.",
+        "Hold a grip to reel · ease off at max tension");
+      else if(stage===2)hint("land2","Work it in hand over hand",
+        "Reach for the line or shaft and squeeze a grip to haul it closer — or keep reeling. Get a hand on the fish itself to secure it.",
+        "Grip near line/shaft = haul it in");
+      else hint("land3","Grab the fish",
+        "Squeeze EITHER grip with a hand on the fish to secure, dispatch and string it. Both hands work — the gun will not auto-draw while the fish is on.",
+        "Squeeze a grip on the fish to string it");
+    }
     var run=f2.stamina>0?1:0.25;
-    /* fish runs away from you, thrashing */
+    shot.hitT=(shot.hitT||0)+dt;
+    if(!shot.runDir)shot.runDir=new THREE.Vector3(1,0,0)
+      .applyQuaternion(f2.group.quaternion);
+    /* desired escape direction (away / hole-up home / thrash), but
+       the run vector only STEERS toward it: C-start bend first
+       (fast finite turn + body bend), then arc away with inertia */
     tmpV2.copy(fp2).sub(tmpV).normalize();
-    tmpV2.x+=Math.sin(elapsed*7+f2.ph||0)*0.55;
-    tmpV2.y+=Math.cos(elapsed*5.3)*0.3-0.08;
+    tmpV2.x+=Math.sin(elapsed*7+f2.ph||0)*0.35;
+    tmpV2.y+=Math.cos(elapsed*5.3)*0.18-0.08;
     tmpV2.normalize();
-    /* wounded hole-up species dive for structure; pelagics run for open water */
     if(!f2.protected&&(f2.sp.holeUp||0)>0.6&&f2.home){
       tmpV2.copy(f2.home).sub(fp2);
       if(tmpV2.lengthSq()>0.04)tmpV2.normalize();
     }
+    var cStart=shot.hitT<0.4?1.45:1; /* C-start: hardest bend first */
+    turnDirToward(shot.runDir,tmpV2,
+      fishTurnRate(f2,true)*cStart*dt);
+    tmpV2.copy(shot.runDir);
     var power=shot.power||0.6;
     /* stoned: rigid flex + colour flash, quiver, then limp roll/sink */
     if(f2.stoned){
@@ -7905,6 +8498,8 @@ function updateShot(dt){
         (0.72+Math.min(power,1.7)*0.55),2.2+burstF*2.4):
       (0.35+burstF*0.40)*(0.72+Math.min(power,1.7)*0.55);
     if(shot.tangle>0.45)fishSpeed*=0.55; /* wrapped on structure */
+    if(shot.handHaul&&!f2.stoned)
+      fishSpeed-=3.4/(0.65+Math.min(power,2.2)*0.45);
     if(shot.reelHeld&&gunState.held&&!f2.stoned){
       fishSpeed-=5.4/(0.65+Math.min(power,2.2)*0.45);
       /* Tension equilibrates against fish power + tangle instead of
@@ -7942,29 +8537,54 @@ function updateShot(dt){
       else shot.tear=Math.max(0,(shot.tear||0)-dt*0.08);
       if(shot.tear>=1)tearOut();
     }
+    /* works loose: an unsecured fish gradually slips the shaft —
+       rate by hit quality, soft flesh, struggle and tension. Solid
+       core hits hold minutes; soft hits slip in well under one.
+       Never soft-locked (owner directive). */
+    if(!f2.stoned&&shot.state==="fight"){
+      var softSlip=f2.sp.softFlesh||((f2.id==="wahoo"||f2.id==="mahi"||f2.id==="tuna")?1.9:1);
+      shot.slip=(shot.slip||0)+dt*
+        clamp(1.08-(shot.hold||0.7),0.10,0.95)*0.020*softSlip*
+        (f2.stamina>0?1:0.4)*(0.55+shot.tension*0.7);
+      if(shot.slip>0.55&&!shot.slipWarned){
+        shot.slipWarned=true;
+        toast("Working loose!","The shaft is slipping — land it now, or it escapes.");
+      }
+      if(shot.slip>=1){shot.slip=0;shot.slipWarned=false;tearOut()}
+    }
     /* a powerful fish drags the diver (and the float) with it */
-    if(power>0.85&&f2.stamina>0&&!f2.stoned&&!grabState.anchored){
+    if(power>0.85&&f2.stamina>0&&!f2.stoned&&!grabState.anchored&&
+        shot.dragForce>0){
       tmpV.copy(fp2).sub(rig.position).normalize();
-      player.vel.addScaledVector(tmpV,dt*power*shot.tension*0.9);
-      floatBall.position.x=lerp(floatBall.position.x,fp2.x,clamp(dt*power*0.35,0,1));
-      floatBall.position.z=lerp(floatBall.position.z,fp2.z,clamp(dt*power*0.35,0,1));
+      player.vel.addScaledVector(tmpV,dt*power*shot.dragForce*0.9);
+      floatBall.position.x=lerp(floatBall.position.x,fp2.x,
+        clamp(dt*power*0.35*shot.taut01,0,1));
+      floatBall.position.z=lerp(floatBall.position.z,fp2.z,
+        clamp(dt*power*0.35*shot.taut01,0,1));
     }
     /* Net closing speed moves the fish TOWARD THE DIVER, not merely
        backwards along its run direction: a hole-up grouper runs for
        structure, and reeling it in reverse-of-home never closed the
        distance (IWER core-hit test). Positive speed = fish runs
        along tmpV2; negative = line hauls it to the diver. */
+    /* run speed builds with acceleration limits from the speed it
+       was already swimming at when hit */
+    var accelCap=(5.5+(f2.sp.burst||0.5)*9)/(1+(f2.sizeCm||60)/220);
+    shot.runSpeed=(shot.runSpeed===undefined?0:shot.runSpeed)+
+      clamp(Math.max(fishSpeed,0)-(shot.runSpeed||0),
+        -accelCap*dt,accelCap*dt);
     if(fishSpeed<0){
       tmpV.copy(rig.position).sub(fp2);
       if(tmpV.lengthSq()>0.01)
         fp2.addScaledVector(tmpV.normalize(),-fishSpeed*dt);
-    }else fp2.addScaledVector(tmpV2,fishSpeed*dt);
+    }else fp2.addScaledVector(tmpV2,shot.runSpeed*dt);
+    if(f2.vel)f2.vel.copy(tmpV2).multiplyScalar(Math.max(shot.runSpeed,0));
     if(f2.stoned&&!(shot.reelHeld&&gunState.held))
       fp2.y-=dt*0.16; /* limp sink */
     var floorY=terrainH(fp2.x,fp2.z)+0.5;
     if(fp2.y<floorY)fp2.y=floorY;
     if(fp2.y>-0.7)fp2.y=-0.7;
-    tmpV.copy(fp2).add(tmpV2);f2.group.lookAt(tmpV);f2.group.rotateY(-Math.PI/2);
+    orientFish(f2,tmpV2,dt,fishTurnRate(f2,true)*1.3);
     if(f2.stoned)
       f2.group.rotateX(clamp((f2.stoneT-2.5)/4,0,1)*2.1); /* rolls over */
     updateFishAnim(f2,dt,{speed:Math.abs(fishSpeed),stress:1.25,
@@ -8051,6 +8671,7 @@ function updateShot(dt){
       shot.cutRisk>0.45?
       "CUT RISK — EASE OFF OR KNIFE THE LINE":
       shot.tangle>0.45?"TANGLED ON "+(shot.tangleLabel||"STRUCTURE").toUpperCase()+" — EASE OFF":
+      shot.taut01<0.4?"LINE SLACK — LET IT RUN, THEN REEL":
       power>1.25?"BIG FISH — IT IS DRAGGING YOU · HOLD REEL, EASE ON SURGES":
       "LINE TENSION — HOLD REEL";
     if(shot.state==="fight"&&shot.cutRisk>=1){
@@ -8068,12 +8689,21 @@ function updateShot(dt){
       f2.wounded={severity:0.65,t:0,dieAt:rand(24,55)};
       shot.fish=null;startReload();
       $("tensionWrap").classList.add("hidden");
-    }else if(shot.state==="fight"&&dist<1.35+(f2.len||0.6)*0.6){
+    }else if(shot.state==="fight"&&
+        (dist<1.35+(f2.len||0.6)*0.6||
+         /* grip squeeze with a hand on/near the fish secures it
+            early — fish grab beats gun draw while hooked */
+         (window.__lastVR&&(window.__lastVR.leftGrip||
+            window.__lastVR.rightGrip||window.__lastVR.leftTrigger)&&
+          Math.min(leftHand.getWorldPosition(new THREE.Vector3())
+              .distanceTo(fp2),
+            rightHand.getWorldPosition(new THREE.Vector3())
+              .distanceTo(fp2))<1.25))){
       $("tensionWrap").classList.add("hidden");
       shot.state="grab";grabProgress=0;
       hint("grab","Grab it — dispatch & string",state.inVR?
-        "Hold the left trigger to grab it, then release the right grip and brain it with both hands + knife (left hand to hip + grip = knife).":
-        "Hold G / LOAD. Press X to release the gun, K for the knife — two hands dispatch faster.","Hold left trigger / G to string it");
+        "Squeeze EITHER grip (or hold left trigger) on the fish to secure, dispatch and string it. Release the right grip first if you want both hands — the gun will not auto-draw while the fish is on.":
+        "Hold G / LOAD to secure, dispatch and string it. Press X to release the gun, K for the knife — two hands dispatch faster.","Squeeze a grip / hold G to string it");
     }else if(shot.state==="fight"&&dist>state.gear.range+10+power*8){
       toast("It tore off","Too much line out. Work fish in sooner — big fish run far.");
       f2.state="swim";f2.blend=0;f2.fleeGoal=2;f2.flee=Math.max(f2.flee||0,1);
@@ -8090,16 +8720,33 @@ function updateShot(dt){
       quiver:gf.stoned?0.3:0,dead:gf.stoned});
     shot.pos.copy(gf.group.position);
     updateRope(tipPos,gf.group.position,dt,0.45);
-    var holding=keys.KeyG||touchBtn.load;
+    var vrIn=window.__lastVR;
+    var leftIn=!!keys.KeyG||!!touchBtn.load||
+      !!(vrIn&&(vrIn.leftGrip||vrIn.leftTrigger));
+    var rightIn=!!(vrIn&&vrIn.rightGrip);
+    var holding=leftIn||rightIn;
     if(holding){
-      var twoHands=!gunState.held;
+      var twoHands=(leftIn&&rightIn)||!gunState.held;
       grabProgress+=dt/((gunState.knife?(twoHands?0.55:0.8):(twoHands?0.85:1.15))*
         (gf.stoned?0.45:1)*(1+Math.max(0,(gf.sizeCm-90))/160));
       if(twoHands&&gunState.knife&&Math.random()<dt*10)spawnBlood(gf.group.position,5,gf.len||0.6,0.8);
       if(Math.random()<dt*8)spawnBlood(gf.group.position,4,gf.len||0.6,0.7);
       if(Math.random()<dt*6)sfx("reel");
       if(grabProgress>=1){var done=gf;shot.fish=null;landFish(done)}
-    }else grabProgress=Math.max(0,grabProgress-dt*0.5);
+    }else{
+      grabProgress=Math.max(0,grabProgress-dt*0.5);
+      /* in hand range but not secured: it works loose faster */
+      if(!gf.stoned){
+        shot.slip=(shot.slip||0)+dt*0.045*
+          clamp(1.08-(shot.hold||0.7),0.15,0.95);
+        if(shot.slip>0.55&&!shot.slipWarned){
+          shot.slipWarned=true;
+          toast("Working loose!","Squeeze a grip on it NOW or it slips the shaft.");
+        }
+        if(shot.slip>=1){shot.slip=0;shot.slipWarned=false;tearOut()}
+      }
+    }
+    if(holding)shot.slip=Math.max(0,(shot.slip||0)-dt*0.2);
   }
   /* depredation: blood + struggle draw predators in — reef shark,
      dolphins and orcas all steal speared animals off the line.
@@ -8207,7 +8854,7 @@ function updateShot(dt){
           /* ambush lunge from its hole toward your fish */
           tmpV.copy(fp3).sub(gp).normalize();
           gp.addScaledVector(tmpV,dt*4.6);
-          big.group.lookAt(fp3);big.group.rotateY(-Math.PI/2);
+          orientFish(big,tmpV,dt,fishTurnRate(big,true)*1.3);
           big.state="posed";
           if(!shot.gWarned){shot.gWarned=true;
             toast("Grouper incoming!","A big "+big.sp.name.toLowerCase()+" has locked onto your fish — land it NOW or it vacuums it in and holes up with your line.");
@@ -8268,7 +8915,7 @@ function updateShot(dt){
         tmpV2.normalize();
         nurse.group.position.addScaledVector(tmpV2,dt*0.55*(nurse.sp.depred||0.65));
         nurse.target.copy(tmpV);nurse.retarget=Math.max(nurse.retarget||0,2);
-        nurse.group.lookAt(tmpV);nurse.group.rotateY(-Math.PI/2);
+        orientFish(nurse,tmpV2,dt,fishTurnRate(nurse,false)*1.3);
       }
       if(state.catch.some(function(c){return c.stringer})&&nd<2.6&&Math.random()<dt*0.10){
         var stolenN=null;
@@ -8463,33 +9110,85 @@ function drawWrist(){
   g.textAlign="left";
   wristTex.needsUpdate=true;
 }
+var blackoutActive=false;
 function blackout(){
+  if(blackoutActive)return;
+  blackoutActive=true;
   state.blackouts++;
-  $("blackout").style.opacity=1;
   sfx("bad");
-  setTimeout(function(){
-    rig.position.set(rig.position.x*0.6,0,14);
-    player.vel.set(0,0,0);
-    state.phase="surface";state.breath=0.3;state.hyper=false;
-    grabState.anchored=false;
-    if(grabState.heldPickup)dropPickup();
-    if(shot.fish){shot.fish.state="swim";shot.fish=null}
-    startReload();
-    $("blackout").style.opacity=0;
-    toast("Blackout — buddy rescue","He hauled you up. Breathe up properly; never hyperventilate.");
-    updateHUD();
-  },1400);
+  /* slow tunnel-vision fade to black, hold, fade back in at the
+     surface fully recovered — no instant reset cut (owner) */
+  var el=$("blackout");
+  el.style.transition="none";el.style.opacity=1;
+  var t0=performance.now(),resetDone=false;
+  function frame(){
+    var t=(performance.now()-t0)/1000;
+    if(t<2.4){ /* tunnel closing */
+      var k=t/2.4,inner=Math.max(0,58*(1-k*k)),outer=inner+34;
+      el.style.background="radial-gradient(circle at 50% 50%, "+
+        "rgba(0,0,0,0) "+inner.toFixed(1)+"%, rgba(0,0,0,0.97) "+
+        outer.toFixed(1)+"%)";
+      requestAnimationFrame(frame);
+    }else if(t<3.8){ /* full black hold; reset happens unseen */
+      el.style.background="#000";
+      if(!resetDone){
+        resetDone=true;
+        rig.position.set(rig.position.x*0.6,0,14);
+        player.vel.set(0,0,0);
+        state.phase="surface";state.breath=1;state.hyper=false;
+        grabState.anchored=false;
+        if(grabState.heldPickup)dropPickup();
+        if(shot.fish){shot.fish.state="swim";shot.fish=null}
+        startReload();updateHUD();
+      }
+      requestAnimationFrame(frame);
+    }else if(t<5.6){ /* fade back in at the surface */
+      var k2=(t-3.8)/1.8;
+      el.style.background="rgba(0,0,0,"+(0.97*(1-k2)).toFixed(3)+")";
+      requestAnimationFrame(frame);
+    }else{
+      el.style.opacity=0;el.style.background="#000";
+      blackoutActive=false;
+      toast("Blackout — buddy rescue","He hauled you up. Breathe up properly; never hyperventilate.");
+    }
+  }
+  requestAnimationFrame(frame);
 }
 function placeVRPanels(){
   var showMenu=state.inVR&&(vrPaused||vrMenuOpen)&&!controlsVisible;
   if(showMenu){
-    if(!vrMenu.visible)drawVRMenu();
-    vrMenu.visible=true;
     headWorldPos(tmpV);headForward(tmpV2);tmpV2.y=0;
     if(tmpV2.lengthSq()<0.01)tmpV2.set(0,0,-1);tmpV2.normalize();
-    vrMenu.position.copy(tmpV).addScaledVector(tmpV2,1.7);vrMenu.position.y=tmpV.y+0.05;
-    vrMenu.lookAt(tmpV);
+    /* world-anchored with lazy follow (owner: head-locked panel was
+       dizzying): inside a ~35 degree deadzone the panel is perfectly
+       still; only when gaze drifts beyond it does the panel slowly
+       ease back into view. Small head movements never move it. */
+    var nowMs=performance.now();
+    var pdt=Math.min(0.05,(nowMs-(placeVRPanels.lastMs||nowMs))/1000);
+    placeVRPanels.lastMs=nowMs;
+    if(!vrMenu.visible){
+      drawVRMenu();
+      vrMenu.position.copy(tmpV).addScaledVector(tmpV2,1.45);
+      vrMenu.position.y=tmpV.y-0.04;
+      vrMenu.lookAt(tmpV);
+    }else{
+      var toPanel=vrMenu.position.clone().sub(tmpV);
+      var dist=toPanel.length();
+      var panelDot=dist>0.01?toPanel.normalize().dot(tmpV2):-1;
+      if(panelDot<0.82||dist<0.8||dist>2.4){
+        var ideal=tmpV.clone().addScaledVector(tmpV2,1.45);
+        ideal.y=tmpV.y-0.04;
+        var k=1-Math.exp(-pdt*1.6); /* slow ease, ~0.6 s time constant */
+        vrMenu.position.lerp(ideal,k);
+        var lookM=new THREE.Matrix4().lookAt(vrMenu.position,tmpV,
+          new THREE.Vector3(0,1,0));
+        var targetQ=new THREE.Quaternion().setFromRotationMatrix(lookM);
+        vrMenu.quaternion.slerp(targetQ,k);
+      }
+    }
+    vrMenu.visible=true;
   }else vrMenu.visible=false;
+  updateMenuPointers();
   if(state.inVR&&controlsVisible){
     ctrlPanel.visible=true;
     headWorldPos(tmpV);headForward(tmpV2);tmpV2.y=0;
@@ -8571,7 +9270,22 @@ function finishLoadAnimReturn(){
    snap onto the tab with a click + pulse. */
 var bandPull={grabbing:false,startDist:0,auto:false};
 function reloadAll(){
-  if(shot.state==="loaded"||shot.state==="fight"||shot.state==="grab")return;
+  if(shot.state==="fight"||shot.state==="grab"||shot.state==="dragged"){
+    /* deliberate release exit: press again to let it go wounded */
+    if(shot.releaseArmT&&elapsed-shot.releaseArmT<3){
+      var rf=shot.fish;shot.releaseArmT=0;
+      if(rf){rf.state="swim";rf.blend=0;rf.fleeGoal=2.2;
+        rf.flee=Math.max(rf.flee||0,1.1);rf.spookMem=40;
+        rf.wounded={severity:0.65,t:0,dieAt:rand(24,55)}}
+      toast("Released","It swims off wounded. Reload the shaft and load the bands.");
+      shot.fish=null;startReload();bandPull.auto=true;
+    }else{
+      shot.releaseArmT=elapsed;
+      toast("Fish still on!","Squeeze a grip on it to land it — or press B/Y again to release it, or cut the line with the knife.");
+    }
+    return;
+  }
+  if(shot.state==="loaded")return;
   if(shot.state==="bands"){bandPull.auto=true;
     toast("Loading bands","Hold on…");return}
   startReload();bandPull.auto=true; /* shaft first, bands follow */
@@ -8635,7 +9349,11 @@ function updateBandLoading(dt,vr){
 }
 function updatePlayer(dt){
   var vr=state.inVR?pollVR(dt):null;window.__lastVR=vr;
-  if(vrPaused){placeVRPanels();return} /* breath, fish and shot frozen */
+  if(vrPaused){ /* breath, fish and shot frozen; eye lock still applies */
+    if(state.inVR){camOffset.position.y=EYE_SURFACE-camera.position.y;
+      camOffset.position.x=-camera.position.x*0.85;
+      camOffset.position.z=-camera.position.z*0.85}
+    placeVRPanels();return}
   var move={x:0,y:0,z:0};
   var breatheHeld=false;
   shot.reelHeld=false;
@@ -8897,17 +9615,27 @@ function updatePlayer(dt){
       "It pushes and rocks you and burns breath. Squeeze the left grip near rock/structure to anchor, or fin across it.":
       "It pushes and rocks you and burns breath. Hold G near rock/structure to anchor, or fin across it.",
       "Strong current — grab rock");
-  var prevRigPos=rig.position.clone();
-  rig.position.addScaledVector(player.vel,dt);
-  /* solid collision: body sphere slides along rock/coral/wreck/rig/
-     pilings/terrain; cave + wreck interiors stay enterable */
-  if(state.phase!=="surface"){
-    var bodyPos=rig.position.clone();bodyPos.y-=0.25;
-    var prevBody=prevRigPos.clone();prevBody.y-=0.25;
-    if(resolveSolidCollision(bodyPos,0.38,player.vel,prevBody)){
-      rig.position.x=bodyPos.x;rig.position.z=bodyPos.z;
-      rig.position.y=bodyPos.y+0.25;
+  /* substepped movement + collision: at 5 m/s and a long frame the
+     old single step tunnelled through rock edges (owner playtest) */
+  var moveDist=player.vel.length()*dt;
+  var subSteps=Math.max(1,Math.min(8,Math.ceil(moveDist/0.08)));
+  for(var ms=0;ms<subSteps;ms++){
+    var prevRigPos=rig.position.clone();
+    rig.position.addScaledVector(player.vel,dt/subSteps);
+    if(state.phase!=="surface"){
+      var bodyPos=rig.position.clone();bodyPos.y-=0.25;
+      var prevBody=prevRigPos.clone();prevBody.y-=0.25;
+      if(resolveSolidCollision(bodyPos,0.42,player.vel,prevBody)){
+        rig.position.x=bodyPos.x;rig.position.z=bodyPos.z;
+        rig.position.y=bodyPos.y+0.25;
+      }
+      /* head sphere too — eyes never enter rock */
+      var headPos=rig.position.clone();
+      if(resolveSolidCollision(headPos,0.30,player.vel,prevRigPos))
+        rig.position.copy(headPos);
     }
+  }
+  if(state.phase!=="surface"){
     /* held gun bumping structure pushes you back instead of clipping */
     if(gunState.held){
       var tipW=new THREE.Vector3();gunTip.getWorldPosition(tipW);
@@ -9037,19 +9765,17 @@ function updatePlayer(dt){
   /* torch follows gun */
   gunTip.getWorldPosition(tmpV);torch.position.copy(tmpV);
   headForward(tmpV2);torch.target.position.copy(tmpV).addScaledVector(tmpV2,14);
-  /* eye level: flat camera sits EYE_SURFACE over the rig origin; in VR the
-     headset's own eye height is measured at the surface and offset away,
-     so the virtual eyes rest ~10 cm above the waterline standing or seated */
+  /* ALWAYS-SEATED eye lock (owner directive): real-world vertical
+     head translation is ignored ENTIRELY — standing up or sitting
+     down in the room must not change in-game eye height/depth.
+     camOffset cancels the headset's Y every frame, so virtual eyes
+     stay EYE_SURFACE above the rig origin; controllers share
+     camOffset, so hands keep their height relative to the body too.
+     Lateral head sway is damped to 15% (lean, not locomotion). */
   if(state.inVR){
-    if(vrEyeRef===null&&state.phase==="surface"&&camera.position.y>0.55&&camera.position.y<2.1){
-      headForward(tmpV2);
-      if(Math.abs(tmpV2.y)<0.5){
-        vrEyeSum+=camera.position.y;vrEyeN++;
-        if(vrEyeN>=40)vrEyeRef=vrEyeSum/vrEyeN;
-      }
-    }
-    var ref=vrEyeRef!==null?vrEyeRef:(state.seated?1.13:1.58);
-    camOffset.position.y=EYE_SURFACE-ref;
+    camOffset.position.y=EYE_SURFACE-camera.position.y;
+    camOffset.position.x=-camera.position.x*0.85;
+    camOffset.position.z=-camera.position.z*0.85;
   }else{
     camOffset.position.y=0;camOffset.rotation.z=0;
     camera.position.y=EYE_SURFACE;
@@ -9090,7 +9816,7 @@ function animate(){
         var dx=lookX-rig.position.x,dz=lookZ-rig.position.z;
         rig.rotation.y=Math.atan2(-dx,-dz);
         camera.rotation.set(-0.1+Math.sin(elapsed*0.11)*0.05,0,0);
-        camera.position.y=EYE_SURFACE;camOffset.position.y=0;
+        camera.position.y=EYE_SURFACE;camOffset.position.set(0,0,0);
         state.depth=Math.max(0,-rig.position.y);
       }
       updateVRHands(dt,window.__lastVR); /* hands/watch visible, forward-zone constrained */
@@ -9201,15 +9927,7 @@ function animate(){
         });
       }
       /* entanglement fronds drape in as stipes wrap you */
-      if(kelpSnagFronds){
-        kelpSnagFronds.visible=kelpSnag.level>0.04&&state.playing;
-        if(kelpSnagFronds.visible){
-          kelpSnagFronds.children.forEach(function(fr,i){
-            fr.material.opacity=kelpSnag.level*0.9;
-            fr.rotation.z=[0.7,-0.6,0.15][i]+Math.sin(elapsed*1.4+i*2)*0.16*kelpSnag.level;
-          });
-        }
-      }
+      if(kelpSnagFronds)kelpSnagFronds.visible=false; /* no face overlay, ever */
       /* VR notices: small, translucent, pinned to the lower corners
          of the view — never over the aim point or the animal */
       var fh=headForward(tmpV2);fh.y=0;
@@ -9266,6 +9984,13 @@ window.__spearo={wildlife:wildlife,fishList:fishList,shot:shot,state:state,
   equalize:equalize,enterVR:enterVR,toast:toast,
   vrHint:vrHint,vrTarget:vrTarget,ctrlPanel:ctrlPanel,vrMenu:vrMenu,
   wishbonePoint:wishbonePoint,setBandProgress:setBandProgress,
+  SPOTS:SPOTS,GEARS:GEARS,VR_MENU_ROWS:VR_MENU_ROWS,
+  openVRMenu:openVRMenu,closeVRMenu:closeVRMenu,
+  vrMenuChange:vrMenuChange,applyGunOpacity:applyGunOpacity,
+  updateLinePhysics:updateLinePhysics,menuRays:menuRays,
+  structureColliders:structureColliders,
+  resolveSolidCollision:resolveSolidCollision,
+  setVrMenuRow:function(v){vrMenuRow=v},loadAnim:loadAnim,menuTrig:menuTrig,elapsed:function(){return elapsed},
   loadProgress:function(){return loadProgress},
   vrMenuOpen:function(){return vrMenuOpen},
   vrMenuRow:function(){return vrMenuRow},
