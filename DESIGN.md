@@ -258,3 +258,60 @@ Andre 110 effective 5.3 m, Evolve roller 110 6–6.5 m. Now reef
 v0 30, drag 0.050 → 27.1/24.4/21.9/19.5 at 2/4/6/8 m, drop 5 cm
 at 6 m, effective 6–7 m; bluewater 140 v0 37 → 27.0 at 6 m;
 pole v0 18. IWER shaft assertions tightened to match.
+
+## 2027-01-01 — asset-by-asset studio model review + surface view
+
+Owner: isolate every 3D object (42 fish/wildlife, gear, rocks,
+corals, kelp parts, props), inspect individually, improve static
+models AND motion (mouth open/close, fins, dolphin nose, weird
+sizes). Harness: `tests/studio.mjs` (neutral stage, turntable
+angles, 1 m ruler, 375 shots/pass) + `tests/studio_sheet.py`
+before/after contact sheets; grades/defects/fixes per asset in
+`tests/artifacts/studio/ASSET-REPORT.md`.
+
+Root causes found by isolation: (1) all species shared one
+height/width profile scaled by type bucket — now per-species
+`SPECIES_MORPH` (real depth/width, head/snout shape, tail/dorsal/
+pec planforms, eye/mouth placement, beak/barbels/teeth/spines);
+(2) zero-thickness sail fins — now extruded membranes with species
+dorsal styles and base→edge ray texture; (3) jaw translated the
+lower head while the lip tube stayed — jaw now rotates about its
+joint, lip line + operculum slit carry the shader, mouth cavity
+opens with breath; (4) every fish ~22% longer than its stated cm
+(orca 8 m) — sizeCm is total length incl. tail; (5) wildlife fin
+planform was an oval paddle, fluke span 2× real, dolphin beak a
+cone — swept planforms, real depths/fluke spans, rostrum in the
+loft. Env/gear: rock displacement+UVs, brain-coral grooves, table
+coral scale/rim, staghorn branching, sea-rod clusters, fan lattice
+texture, sponge clusters, kelp frond texture + haptera holdfast,
+critter anatomy, wreck hull plates, piling bracing, artificial-reef
+hole rims, mangrove clusters, boat detail+draft, torpedo float +
+dive flag on pole, physical stringer under the float (did not
+exist), distinct pickups, knife detail. Motion amplitudes calmed
+(tail −32%, pec scull −24%, dorsal undulation −45%).
+
+Surface view (same-day addendum): looking ahead/up the waterline
+below the eyes is fine; looking down past a threshold must read
+clear to the bottom with no surface plane/waves crossing the eyes.
+Swell geometry damped near the eye (crests were 13 cm vs 10 cm eye
+height), gaze-pitch look-down state with hysteresis
+(enter fwd.y<−0.30, exit >−0.12) clips a surface disc around the
+eye (radius eases 1.2 m → 15 m), above/below blend CPU-smoothed
+with hysteresis so bobbing never flickers, full Snell surface
+returns once duck-dived. Probe: `surfaceState`, `surfaceMat`.
+
+## 2027-01-01 — line-of-sight occlusion (ambush from cover)
+
+Owner: fish cannot sense a diver hidden behind rock/structure.
+`losVisibility(from,to)` raycasts analytically against the same
+colliders that make structure solid (rock spheres, piling/rig-leg
+cylinders, wreck hull — both-endpoints-inside stays clear so the
+wreck interior works, reef modules, mangrove roots) plus terrain
+ridge sampling; kelp density attenuates partially. Per-fish
+staggered ~5 Hz cached raycast gates the vision threat, eye
+contact, buddy spook and nest defence; hearing/vibration only
+registers close (1.6 m + exertion), so finning hard behind a rock
+at 2 m still alerts, but a still diver behind cover at 4–5 m is
+invisible and ambush works. Spook memory decays 2.2× faster while
+LOS is broken. IWER test: snapper calm at 5 m behind a boulder
+(flee < 0.35, vis < 0.15), spooks on emerging (flee > 0.55).

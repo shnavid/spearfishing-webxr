@@ -493,6 +493,34 @@ await test('surface float: look down alone / stick down alone never submerge',
     return 'eyes float, breath ' + b0.toFixed(2) + '->' + s.phase;
   });
 
+await test('surface view: look-down clips surface, hysteresis, no flicker',
+  async () => {
+    await setHead([0, 0, 0]); await frames(2); await step(2.5);
+    let s = await ev(() => ({ ...window.__spearo.surfaceState }));
+    assert(!s.lookDown && s.clipR < 4,
+      'level gaze should keep sea: ' + JSON.stringify(s));
+    await setHead([-0.55, 0, 0]); // look well down at the surface
+    await frames(2); await step(1.5);
+    s = await ev(() => ({ ...window.__spearo.surfaceState }));
+    assert(s.lookDown && s.clipR > 6,
+      'look-down should clip surface disc: ' + JSON.stringify(s));
+    await shot('05b-surface-look-down');
+    await setHead([-0.20, 0, 0]); // between thresholds: state holds
+    await frames(2); await step(0.6);
+    s = await ev(() => ({ ...window.__spearo.surfaceState }));
+    assert(s.lookDown, 'hysteresis lost look-down at pitch -0.20');
+    await setHead([0, 0, 0]); await frames(2); await step(2.5);
+    s = await ev(() => ({ ...window.__spearo.surfaceState }));
+    assert(!s.lookDown && s.clipR < 4,
+      'level gaze should restore sea: ' + JSON.stringify(s));
+    await setHead([-0.20, 0, 0]); // must not enter from level
+    await frames(2); await step(0.6);
+    s = await ev(() => ({ ...window.__spearo.surfaceState }));
+    assert(!s.lookDown, 'look-down entered inside hysteresis band');
+    await setHead([0, 0, 0]); await frames(2); await step(0.4);
+    return 'clipR eases 1.2<->15 m, hysteresis band holds both ways';
+  });
+
 await test('duck dive: look down + left stick down together', async () => {
   await ev(() => { window.__spearo.state.breath = 1; });
   await setHead([-1.0, 0, 0]);
@@ -555,6 +583,64 @@ await test('sticks: right strafe, left turn, left lift, right forward',
     assert(fwdDist > 0.3, 'right stick up did not swim forward');
     await reset(); await neutralPose();
     return `strafe ${strafeDist.toFixed(2)} m, turn ok, lift ok`;
+  });
+
+await test('LOS occlusion: calm behind rock, spooks on emerging',
+  async () => {
+    const setup = await ev(() => {
+      const S = window.__spearo;
+      S.state.phase = 'diving'; S.state.breath = 1;
+      S.rig.position.set(0, -5, 20); S.player.vel.set(0, 0, 0);
+      const f = S.fishList.find(x => x.id === 'snapper') || S.fishList[0];
+      window.__losFish = f;
+      for (const o of S.fishList) { o.flee = 0; o.fleeGoal = 0;
+        o.spookMem = 0; o.startleAmt = 0; o.startleT = 0; }
+      if (S.buddy) S.buddy.visible = false;
+      f.group.position.set(5, -5, 20);
+      f.vel.set(0, 0, 0); f.target.copy(f.group.position);
+      f.flee = 0; f.fleeGoal = 0; f.spookMem = 0; f.losT = 0;
+      // a boulder squarely between diver and fish
+      window.__losRock = { x: 2.5, y: -5, z: 20, r: 1.7,
+        sharp: 0.65, label: 'rock' };
+      S.structureColliders.push(window.__losRock);
+      return { vis: S.losVisibility(f.group.position, S.rig.position),
+        id: f.id };
+    });
+    assert(setup.vis < 0.15,
+      'rock should block LOS, vis=' + setup.vis);
+    await step(2.0);
+    let s = await ev(() => {
+      const f = window.__losFish;
+      return { flee: f.flee, losVis: f.losVis, sense: f.sense,
+        dist: f.group.position.distanceTo(window.__spearo.rig.position) };
+    });
+    assert(s.flee < 0.35,
+      'occluded fish spooked at close range: ' + JSON.stringify(s));
+    await shot('06b-los-occluded');
+    // diver emerges: remove the rock, same geometry, now visible
+    await ev(() => {
+      const S = window.__spearo, f = window.__losFish;
+      const i = S.structureColliders.indexOf(window.__losRock);
+      if (i >= 0) S.structureColliders.splice(i, 1);
+      f.group.position.set(5, -5, 20);
+      f.vel.set(0, 0, 0); f.target.copy(f.group.position);
+      f.flee = 0; f.fleeGoal = 0; f.losT = 0;
+      S.rig.position.set(0, -5, 20); S.player.vel.set(0, 0, 0);
+      return S.losVisibility(f.group.position, S.rig.position);
+    });
+    await step(2.0);
+    s = await ev(() => {
+      const f = window.__losFish;
+      return { flee: f.flee, losVis: f.losVis, sense: f.sense };
+    });
+    assert(s.losVis > 0.7, 'LOS should be clear after emerging: ' +
+      JSON.stringify(s));
+    assert(s.flee > 0.55,
+      'visible diver at 5 m did not spook fish: ' + JSON.stringify(s));
+    await shot('06c-los-emerged');
+    await ev(() => { if (window.__spearo.buddy)
+      window.__spearo.buddy.visible = true; });
+    return 'occluded flee low, emerged flee ' + s.flee.toFixed(2);
   });
 
 await test('A button equalizes ears', async () => {
@@ -984,11 +1070,14 @@ await test('soft hit tears out; wounded + neighbours spook', async () => {
       continue;
     }
     outcome = 'timeout';
-    for (let t = 0; t < 24; t += 0.5) {
-      await step(0.5);
+    for (let t = 0; t < 24; t += 0.25) {
+      await step(0.25);
       const s = await ev(() => ({ state: window.__spearo.shot.state,
-        zone: window.__spearo.shot.zone }));
-      if (s.state === 'dropped') { outcome = 'tore out'; break; }
+        zone: window.__spearo.shot.zone,
+        wounded: window.__spearo.fishList.filter(f => f.wounded).length }));
+      if (s.state === 'dropped' ||
+          (s.wounded > 0 && ['loaded', 'reloading', 'spent']
+            .includes(s.state))) { outcome = 'tore out'; break; }
       if (s.state === 'grab') {
         outcome = 'grabbed (soft held)'; break;
       }

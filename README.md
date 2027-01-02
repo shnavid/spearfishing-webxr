@@ -195,6 +195,24 @@ before any fix; contact sheets are the owner-facing before/after.
 Emulation limits: SwiftShader lighting/AA and desktop FOV differ from
 Quest optics — shape/anatomy/placement/readability judge here;
 comfort, tracking feel and frame rate remain in-headset verdicts.
+### Studio asset review — every model isolated
+
+```sh
+cd tests
+node studio.mjs before            # 375 isolated shots -> artifacts/studio/before/
+# ... fix defects ...
+node studio.mjs after
+python3 studio_sheet.py before after   # per-category before/after sheets
+```
+
+Every asset on a neutral stage with turntable angles and a 1 m
+ruler: all 42 species (side/3-4/top/head mouth closed+open),
+wildlife, motion strips, true-scale lineups vs the buddy diver,
+gear (hands/gun/shaft/knife/watch/float/boat/pickups), 22 instanced
+env assets, kelp parts + critters, whole props. Grades and defect
+lists per asset: `tests/artifacts/studio/ASSET-REPORT.md`. Fish
+morphology lives in `SPECIES_MORPH` (real depth/width, fin
+planforms, eye/mouth, extras); `sizeCm` is total length incl. tail.
 - Probe API: `window.__spearo` exposes fishList, wildlife, shot, state,
   fire, scareFish, updateFish/updateShot/updateTargeting, legality,
   classifyHit, step, etc. for automated playtests.
