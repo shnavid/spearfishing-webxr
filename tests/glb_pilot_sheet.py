@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Labeled contact sheets for the GLB pilot (tests/glb-pilot.mjs output).
+"""Labeled contact sheets for the GLB studio (tests/glb-pilot.mjs).
 
   python3 glb_pilot_sheet.py
   -> tests/artifacts/glb-pilot/sheet-<species>.png  (all angles/motion)
@@ -13,7 +13,16 @@ from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "artifacts", "glb-pilot")
-SPECIES = ["grouper", "barracuda", "lionfish", "parrot", "tuna", "cero"]
+GROUPS = {
+    "adopted": ["grouper", "barracuda", "parrot", "tuna", "cero",
+                "yellowtail", "nurse"],
+    "hunt": ["mahi", "snapper", "anchovy", "blackseabass", "halibut"],
+    "alias": ["ca_barracuda", "king", "gag", "redgrouper"],
+    "variants": ["lionfish-vinish", "lionfish-polyy", "tuna-mint"],
+    "wildlife": ["shark", "ray", "orca", "whale", "whale-sealife",
+                 "turtle", "turtle-sealife", "dolphin"],
+}
+PAIRS = [p for g in GROUPS.values() for p in g]
 VIEWS = ["side", "front", "top", "head-closed", "head-open",
          "motion-0", "motion-1", "motion-2"]
 
@@ -42,9 +51,10 @@ def sheet(cells, cols, out_name, cell_w=640):
     print(out_name, canvas.size)
 
 
-for sp in SPECIES:
-    sheet([f"{sp}-{v}" for v in VIEWS], 2, f"sheet-{sp}.png")
-sheet([f"{sp}-side" for sp in SPECIES], 2, "sheet-overview.png")
-sheet([f"{sp}-motion-1" for sp in SPECIES], 2, "sheet-motion.png")
-sheet(["ingame-lineup", "ingame-grouper", "ingame-tuna"], 1,
+for pair in PAIRS:
+    sheet([f"{pair}-{v}" for v in VIEWS], 2, f"sheet-{pair}.png")
+for group, pairs in GROUPS.items():
+    sheet([f"{p}-side" for p in pairs], 2, f"sheet-{group}.png")
+    sheet([f"{p}-motion-1" for p in pairs], 2, f"sheet-{group}-motion.png")
+sheet(["ingame-lineup", "ingame-yellowtail", "ingame-nurse"], 1,
       "sheet-ingame.png", cell_w=900)

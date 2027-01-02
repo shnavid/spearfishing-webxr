@@ -338,3 +338,28 @@ sheets and per-species recommendations: GLB-PILOT.md; license record
 CREDITS.md; pipeline tools/glb-pilot/process.mjs. Gotcha found by
 screenshot: gltf-transform `prune` strips regenerated UVs as
 "unused" when the file has no material texture — keepAttributes.
+
+## 2027-01-02 — GLB adoption + species hunt
+
+Owner adopted the pilot recommendations by default (barracuda,
+tuna, cero, parrot, grouper too; custom lionfish kept) and asked
+for a wider hunt. Sources CC0/CC-BY only: vinish.dev remaining
+packs, Polyy.AI CC0 itch packs, Mint CC0 library; Sketchfab CC
+downloads are auth-walled and Polyfork is not CC0/CC-BY, both
+rejected on that basis. 25 custom-vs-GLB studio pairs evaluated;
+adopted only if clearly better. New defaults: yellowtail snapper
+(Polyy), mutton snapper (Mint red snapper), black seabass (Mint
+giant grouper), halibut (Polyy flounder), reef shark / stingray /
+orca / humpback / sea turtle (vinish), plus alias reuse
+(California barracuda, king, gag, red grouper on adopted meshes
+with their own sheets). Rejected: mahi, anchovy, nurse, dolphin,
+Mint tuna, sea-life whale/turtle variants — reasons in
+GLB-PILOT.md. Polyy lionfish is the best lionfish silhouette of
+the three but stays behind `?glb=lionfish` per the keep-custom
+decision. Runtime: custom mesh always built first, removed only
+on GLB load success (pilot left invisible fish on fetch failure);
+`?glb=0` opt-out with zero fetches. Pipeline v2 handles axis
+maps, bind-pose bake for skinned premium models, tail split for
+single-mesh models. IWER suite split into fresh-process ranges
+(SPEARO_TEST_RANGE) with smaller framebuffer after repeated OOM
+kills at 37-39/45; full-suite result in GLB-PILOT.md.

@@ -1,5 +1,5 @@
 {
-  "description": "GLB pilot mesh pipeline (decimate + normalize + strip textures). Build-time only; never shipped to the headset.",
+  "description": "GLB mesh pipeline (decimate + normalize + strip textures + tail split). Build-time only; never shipped to the headset.",
   "private": true,
   "type": "module",
   "dependencies": {

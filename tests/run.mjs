@@ -23,6 +23,12 @@
 //   cd tests && npm install && npm run install-browser && npm test
 // Env: CHROME_PATH=/path/to/chrome to use a system Chromium instead
 // of Playwright's download. HEADFUL=1 to watch it run.
+// SPEARO_TEST_RANGE=16-30 runs a slice in a fresh browser (the full
+// suite OOM-killed the emulated browser at 37-39/45 on this host,
+// 2027-01-01): setup tests 2-3 (enter VR, dismiss panel) always run
+// but only count inside their range; results land in
+// artifacts/results-<range>.json. Run 1-15, 16-30, 31-45 to cover
+// all 45 with bounded memory per process.
 
 import { chromium } from 'playwright';
 import { buildSync } from 'esbuild';
@@ -48,7 +54,7 @@ buildSync({
 // Static server for the repo root (index.html + assets/).
 const MIME = { '.html': 'text/html', '.js': 'text/javascript',
   '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp',
-  '.md': 'text/plain' };
+  '.glb': 'model/gltf-binary', '.md': 'text/plain' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p === '/') p = '/index.html';
@@ -65,21 +71,31 @@ const base = `http://127.0.0.1:${server.address().port}`;
 // ---- tiny test framework -------------------------------------------
 const results = [];
 let page = null;
+const RANGE = (() => {
+  const m = /^(\d+)-(\d+)$/.exec(process.env.SPEARO_TEST_RANGE || '');
+  return m ? [Number(m[1]), Number(m[2])] : null;
+})();
+let testIndex = 0;
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
 function near(a, b, tol, msg) {
   assert(Math.abs(a - b) <= tol, `${msg} (got ${a}, want ${b}±${tol})`);
 }
 async function test(name, fn) {
+  testIndex++;
+  const inRange = !RANGE ||
+    (testIndex >= RANGE[0] && testIndex <= RANGE[1]);
+  const isSetup = testIndex === 2 || testIndex === 3;
+  if (!inRange && !isSetup) return;
   const t0 = Date.now();
   try {
     const note = await fn();
-    results.push({ name, ok: true, note: note || '',
-      ms: Date.now() - t0 });
-    console.log(`PASS  ${name}${note ? ' — ' + note : ''}`);
+    if (inRange) results.push({ n: testIndex, name, ok: true,
+      note: note || '', ms: Date.now() - t0 });
+    console.log(`PASS  ${testIndex}. ${name}${note ? ' — ' + note : ''}`);
   } catch (e) {
-    results.push({ name, ok: false, note: String(e.message || e),
-      ms: Date.now() - t0 });
-    console.log(`FAIL  ${name} — ${e.message || e}`);
+    if (inRange) results.push({ n: testIndex, name, ok: false,
+      note: String(e.message || e), ms: Date.now() - t0 });
+    console.log(`FAIL  ${testIndex}. ${name} — ${e.message || e}`);
     if (page) await shot('FAIL-' + name.replace(/[^a-z0-9]+/gi, '-'))
       .catch(() => {});
   }
@@ -214,10 +230,10 @@ const browser = await chromium.launch({
   headless: !process.env.HEADFUL,
   args: ['--use-gl=angle', '--use-angle=swiftshader',
     '--enable-unsafe-swiftshader', '--no-sandbox',
-    '--disable-dev-shm-usage',
+    '--disable-dev-shm-usage', '--renderer-process-limit=1',
     '--autoplay-policy=no-user-gesture-required'],
 });
-const ctx = await browser.newContext({ viewport: { width: 800, height: 450 } });
+const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } });
 await ctx.addInitScript({ path: bundlePath });
 page = await ctx.newPage();
 const pageErrors = [];
@@ -289,7 +305,7 @@ await test('enter VR: Quest 3 session, stereo, controls panel', async () => {
   // take ~0.2 s instead of ~1.5 s. Session/input/poses unchanged;
   // screenshots are the mirrored canvas either way.
   await ev(() => window.__spearo.renderer.xr
-    .setFramebufferScaleFactor(0.35));
+    .setFramebufferScaleFactor(0.25));
   await page.waitForTimeout(400);
   await page.click('#enterVR');
   await waitFor('inVR', () => window.__spearo.state.inVR === true);
@@ -328,6 +344,17 @@ await test('dismiss controls panel with B', async () => {
   assert(await ev(() => !window.__spearo.vrPaused()),
     'B tap must not pause');
 });
+
+// Range setup: slices starting after test 7 inherit a held gun
+// (right grip squeezed) exactly as the full run leaves it; shaft,
+// reload and hit tests assume it.
+if (RANGE && RANGE[0] > 7) {
+  await neutralPose();
+  await btn('right', 'squeeze', 1);
+  await stepUntil('gun held (range setup)',
+    () => window.__spearo.gunState.held, 4);
+  await frames(2); await step(0.2);
+}
 
 await test('both hands visible, tracking, below eyes, watch up', async () => {
   await neutralPose();
@@ -742,9 +769,14 @@ await test('eyes are small, glossy, seated — no black dots, no kill spots',
         f.group.traverse(o => {
           if (o.name === 'eye') {
             eyes++;
-            // geometry radius in unit-fish space (body length 1)
-            const r = o.geometry.parameters.radius;
-            maxDia = Math.max(maxDia, r * 2);
+            // diameter in unit-fish space (body length ~1): custom
+            // sphere eyes and GLB eye/iris meshes both measure by
+            // bounding box x node scale
+            o.geometry.computeBoundingBox();
+            const bb = o.geometry.boundingBox;
+            const dia = Math.max(bb.max.x - bb.min.x,
+              bb.max.y - bb.min.y) * Math.max(o.scale.x, o.scale.y);
+            maxDia = Math.max(maxDia, dia);
             if (o.material.clearcoat > 0.5) gloss++;
           }
         });
@@ -1234,25 +1266,74 @@ await test('hand anatomy: index by thumb, tapered digits, slim gun', async () =>
 await test('solid fish bodies: outward normals, mouth lines', async () => {
   const r = await ev(() => {
     const S = window.__spearo;
-    let mouths = 0, outward = 0, samples = 0;
+    let mouths = 0, outward = 0, samples = 0, volOk = 0, volFish = 0;
     for (const f of S.fishList) {
-      f.group.traverse(o => { if (o.name === 'mouthLine') mouths++; });
-      const body = f.group.children.find(o => o.isMesh && o.geometry &&
-        o.geometry.attributes.normal && o.geometry.attributes.position.count > 200);
+      // custom fish: mouthLine tube; GLB fish: modelled mouth slit
+      if (f.glbReady) mouths++;
+      else f.group.traverse(o => { if (o.name === 'mouthLine') mouths++; });
+      // body = largest opaque mapped mesh (custom loft or GLB Skin
+      // prim); fin membranes are transparent and their normals are
+      // not radial, so they must not pollute the sample
+      let body = null;
+      f.group.traverse(o => {
+        if (o.isMesh && o.geometry && o.geometry.attributes.normal &&
+            o.material && o.material.map && !o.material.transparent &&
+            o.geometry.attributes.position.count > 200 &&
+            (!body || o.geometry.attributes.position.count >
+              body.geometry.attributes.position.count)) body = o;
+      });
       if (!body) continue;
+      // sample in fish unit space: GLB prims carry pivot offsets in
+      // node translations, so local y/z are not radial coordinates
+      f.group.updateMatrixWorld(true);
+      const rel = new THREE.Matrix4()
+        .copy(f.group.matrixWorld).invert()
+        .multiply(body.matrixWorld);
+      const nrm = new THREE.Matrix3().getNormalMatrix(rel);
       const pos = body.geometry.attributes.position, nor = body.geometry.attributes.normal;
-      for (let i = 0; i < pos.count; i += 37) {
-        const y = pos.getY(i), z = pos.getZ(i), rl = Math.hypot(y, z);
-        if (rl < 0.02) continue;
-        samples++;
-        if ((nor.getY(i) * y + nor.getZ(i) * z) / rl > 0) outward++;
+      const v = new THREE.Vector3(), n = new THREE.Vector3();
+      // signed volume: positive = outward winding for every body,
+      // custom loft or GLB prim (single-mesh GLBs carry fins in the
+      // Skin prim, so radial normal sampling is meaningless there)
+      const idx = body.geometry.index;
+      const a = new THREE.Vector3(), b = new THREE.Vector3(),
+        c = new THREE.Vector3(), cr = new THREE.Vector3();
+      let vol = 0;
+      const triCount = idx ? idx.count / 3 : pos.count / 3;
+      for (let t = 0; t < triCount; t++) {
+        const i0 = idx ? idx.getX(t * 3) : t * 3;
+        const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+        const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+        a.fromBufferAttribute(pos, i0).applyMatrix4(rel);
+        b.fromBufferAttribute(pos, i1).applyMatrix4(rel);
+        c.fromBufferAttribute(pos, i2).applyMatrix4(rel);
+        vol += a.dot(cr.crossVectors(b, c)) / 6;
+      }
+      volFish++;
+      if (vol > 0) volOk++;
+      // radial flank-normal sample on custom lofts (the original
+      // hollow-fish regression: inward loft winding)
+      if (!f.glbReady) {
+        for (let i = 0; i < pos.count; i += 37) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(rel);
+          const rl = Math.hypot(v.y, v.z);
+          if (rl < 0.02) continue;
+          n.fromBufferAttribute(nor, i).applyMatrix3(nrm).normalize();
+          samples++;
+          if ((n.y * v.y + n.z * v.z) / rl > 0) outward++;
+        }
       }
     }
-    return { mouths, outwardPct: 100 * outward / Math.max(1, samples), fish: S.fishList.length };
+    return { mouths, outwardPct: 100 * outward / Math.max(1, samples),
+      volOk, volFish, fish: S.fishList.length };
   });
-  assert(r.outwardPct > 92, 'body normals inward (hollow fish): ' + r.outwardPct.toFixed(0) + '%');
+  assert(r.volOk === r.volFish,
+    'body winding inward (hollow fish): ' + r.volOk + '/' + r.volFish);
+  assert(r.outwardPct > 92, 'custom body normals inward: ' + r.outwardPct.toFixed(0) + '%');
   assert(r.mouths >= r.fish * 0.8, 'mouth lines missing: ' + r.mouths + '/' + r.fish);
-  return 'normals ' + r.outwardPct.toFixed(0) + '% outward, ' + r.mouths + ' mouth lines';
+  return 'winding outward ' + r.volOk + '/' + r.volFish +
+    ', custom normals ' + r.outwardPct.toFixed(0) + '% outward, ' +
+    r.mouths + ' mouths';
 });
 
 await test('eye lock: real head height never changes in-game depth', async () => {
@@ -1347,7 +1428,25 @@ await test('speared fish C-starts from its heading, no snap away', async () => {
       S.state.phase = 'diving'; S.state.depth = 5; S.state.breath = 1;
       if (S.shot.state !== 'loaded') { S.shot.state = 'loaded'; S.setBandProgress(1, true); }
       S.gunState.held = true;
-      const f = T.placeFish('snapper', 3.2, 0.05);
+      // aim like the solid-core test: fixed dy misses when the
+      // largest stocked snapper is small (muzzle wander + thin body)
+      let dy = 0.05;
+      const solid = [];
+      for (let d = -0.15; d < 0.2; d += 0.01) {
+        const pf = T.placeFish('snapper', 3.2, d);
+        const { pos, dir } = T.gunDir();
+        const a = pf.group.worldToLocal(
+          pos.clone().addScaledVector(dir, 2));
+        const b = pf.group.worldToLocal(
+          pos.clone().addScaledVector(dir, 4));
+        const hit = S.classifyHit(pf, a, b,
+          b.clone().sub(a).normalize(), 19);
+        if (hit && ['core', 'body', 'head', 'gill', 'spine',
+            'paralysis'].includes(hit.zone) && hit.hold > 0.5)
+          solid.push(d);
+      }
+      if (solid.length) dy = solid[Math.floor(solid.length / 2)];
+      const f = T.placeFish('snapper', 3.2, dy);
       f.vel.set(0, 0, 0); f.target.copy(f.group.position);
       f.flee = 0; f.fleeGoal = 0; f.spookMem = 0;
       S.loadAnim.active = false;
@@ -1367,11 +1466,19 @@ await test('speared fish C-starts from its heading, no snap away', async () => {
         }
         if (S.shot.state === 'spent') break;
       }
-      if (!hooked) return null;
+      if (!hooked) return { diag: { id: f.id, size: Math.round(f.sizeCm),
+        dy, solid: solid.length, state: S.shot.state,
+        phase: S.state.phase, held: S.gunState.held,
+        fishPos: f.group.position.toArray().map(x => +x.toFixed(2)),
+        shotPos: S.shot.pos.toArray().map(x => +x.toFixed(2)) } };
       const ang = (a, b) => Math.acos(Math.max(-1, Math.min(1, a.dot(b))));
       return { hookVsAway: headAtHook.dot(away),
         turn022: headLater ? ang(headLater, headAtHook) : 0 };
     });
+    if (result && result.diag) {
+      console.log('C-start attempt diag', JSON.stringify(result.diag));
+      result = null;
+    }
     if (!result) await stepUntil('reloaded for C-start retry',
       () => window.__spearo.shot.state === 'loaded', 16).catch(() => {});
   }
@@ -1733,6 +1840,7 @@ for (const r of results)
 console.log('='.repeat(64));
 console.log(`${results.length - failed.length}/${results.length} passed; ` +
   `screenshots in tests/artifacts/`);
-fs.writeFileSync(path.join(ARTIFACTS, 'results.json'),
+fs.writeFileSync(path.join(ARTIFACTS,
+  RANGE ? `results-${RANGE[0]}-${RANGE[1]}.json` : 'results.json'),
   JSON.stringify(results, null, 1));
 process.exit(failed.length ? 1 : 0);

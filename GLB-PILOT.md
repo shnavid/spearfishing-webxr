@@ -159,3 +159,117 @@ the fallback for the other ~36 species.
   from an illegal/MPA state). Menu code was not touched by this
   pilot; a clean 45/45 still needs a cell that can hold the
   SwiftShader browser for the full ~25 min.
+
+---
+
+# Adoption + species hunt (2027-01-02)
+
+Owner: "Adopt the recommended GLBs and hunt for more species" —
+barracuda, tuna, cero, parrot adopted by default, grouper (toss-up
+leaning GLB) adopted too, custom lionfish kept. Hunt rules:
+CC0/CC-BY only, licenses recorded, decimate to Quest budget, our
+textures triplanar, same animation/hit systems, evaluate each
+candidate in studio vs custom, adopt only if clearly better.
+
+## What changed in game
+
+- `GLB_ADOPTED` species use GLB meshes by default; `?glb=0` opts
+  out (zero GLB fetches, all custom), `?glb=1` enables every
+  candidate, `?glb=id,id` picks a set. `?view=glbpilot` lineup
+  covers all GLB species (`&sp=<id>` one pair).
+- The custom mesh is always built first and removed only when the
+  GLB loads: a failed fetch leaves a visible, fully functional
+  custom fish (the pilot left an invisible fish on load failure).
+- Wildlife GLBs attach the same way (custom children hidden only
+  on success). Cetacean flukes pitch (`rotation.z`), fish/shark/ray
+  tails yaw, ray wings and turtle flippers flap from the pec phase.
+- Alias reuse: California barracuda on the barracuda mesh, king
+  mackerel on the Atlantic-mackerel mesh, gag/red grouper on the
+  grouper mesh — own texture sheet + size per species.
+- Pipeline v2 (`tools/glb-pilot/process.mjs`): axis maps for
+  z+/x-/x+ sources, node-transform baking, skin/animation drop
+  (premium models baked at bind pose), material-class renaming,
+  optional squash toward morph proportions, planar UV mode for
+  flatfish/ray/turtle, and a tail split that gives single-mesh
+  models a `Tail_1` peduncle pivot. Two bugs found by screenshot:
+  tail-node translation double-counted the parent pivot (detached
+  tails with a gap), and orphan animation accessors bloated the
+  premium files to 450–600 KB before manual cleanup (~120 KB now).
+
+## Adopted (default)
+
+| Slot | Source | License | Tris (custom → GLB) | Why |
+|---|---|---|---|---|
+| Black grouper | vinish Grouper | CC BY | — → 4,076 | pilot verdict; head/body/blotches/tail beat custom |
+| Great barracuda | vinish Barracuda | CC BY | — → 4,560 | separated dorsals, forked tail, underbite |
+| Rainbow parrotfish | vinish Parrotfish | CC BY | — → 4,484 | beak, lyre tail, body depth |
+| Yellowfin tuna | vinish Bluefin Tuna | CC BY | — → 4,568 | torpedo body, crescent tail, finlets; beat Mint yellowfin (below) |
+| Cero mackerel | vinish Atlantic Mackerel | CC BY | — → 4,492 | fin planforms/finlets, spots/stripe land |
+| Yellowtail snapper | Polyy Yellowtail Snapper | CC0 | 3,798 → 4,636 (2 draws) | direct match; proper snapper head/fins vs custom sail fins; 165,598-tri source decimated clean |
+| Mutton snapper | Mint Red Snapper | CC0 | 3,812 → 4,507 (2 draws) | snapper body/head/mouth clearly better; species mismatch noted, mutton sheet carries ID |
+| Giant black seabass | Mint Giant Grouper | CC0 | 3,724 → 4,474 (2 draws) | deep grouper body/head vs custom blimp |
+| California halibut | Polyy Flounder | CC0 | 3,704 → 4,185 (2 draws) | proper flatfish planform/fringe fins from above, the angle that matters on sand |
+| California barracuda | vinish Barracuda (alias) | CC BY | — | same win as great barracuda, own sheet |
+| King mackerel | vinish Atlantic Mackerel (alias) | CC BY | — | finlets/fork tail, own sheet |
+| Gag grouper | vinish Grouper (alias) | CC BY | — | grouper body, own sheet |
+| Red grouper | vinish Grouper (alias) | CC BY | — | grouper body, own sheet |
+| Caribbean reef shark | vinish Blacktip Reef Shark | CC BY | 7,348 → 4,672 | reef-shark shape, gill slits, real tail/fins vs custom paddles |
+| Southern stingray | vinish Southern Stingray | CC BY | 1,090 → 4,532 | proper disc + whip tail vs custom diamond |
+| Orca | vinish premium Orca | CC BY | 4,736 → 5,144 (5 draws) | eye patch/saddle/teeth, slimmer body; fluke pitches |
+| Humpback whale | vinish premium Humpback | CC BY | 5,848 → 5,131 (5 draws) | long pectorals, jaw/head; custom whale was a known residual |
+| Green sea turtle | vinish premium Sea Turtle | CC BY | 4,272 → 5,138 (4 draws) | scute geometry, beak head, real flippers vs custom UFO shell |
+
+Draw calls drop sharply where the GLB is single-mesh (2 draws vs
+9–10 custom) and for premium wildlife (4–5 vs 12–26).
+
+## Rejected (custom kept; files not shipped unless noted)
+
+| Candidate | Source | Reason |
+|---|---|---|
+| Lionfish (vinish) | CC BY | pilot verdict: solid pale paddle fans; replaced as candidate by Polyy |
+| Lionfish (Polyy) | CC0 | silhouette/spines clearly best of the three, but owner decision is keep custom; ships behind `?glb=lionfish` for A/B — flip `GLB_ADOPTED` to adopt |
+| Mahi | Mint CC0 | too deep/disc-like even squashed (depth/len 0.61), huge dorsal sail, long pelvics; reads permit, custom sleeker |
+| Anchovy (Atlantic herring) | Mint CC0 | herring body too deep, shark-like dorsal, blunt head; custom slim anchovy better |
+| Nurse shark | vinish CC BY | paddle tail, tiny dorsals, slim body; custom chunkier with real barbels — not clearly better |
+| Dolphin | vinish sea-life CC BY | deep body, short thin rostrum, pale paddle pecs; custom dolphin sleeker |
+| Yellowfin tuna (Mint) | CC0 | true sickle fins but deep/short body, huge pec, single-mesh tail; vinish bluefin sleeker with articulated tail/pecs |
+| Whale (sea-life) | vinish CC BY | thin tail stock/fluke; premium humpback better |
+| Turtle (sea-life) | vinish CC BY | shell material strips to white; premium turtle better |
+| Halibut (Mint), triggerfish (Mint titan), sardine (Mint), coral grouper (Mint), Atlantic cod (Mint) | CC0 | blobby/wrong-species silhouettes at raw inspection |
+| Blue marlin for wahoo | vinish CC BY | bill + sail dorsal wrong for wahoo |
+| Great white (Polyy, both packs) | CC0 | superb but species mismatch + 169k tris; blacktip fits reef slot |
+| Amberjacks (Sketchfab CC0) | CC0 | download endpoint auth-walled without OAuth; no lawful direct route |
+| Polyfork models | — | not CC0/CC-BY (no raw-asset resale terms); outside owner rule |
+| Striped bass (Sketchfab) | CC BY-NC | NC outside owner rule |
+
+## Verification (2027-01-02)
+
+- Studio: 25 custom-vs-GLB pairs (side/front/top/head open+closed/
+  swim phases) in `tests/artifacts/glb-pilot/`, contact sheets
+  `sheet-adopted/hunt/alias/variants/wildlife(-motion).png` plus
+  per-pair sheets; inspected frame by frame. Two harness bugs
+  found and fixed en route (custom group self-add hiding every
+  custom fish; showAll restoring wildlife custom children into the
+  GLB row) — both would have hidden real defects.
+- Functional probe `tests/glb-probe.mjs`: adopted attach by
+  default with tail nodes, candidates/custom species fetch
+  nothing, `?glb=0` zero fetches, aborted GLB fetch keeps visible
+  custom fish, hit zones identical GLB vs custom, orca fluke
+  pitches while tuna tail yaws. ALL PASS.
+- IWER Quest 3 suite: **45/45 covered** in fresh-process ranges
+  (`SPEARO_TEST_RANGE=1-15/16-30/31-45`, smaller viewport +
+  framebuffer, gun-draw range setup) after the 2027-01-01 OOM
+  kills at 37–39/45. Slice 1: 15/15. Slice 2: 12/15 first pass —
+  hold-B flake, discharge-spook flake (both pass on rerun), and
+  the normals test needed a signed-volume winding check because
+  single-mesh GLB Skin prims carry fins (fixed, passes). Slice 3:
+  C-start hook aim made robust like the solid-core test (passes),
+  32–45 pass including wildlife-on-same-fish-system with GLB
+  wildlife and the menu tests that OOM-killed before. Results in
+  `tests/artifacts/results-*.json`.
+- Residuals: GLB mouths are modelled slits (jaw shader still
+  moves them), no operculum flare geometry, faint tail-split
+  seams on single-mesh models, premium turtle flippers are static
+  (bend shader only, no flipper nodes), orca/whale flukes small.
+  Quest frame rate/comfort still need the owner's headset verdict;
+  SwiftShader timings are not evidence.
