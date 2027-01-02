@@ -75,7 +75,19 @@ INVARIANTS / GOTCHAS (each cost a playtest round)
   * Never zero camera.rotation in VR; the XR pose lives there and
     headForward() reads pitch from it.
   * Settings change only at start/menu — thumbsticks never change them.
-  * Rocks/structure are solid (analytic colliders); caverns enterable.
+  * Rocks/structure are solid (form-shaped ellipsoid colliders matching
+    the displaced rock extents; coral heads included for fish too);
+    caverns/wreck interior/under-ledge gaps stay enterable. No fish
+    centre inside solid rock — probed on every spot (tests/
+    playtest-probe.mjs). Fish slide around rock (tangential speed
+    preserved), soft-steer off the world edge, and a stuck detector
+    guarantees no rotate-in-place.
+  * Fish spook from a FLOATING diver too (silhouette in the Snell
+    window + shadow + splash, depth-scaled), LOS occlusion still
+    applies. Shaft power setting defaults 2x muzzle speed (reef
+    60 m/s; 1x = published-data ballistics). Menu opens ONLY via
+    menu button or hold Y/B — grips/triggers never open it (owner
+    2027-01-02); menu is grouped categories with selectable chips.
 
 QA: ?view=fish|newfish|wildlife|gun|hands|watch|surface|waterline|kelp|
     cave|wreck|night|glbpilot|... poses scenes for screenshots.
@@ -284,6 +296,8 @@ QA: ?view=fish|newfish|wildlife|gun|hands|watch|surface|waterline|kelp|
           <input type="range" id="rBlack" min="0" max="1" step="1" value="1"></label>
         <label>Auto-reload after each shot <output id="oAuto">On</output>
           <input type="range" id="rAuto" min="0" max="1" step="1" value="1"></label>
+        <label>Shaft speed / power <output id="oShaft">2× — max</output>
+          <input type="range" id="rShaft" min="0" max="2" step="1" value="2"></label>
       </div>
       <p class="note" style="margin-top:8px">Breath is your calm-water time — finning hard, fighting a fish
         or pushing against current burns it faster. Seated play always: your eye altitude is fixed to the
@@ -424,7 +438,7 @@ QA: ?view=fish|newfish|wildlife|gun|hands|watch|surface|waterline|kelp|
         storms thin it, summer is peak biomass, fall is best) and the conditions check under Dive spot reads
         vis, swell and fish probability before you commit.
         <b>Current:</b> bridge pilings and the wall run hardest; it pushes and rocks you, sways your aim and burns breath faster. Your <b>left-wrist freedive watch</b> shows depth, dive time, surface interval, max depth, water temp, breath and current; raise/rotate your left hand to read it.
-        Open the pause menu any time — <b>hold Y or B</b>, <b>double-squeeze both grips</b>, <b>look at your wrist watch and tap the left trigger</b>, or the <b>menu ≡ button</b> — with <b>Resume</b> and <b>Exit dive</b> at the bottom (X next row, A select, B/Y close). A faint <b>aim guide</b> traces the shaft's real arc (drop included) from the muzzle, fading with distance — toggle it under Ocean &amp; comfort.</p>
+        Open the pause menu any time with the <b>menu ≡ button</b> (or hold Y / B) — grips and triggers never open it — with <b>Resume</b> and <b>Exit dive</b> at the bottom (X next row, A select, B/Y close). A faint <b>aim guide</b> traces the shaft's real arc (drop included) from the muzzle, fading with distance — toggle it under Ocean &amp; comfort.</p>
     </div>
     <div class="cols">
       <div class="card"><h2>Quest controllers — every input</h2><table>
@@ -664,7 +678,15 @@ var SPOTS=[
 /* wildlife OFF by default (owner playtest: orcas were the most common
    animal he saw — a guaranteed pod every dive). Off = rare pelagic
    visits only; on = guaranteed dolphins/orca/whale. */
-var SETTINGS={breathSec:90,spook:50,wildlife:false,night:false,blackout:true,autoReload:true,gunOpacity:1};
+/* shaftPower: muzzle-speed multiplier (owner playtest 2027-01-02:
+   shaft felt sluggish, fish dodging at short range). Default 2x:
+   reef 110 leaves at 60 m/s, ~44 m/s at 6 m, reaches 4 m in ~0.07 s
+   — inside a fish's ~0.1 s neural startle delay, so short-range
+   dodges are physically implausible; at 8-10 m the shaft needs
+   ~0.16-0.21 s and a wary fish can genuinely move. 1x = the old
+   published-data ballistics (30 m/s reef muzzle). */
+var SETTINGS={breathSec:90,spook:50,wildlife:false,night:false,blackout:true,autoReload:true,gunOpacity:1,shaftPower:2};
+function shaftSpeed(){return state.gear.speed*(SETTINGS.shaftPower||1)}
 function syncSettings(){
   state.mode={drain:58/Math.max(20,SETTINGS.breathSec),
     wary:0.3+SETTINGS.spook/100*1.5,
@@ -1792,7 +1814,7 @@ function scatterReef(count,yOff){
   }
   return out;
 }
-function instanced(geo,mat,spots,scaleFn,colorFn,shadow,parent,tagOverride){
+function instanced(geo,mat,spots,scaleFn,colorFn,shadow,parent,tagOverride,form){
   var im=new THREE.InstancedMesh(geo,mat,spots.length);
   var transforms=[];
   spots.forEach(function(s,i){
@@ -1810,7 +1832,7 @@ function instanced(geo,mat,spots,scaleFn,colorFn,shadow,parent,tagOverride){
   var tag=tagOverride||(parent===rockGroup?"rock":parent===coralGroup?"coral":
     parent===fanGroup?"fan":parent===detailGroup?"detail":
     parent===seagrassGroup?"seagrass":"detail");
-  scatterRegistry.push({im:im,spots:spots,transforms:transforms,tag:tag,full:spots.length});
+  scatterRegistry.push({im:im,spots:spots,transforms:transforms,tag:tag,form:form||null,full:spots.length});
   return im;
 }
 function relayoutScatter(){
@@ -1900,19 +1922,19 @@ var coralRockMat=addCaustics(new THREE.MeshStandardMaterial({map:coralRockTex,
   var tints=[0xffffff,0xe8dcc8,0xcfe0c8,0xf0e2d0,0xd8e4e2].map(function(c){return new THREE.Color(c)});
   function tint(vi){return function(s,i){return tints[(i+vi)%tints.length]}}
   instanced(rockGeoForm("boulder",3),graniteMat,scatterReef(46,-0.12),
-    function(){var s=rand(0.45,2.2);return[s,s*rand(0.62,1),s*rand(0.8,1.15)]},tint(0),true,rockGroup);
+    function(){var s=rand(0.45,2.2);return[s,s*rand(0.62,1),s*rand(0.8,1.15)]},tint(0),true,rockGroup,null,"boulder");
   instanced(rockGeoForm("boulder",11),limestoneMat,scatterReef(42,-0.12),
-    function(){var s=rand(0.45,2.3);return[s,s*rand(0.6,0.98),s*rand(0.8,1.15)]},tint(1),true,rockGroup);
+    function(){var s=rand(0.45,2.3);return[s,s*rand(0.6,0.98),s*rand(0.8,1.15)]},tint(1),true,rockGroup,null,"boulder");
   instanced(rockGeoForm("boulder",23),coralRockMat,scatterReef(42,-0.1),
-    function(){var s=rand(0.5,2.4);return[s,s*rand(0.65,1),s*rand(0.8,1.15)]},tint(2),true,rockGroup);
+    function(){var s=rand(0.5,2.4);return[s,s*rand(0.65,1),s*rand(0.8,1.15)]},tint(2),true,rockGroup,null,"boulder");
   instanced(rockGeoForm("ledge",31),limestoneMat,scatterReef(26,0.05),
-    function(){var s=rand(0.9,2.3);return[s,s*rand(0.8,1.25),s*rand(0.85,1.2)]},tint(3),true,rockGroup);
+    function(){var s=rand(0.9,2.3);return[s,s*rand(0.8,1.25),s*rand(0.85,1.2)]},tint(3),true,rockGroup,null,"ledge");
   instanced(rockGeoForm("pinnacle",41),coralRockMat,scatterReef(18,0.55),
-    function(){var s=rand(0.65,1.55);return[s,s*rand(0.9,1.5),s]},tint(4),true,rockGroup);
+    function(){var s=rand(0.65,1.55);return[s,s*rand(0.9,1.5),s]},tint(4),true,rockGroup,null,"pinnacle");
   instanced(rockGeoForm("slab",53),graniteMat,scatterReef(22,-0.02),
-    function(){var s=rand(0.7,1.9);return[s,s*rand(0.8,1.3),s*rand(0.85,1.2)]},tint(1),true,rockGroup);
+    function(){var s=rand(0.7,1.9);return[s,s*rand(0.8,1.3),s*rand(0.85,1.2)]},tint(1),true,rockGroup,null,"slab");
   instanced(rockGeoForm("boulder",7),coralRockMat,scatterReef(15,0.1),
-    function(){var s=rand(1.7,3.1);return[s,s*rand(0.72,0.95),s]},tint(0),true,rockGroup);
+    function(){var s=rand(1.7,3.1);return[s,s*rand(0.72,0.95),s]},tint(0),true,rockGroup,null,"boulder");
 })();
 /* brain / boulder corals: grooved bump over photographic reef texture */
 (function(){
@@ -3616,12 +3638,28 @@ function nearestSolid(hand,maxDist){
       var c=structureColliders[ci];
       if(Math.abs(c.x-hand.x)>4.5||Math.abs(c.z-hand.z)>4.5)continue;
       if(c.cyl)cylinder(c.x,c.z,c.r,c.y0,c.y1,c.label);
+      else if(c.ell){
+        var dx=hand.x-c.x,dy=hand.y-c.y,dz=hand.z-c.z;
+        var cs=Math.cos(c.rot||0),sn=Math.sin(c.rot||0);
+        var lx=cs*dx-sn*dz,lz=sn*dx+cs*dz;
+        var q=Math.sqrt((lx/c.rx)*(lx/c.rx)+(dy/c.ry)*(dy/c.ry)+
+          (lz/c.rz)*(lz/c.rz))||0.0001;
+        var sx=lx/q,sy=dy/q,sz=lz/q;
+        var glx=sx/(c.rx*c.rx),gly=sy/(c.ry*c.ry),glz=sz/(c.rz*c.rz);
+        var gl=Math.sqrt(glx*glx+gly*gly+glz*glz)||0.0001;
+        var sp=new THREE.Vector3(c.x+cs*sx+sn*sz,c.y+sy,
+          c.z-sn*sx+cs*sz);
+        consider(sp,new THREE.Vector3(
+          (cs*glx+sn*glz)/gl,gly/gl,(-sn*glx+cs*glz)/gl),
+          c.label,hand.distanceTo(sp));
+      }
       else sphere(c.x,c.y,c.z,c.r,c.label);
     }
   }
   /* coral heads (brain/boulder coral only — not staghorn or sea rods) */
   scatterRegistry.forEach(function(r){
-    if(r.tag!=="coralhead"||!r.im.parent||!r.im.parent.visible)return;
+    if(r.tag!=="coralhead"||!r.im.parent||!r.im.parent.visible||
+       (typeof structureColliders!=="undefined"&&structureColliders.length))return;
     for(var i=0;i<Math.min(r.im.count,r.spots.length);i++){
       var sp=r.spots[i],sc=r.transforms[i].sc;
       if(Math.max(sc[0],sc[2])<0.55)continue;
@@ -3687,11 +3725,14 @@ function nearestGrabPoint(hand){return nearestSolid(hand,0.92)}
    stays enterable) and the cave is a tube: inside, you are kept off
    the wall; the mouths stay open. prevPos tells which side of the
    cave wall you came from. Returns true if it pushed. ---- */
+var lastCollisionNormal={x:0,y:1,z:0};
 function resolveSolidCollision(pos,radius,vel,prevPos,cheap){
   var pushed=false;
   function pushOut(nx,ny,nz,depth){
     if(depth<=0)return;
     pos.x+=nx*depth;pos.y+=ny*depth;pos.z+=nz*depth;pushed=true;
+    lastCollisionNormal.x=nx;lastCollisionNormal.y=ny;
+    lastCollisionNormal.z=nz;
     if(vel){var vn=vel.x*nx+vel.y*ny+vel.z*nz;
       if(vn<0){vel.x-=vn*nx;vel.y-=vn*ny;vel.z-=vn*nz}}
   }
@@ -3716,6 +3757,37 @@ function resolveSolidCollision(pos,radius,vel,prevPos,cheap){
     var t=clamp(((pos.x-a.x)*abx+(pos.y-a.y)*aby+(pos.z-a.z)*abz)/len2,0,1);
     sphere(a.x+abx*t,a.y+aby*t,a.z+abz*t,r);
   }
+  /* ellipsoid (rock forms): rotate into instance frame, normalized
+     distance q; push along the ellipsoid gradient so fish/diver
+     slide around the actual displaced surface, not a sphere */
+  function ellipsoid(c){
+    var dx=pos.x-c.x,dy=pos.y-c.y,dz=pos.z-c.z;
+    var reach=Math.max(c.rx,c.rz)+radius;
+    if(dx*dx+dz*dz>reach*reach||Math.abs(dy)>c.ry+radius)return;
+    var cs=Math.cos(c.rot||0),sn=Math.sin(c.rot||0);
+    var lx=cs*dx-sn*dz,lz=sn*dx+cs*dz;
+    var qx=lx/c.rx,qy=dy/c.ry,qz=lz/c.rz;
+    var q=Math.sqrt(qx*qx+qy*qy+qz*qz);
+    var minQ=1+radius/Math.min(c.rx,c.ry,c.rz)*0.72;
+    if(q>=minQ)return;
+    if(q<0.0001){pushOut(0,1,0,c.ry+radius);return}
+    /* gradient normal in local frame, rotated back to world */
+    var glx=lx/(c.rx*c.rx),gly=dy/(c.ry*c.ry),glz=lz/(c.rz*c.rz);
+    var gl=Math.sqrt(glx*glx+gly*gly+glz*glz)||0.0001;
+    glx/=gl;gly/=gl;glz/=gl;
+    var nx=cs*glx+sn*glz,nz=-sn*glx+cs*glz;
+    /* depth along normal: scale local point out to q=minQ */
+    var sx=lx*minQ/q,sy=dy*minQ/q,sz=lz*minQ/q;
+    var wx=c.x+cs*sx+sn*sz,wz=c.z-sn*sx+cs*sz;
+    var ddx=wx-pos.x,ddy=(c.y+sy)-pos.y,ddz=wz-pos.z;
+    var depth=ddx*nx+ddy*gly+ddz*nz;
+    if(depth>0)pushOut(nx,gly,nz,depth);
+    else{pos.x=wx;pos.y=c.y+sy;pos.z=wz;pushed=true;
+      lastCollisionNormal.x=nx;lastCollisionNormal.y=gly;
+      lastCollisionNormal.z=nz;
+      if(vel){var vn2=vel.x*nx+vel.y*gly+vel.z*nz;
+        if(vn2<0){vel.x-=vn2*nx;vel.y-=vn2*gly;vel.z-=vn2*nz}}}
+  }
   for(var iter=0;iter<2;iter++){
     /* terrain heightfield (cave interior exempt: its floor is lower) */
     var inCave=propGroups.cave&&propGroups.cave.visible&&caveDist(pos)<2.6;
@@ -3729,10 +3801,11 @@ function resolveSolidCollision(pos,radius,vel,prevPos,cheap){
         if(c.label==="wreck hull"||c.label==="wreck bow")continue;
         if(Math.abs(c.x-pos.x)>4.5||Math.abs(c.z-pos.z)>4.5)continue;
         if(c.cyl)cylinder(c.x,c.z,c.r*0.98,c.y0,c.y1);
+        else if(c.ell)ellipsoid(c);
         else sphere(c.x,c.y,c.z,c.r*0.97);
       }
     }
-    if(!cheap)scatterRegistry.forEach(function(r){
+    if(!cheap&&!structureColliders.length)scatterRegistry.forEach(function(r){
       if(r.tag!=="coralhead"||!r.im.parent||!r.im.parent.visible)return;
       for(var i=0;i<Math.min(r.im.count,r.spots.length);i++){
         var sp=r.spots[i],sc=r.transforms[i].sc;
@@ -3806,6 +3879,33 @@ function resolveSolidCollision(pos,radius,vel,prevPos,cheap){
     }
   }
   return pushed;
+}
+/* Is a point inside solid rock/structure? (target/home sanitising +
+   QA invariant: no fish centre inside solid rock). Wreck hull is
+   enterable interior, cave tube is open — neither counts. */
+function pointInSolid(pt,margin){
+  margin=margin||0;
+  for(var ci=0;ci<structureColliders.length;ci++){
+    var c=structureColliders[ci];
+    if(c.label==="wreck hull"||c.label==="wreck bow")continue;
+    var dx=pt.x-c.x,dz=pt.z-c.z;
+    if(Math.abs(dx)>4.5||Math.abs(dz)>4.5)continue;
+    if(c.cyl){
+      if(pt.y>c.y0&&pt.y<c.y1&&dx*dx+dz*dz<(c.r+margin)*(c.r+margin))
+        return c;
+    }else if(c.ell){
+      var cs=Math.cos(c.rot||0),sn=Math.sin(c.rot||0);
+      var lx=cs*dx-sn*dz,lz=sn*dx+cs*dz,dy=pt.y-c.y;
+      var q=(lx/(c.rx+margin))*(lx/(c.rx+margin))+
+            (dy/(c.ry+margin))*(dy/(c.ry+margin))+
+            (lz/(c.rz+margin))*(lz/(c.rz+margin));
+      if(q<1)return c;
+    }else{
+      var dy2=pt.y-c.y;
+      if(dx*dx+dy2*dy2+dz*dz<(c.r+margin)*(c.r+margin))return c;
+    }
+  }
+  return null;
 }
 function releaseGrab(silent){
   if(grabState.anchored&&!silent)
@@ -6766,15 +6866,48 @@ function refreshColliders(){
       structureColliders.push({cyl:true,x:mx,z:-18,r:0.55,y0:-6,y1:1,sharp:0.4,label:"mangrove root"});
       structureColliders.push({cyl:true,x:mx,z:10,r:0.55,y0:-6,y1:1,sharp:0.4,label:"mangrove root"});
     }
-  /* instanced rocks / ledges / pinnacles */
+  /* Instanced rocks / ledges / pinnacles / coral heads as FORM-SHAPED
+     ellipsoids (owner 2027-01-02: fish disappeared into rocks). The
+     old collider was one sphere r=0.82*scale centred low — but the
+     displaced boulder surface reaches ~1.1-1.3*scale, a ledge is
+     2.2*scale long, and a pinnacle stands 2.6*scaleY tall, so most
+     of the visible rock had no collider at all; coral heads were
+     skipped entirely on the fish (cheap) path. Ellipsoid radii now
+     match each form's displaced extents (rotated by the instance
+     yaw); holes stay enterable because only the solid forms are
+     colliders — cave tube, wreck interior and under-ledge gaps are
+     open space between/inside these shapes, not inside them. */
   scatterRegistry.forEach(function(r){
-    if(r.tag!=="rock"||!r.im.parent||!r.im.parent.visible)return;
+    if((r.tag!=="rock"&&r.tag!=="coralhead")||
+       !r.im.parent||!r.im.parent.visible)return;
     for(var i=0;i<Math.min(r.im.count,r.spots.length);i++){
-      var sc=r.transforms[i].sc,rad=Math.max(sc[0],sc[2])*0.82;
-      if(rad<0.55)continue;
-      structureColliders.push({x:r.spots[i].x,
-        y:terrainH(r.spots[i].x,r.spots[i].z)+sc[1]*0.35,z:r.spots[i].z,
-        r:rad,sharp:0.65,label:"rock"});
+      var sc=r.transforms[i].sc,rot=r.transforms[i].rot[1];
+      var gx=r.spots[i].x,gz=r.spots[i].z,gy=terrainH(gx,gz);
+      var yOff=r.transforms[i].yOff||0;
+      function ell(cy,rx,ry,rz,label){
+        structureColliders.push({ell:true,x:gx,y:cy,z:gz,rx:rx,ry:ry,
+          rz:rz,rot:rot,r:(rx+rz)/2,sharp:0.65,label:label||"rock"});
+      }
+      if(r.tag==="coralhead"){
+        if(Math.max(sc[0],sc[2])<0.4)continue;
+        ell(gy+yOff+sc[1]*0.18,sc[0]*1.08,sc[1]*0.72,sc[2]*1.08,
+          "coral head");
+      }else if(r.form==="ledge"){
+        ell(gy+yOff,sc[0]*1.16,sc[1]*0.44,sc[2]*0.80,"rock ledge");
+      }else if(r.form==="slab"){
+        ell(gy+yOff,sc[0]*0.96,sc[1]*0.30,sc[2]*0.74,"rock slab");
+      }else if(r.form==="pinnacle"){
+        /* stacked, tapering: base bulge -> narrow top */
+        ell(gy+yOff-sc[1]*0.55,sc[0]*1.05,sc[1]*0.85,sc[2]*1.05,
+          "rock pinnacle");
+        ell(gy+yOff+sc[1]*0.45,sc[0]*0.78,sc[1]*0.80,sc[2]*0.78,
+          "rock pinnacle");
+        ell(gy+yOff+sc[1]*1.15,sc[0]*0.42,sc[1]*0.55,sc[2]*0.42,
+          "rock pinnacle");
+      }else{ /* boulder: displaced unit sphere, seated into seabed */
+        if(Math.max(sc[0],sc[2])<0.42)continue;
+        ell(gy+yOff+sc[1]*0.16,sc[0]*1.10,sc[1]*0.82,sc[2]*1.10);
+      }
     }
   });
 }
@@ -6795,7 +6928,27 @@ function losVisibility(from,to){
   for(var ci=0;ci<structureColliders.length;ci++){
     var c=structureColliders[ci];
     if(Math.abs(c.x-mx)>halfD||Math.abs(c.z-mz)>halfD)continue;
-    if(c.cyl){
+    if(c.ell){
+      /* segment vs ellipsoid: transform to unit-sphere space */
+      var cs2=Math.cos(c.rot||0),sn2=Math.sin(c.rot||0);
+      var ox=from.x-c.x,oy=from.y-c.y,oz=from.z-c.z;
+      var lox=(cs2*ox-sn2*oz)/(c.rx*0.96),loy=oy/(c.ry*0.96),
+          loz=(sn2*ox+cs2*oz)/(c.rz*0.96);
+      var ldx=(cs2*dx-sn2*dz)/(c.rx*0.96),ldy=dy/(c.ry*0.96),
+          ldz=(sn2*dx+cs2*dz)/(c.rz*0.96);
+      var qa=ldx*ldx+ldy*ldy+ldz*ldz;
+      var qb=2*(lox*ldx+loy*ldy+loz*ldz);
+      var qc=lox*lox+loy*loy+loz*loz-1;
+      var disc=qb*qb-4*qa*qc;
+      if(disc>0&&qa>0){
+        var sq=Math.sqrt(disc);
+        var tA=(-qb-sq)/(2*qa),tB=(-qb+sq)/(2*qa);
+        /* blocked only if the segment passes THROUGH (both endpoints
+           outside the solid: a fish hugging the rock still sees out) */
+        if(tA>0.03&&tA<0.97&&qc>0)return 0;
+        if(tB>0.03&&tB<0.97&&qc>0&&tA<0.03)return 0;
+      }
+    }else if(c.cyl){
       /* segment vs vertical cylinder (2D circle + y overlap) */
       var ex=c.x-from.x,ez=c.z-from.z;
       var t=(ex*dx+ez*dz)/(dist*dist);
@@ -6974,7 +7127,12 @@ aimLine.visible=false;aimLine.frustumCulled=false;aimLine.renderOrder=8;scene.ad
    16mm v0 30, drag 0.050+0.0009/line-m -> 27.1/24.4/21.9/19.5 m/s at
    2/4/6/8 m, drop 5 cm at 6 m, travel ~24 m on the line, effective
    6-7 m. Bluewater 140 (3-4 bands, 8mm shaft) v0 37 -> 27.0 at 6 m,
-   21.4 at 10 m. Pole spear v0 18, a 3-4 m tool. Gravity is net
+   21.4 at 10 m. Pole spear v0 18, a 3-4 m tool. Owner still felt it
+   sluggish in-headset (2027-01-02), so SETTINGS.shaftPower multiplies
+   muzzle speed, default 2x (reef 60 m/s muzzle, ~54/49/44/40 m/s at
+   2/4/6/8 m, 4 m in ~0.073 s vs ~0.146 s at 1x; bluewater 74 m/s,
+   pole 36 m/s). Drag law unchanged, so penetration/range grow with
+   power; 1x restores the published-data numbers above. Gravity is net
    steel-in-water, mostly cancelled by planing while fast, so the arc
    bends down as the shaft slows — it never just dies. */
 function shaftStep(pos,vel,dt,lineOut,lineLen,tipPos){
@@ -7010,7 +7168,7 @@ function updateAimGuide(){
   if(!show)return;
   var p=new THREE.Vector3(),d=new THREE.Vector3();
   gunWorld(p,d);
-  var vel=d.multiplyScalar(state.gear.speed);
+  var vel=d.multiplyScalar(shaftSpeed());
   var pos=aimGeo.attributes.position;
   var muzzle=p.clone(),step=0.042;
   for(var i=0;i<AIM_PTS;i++){
@@ -7055,9 +7213,9 @@ function fire(){
   if(state.inVR&&supportBlend<0.5){ /* one-handed: muzzle wander */
     d.x+=rand(-0.006,0.006)*(1-supportBlend);
     d.y+=rand(-0.006,0.006)*(1-supportBlend);d.normalize();}
-  shot.pos.copy(p);shot.vel.copy(d).multiplyScalar(state.gear.speed);
+  shot.pos.copy(p);shot.vel.copy(d).multiplyScalar(shaftSpeed());
   shot.dist=0;shot.flyT=0;shot.settleT=0;shot.lineLen=state.gear.line||24;
-  shot.state="flying";shot.fish=null;shot.tension=0;
+  shot.state="flying";shot.fish=null;shot.zone=null;shot.tension=0;
   shot.tangle=0;shot.cutRisk=0;shot.power=0;
   shaftFly.visible=true;resetRope(p,p);
   gunParts.shaft.visible=false;state.shots++;
@@ -7772,66 +7930,128 @@ renderer.xr.addEventListener("sessionend",function(){
 $("enterVR").addEventListener("click",enterVR);
 
 var snapCooldown=0,byHoldT=0,byHoldFired=false;
-var vrMenuRow=0;
+var vrMenuRow=0,vrMenuHover=null,menuHitRects=[];
+/* Pause menu (redesigned 2027-01-02, owner: "feels like a cheat/hack
+   menu"): grouped categories with every choice shown as a selectable
+   chip — point the laser at the exact option you want and pull the
+   trigger. X cycles rows, A cycles the focused row's value, B/Y tap
+   closes. Row names are stable (tests + muscle memory). */
 var VR_MENU_ROWS=["Call / grunt","Flasher","Sanding","Chum / burley",
-  "Spot","Gun","Clarity","Breath","Spookiness","Wildlife","Lead",
-  "Body weight","Wetsuit","Torch","Auto-reload","Gun opacity","Catch log",
-  "Resume","Exit dive"];
-function vrMenuChange(){
-  var row=VR_MENU_ROWS[vrMenuRow];
+  "Spot","Clarity","Breath","Spookiness","Wildlife",
+  "Gun","Shaft power","Auto-reload","Gun opacity","Torch",
+  "Lead","Body weight","Wetsuit","Catch log","Resume","Exit dive"];
+var VR_MENU_CATS=[
+  {title:"Attract fish",icon:"◉",rows:["Call / grunt","Flasher","Sanding","Chum / burley"]},
+  {title:"Dive",icon:"≈",rows:["Spot","Clarity","Breath","Spookiness","Wildlife"]},
+  {title:"Gun",icon:"➶",rows:["Gun","Shaft power","Auto-reload","Gun opacity","Torch"]},
+  {title:"Weighting",icon:"⚖",rows:["Lead","Body weight","Wetsuit"]},
+  {title:"Session",icon:"☰",rows:["Catch log"]}];
+var MENU_ROW_SUB={
+  "Call / grunt":"grunt · amberjack, grouper","Flasher":"flashing discs · pelagics",
+  "Sanding":"scrape bottom · hogfish","Chum / burley":"burley cloud · schools",
+  "Spot":"where you dive","Clarity":"water visibility","Breath":"calm-water hold",
+  "Spookiness":"how wary fish are","Wildlife":"sharks · dolphins · whales",
+  "Gun":"your speargun","Shaft power":"muzzle speed","Auto-reload":"bands reload themselves",
+  "Gun opacity":"see past the gun","Torch":"dive light",
+  "Lead":"belt weight","Body weight":"for buoyancy","Wetsuit":"neoprene thickness",
+  "Catch log":"this session"};
+function menuRowOptions(row){
+  function opt(label,value,selected){return{label:label,value:value,selected:!!selected}}
   var attract={ "Call / grunt":"call","Flasher":"flasher",
     "Sanding":"sanding","Chum / burley":"chum" }[row];
   if(attract){
-    closeVRMenu();executeAttraction(attract);return;
+    var active=attractionState.active===attract;
+    var lab=row==="Chum / burley"?
+      (active?"Active":attractionState.chumCharges+" charges"):
+      (active?"Active":"Use");
+    return[opt(lab,"use",active)];
   }
+  switch(row){
+    case "Spot":return[opt("‹",-1),opt(state.spot.name,0,true),opt("›",1)];
+    case "Clarity":return[[15,"Murky"],[35,"Green"],[62,"Clear"],[100,"Gin-clear"]]
+      .map(function(o){return opt(o[1],o[0],
+        Math.abs(state.clar-o[0])<=12)});
+    case "Breath":return[30,60,90,120,180].map(function(v){
+      return opt(v+" s",v,SETTINGS.breathSec===v)});
+    case "Spookiness":return[[0,"Calm"],[50,"Wary"],[75,"Spooky"],[100,"Wild"]]
+      .map(function(o){return opt(o[1],o[0],SETTINGS.spook===o[0])});
+    case "Wildlife":return[opt("Off (rare)",0,!SETTINGS.wildlife),
+      opt("On",1,SETTINGS.wildlife)];
+    case "Gun":return GEARS.map(function(g,i){
+      return opt(g.id==="pole"?"Pole":g.id==="reef110"?"Reef 110":"Blue 140",
+        i,g===state.gear)});
+    case "Shaft power":return[1,1.5,2].map(function(v){
+      return opt(v+"× · "+Math.round(state.gear.speed*v)+" m/s",v,
+        SETTINGS.shaftPower===v)});
+    case "Auto-reload":return[opt("Off",0,!SETTINGS.autoReload),
+      opt("On",1,SETTINGS.autoReload)];
+    case "Gun opacity":return[1,0.85,0.7,0.55].map(function(v){
+      return opt(Math.round(v*100)+"%",v,SETTINGS.gunOpacity===v)});
+    case "Torch":return[opt("Off",0,!torchOn),opt("On",1,torchOn)];
+    case "Lead":return[opt("−",-0.5),opt(state.leadKg.toFixed(1)+" kg",0,true),
+      opt("+",0.5)];
+    case "Body weight":return[opt("−",-2),opt(state.bodyKg+" kg",0,true),
+      opt("+",2)];
+    case "Wetsuit":return SUIT_MM.map(function(v){
+      return opt(v===0?"None":v+" mm",v,state.suitMm===v)});
+    case "Catch log":{
+      var kg=state.catch.reduce(function(a,c){return a+(c.kg||0)},0);
+      return[opt(state.catch.length+" fish · "+kg.toFixed(1)+" kg","show")];}
+  }
+  return[];
+}
+function vrMenuSet(row,value){
+  var attract={ "Call / grunt":"call","Flasher":"flasher",
+    "Sanding":"sanding","Chum / burley":"chum" }[row];
+  if(attract){closeVRMenu();executeAttraction(attract);return}
   if(row==="Spot"){
-    state.spot=SPOTS[(SPOTS.indexOf(state.spot)+1)%SPOTS.length];applySpot();
+    if(!value)return;
+    var n=SPOTS.length;
+    state.spot=SPOTS[(SPOTS.indexOf(state.spot)+value+n)%n];applySpot();
   }else if(row==="Gun"){
-    state.gear=GEARS[(GEARS.indexOf(state.gear)+1)%GEARS.length];
-    applyGearVisual();buildPills();updateHUD();
-    toast("Gun: "+state.gear.name,state.gear.sub);
+    state.gear=GEARS[value];applyGearVisual();buildPills();updateHUD();
+    toast("Gun: "+state.gear.name,state.gear.sub+" · shaft "+
+      Math.round(shaftSpeed())+" m/s");
+  }else if(row==="Shaft power"){
+    SETTINGS.shaftPower=value;
+    $("rShaft").value=SHAFT_STEPS.indexOf(value);
+    $("oShaft").textContent=shaftLabel();syncSettings();
+    toast("Shaft power "+value+"×",state.gear.name+" muzzle "+
+      Math.round(shaftSpeed())+" m/s");
   }else if(row==="Clarity"){
-    var steps=[15,35,62,85,100];
-    var ci=steps.findIndex(function(v){return v>state.clar+1});
-    state.clar=steps[ci<0?0:ci];
-    $("rClar").value=state.clar;
+    state.clar=value;$("rClar").value=state.clar;
     $("oClar").textContent=state.clar<30?"Murky":state.clar<55?"Green":
       state.clar<80?"Clear":"Gin-clear";
     scene.fog.density=baseFogD=state.spot.fogD*clarFactor()*0.62;
   }else if(row==="Breath"){
-    SETTINGS.breathSec=SETTINGS.breathSec>=180?30:SETTINGS.breathSec+15;
-    $("rBreath").value=SETTINGS.breathSec;
-    $("oBreath").textContent=SETTINGS.breathSec+" s";syncSettings();
+    SETTINGS.breathSec=value;$("rBreath").value=value;
+    $("oBreath").textContent=value+" s";syncSettings();
   }else if(row==="Spookiness"){
-    SETTINGS.spook=SETTINGS.spook>=100?0:SETTINGS.spook+25;
-    $("rSpook").value=SETTINGS.spook;syncSettings();
+    SETTINGS.spook=value;$("rSpook").value=value;syncSettings();
   }else if(row==="Wildlife"){
-    SETTINGS.wildlife=!SETTINGS.wildlife;
-    $("rWild").value=SETTINGS.wildlife?1:0;
-    $("oWild").textContent=SETTINGS.wildlife?"On":"Off";
-    syncSettings();applySpot();
+    SETTINGS.wildlife=!!value;$("rWild").value=value?1:0;
+    $("oWild").textContent=value?"On":"Off";syncSettings();applySpot();
   }else if(row==="Lead"){
-    state.leadKg=state.leadKg>=14?0:state.leadKg+0.5;syncWeightSliders();
+    if(!value)return;
+    state.leadKg=clamp(Math.round((state.leadKg+value)*2)/2,0,14);
+    syncWeightSliders();
   }else if(row==="Body weight"){
-    state.bodyKg=state.bodyKg>=110?50:state.bodyKg+2;syncWeightSliders();
+    if(!value)return;
+    state.bodyKg=clamp(state.bodyKg+value,50,110);syncWeightSliders();
   }else if(row==="Wetsuit"){
-    var si=SUIT_MM.indexOf(state.suitMm);
-    state.suitMm=SUIT_MM[(si+1)%SUIT_MM.length];syncWeightSliders();
-  }else if(row==="Torch"){toggleTorch();
+    state.suitMm=value;syncWeightSliders();
+  }else if(row==="Torch"){
+    if(!!value!==torchOn)toggleTorch();
   }else if(row==="Auto-reload"){
-    SETTINGS.autoReload=!SETTINGS.autoReload;
-    $("rAuto").value=SETTINGS.autoReload?1:0;
-    $("oAuto").textContent=SETTINGS.autoReload?"On":"Off";syncSettings();
+    SETTINGS.autoReload=!!value;$("rAuto").value=value?1:0;
+    $("oAuto").textContent=value?"On":"Off";syncSettings();
   }else if(row==="Gun opacity"){
-    var ops=[1,0.85,0.7,0.55];
-    var oi=ops.indexOf(SETTINGS.gunOpacity);
-    SETTINGS.gunOpacity=ops[(oi+1)%ops.length];
-    applyGunOpacity();
+    SETTINGS.gunOpacity=value;applyGunOpacity();
   }else if(row==="Catch log"){
-    var kg=state.catch.reduce(function(a,c){return a+(c.kg||0)},0);
+    var kg2=state.catch.reduce(function(a,c){return a+(c.kg||0)},0);
     var last=state.catch.slice(-4).map(function(c){
       return c.name+" "+c.cm+"cm"}).join(" · ");
-    toast("Catch log — "+state.catch.length+" fish · "+kg.toFixed(1)+" kg",
+    toast("Catch log — "+state.catch.length+" fish · "+kg2.toFixed(1)+" kg",
       last||"Nothing landed yet this session.");
   }else if(row==="Resume"){closeVRMenu();return;
   }else if(row==="Exit dive"){
@@ -7842,21 +8062,36 @@ function vrMenuChange(){
   }
   tone(660,880,0.08,"triangle",0.08);drawVRMenu();
 }
-/* Bulletproof menu access (owner could not open it pressing every
-   button): menu button, hold Y, hold B, both-grips double-squeeze,
-   or look at the wrist watch + tap left trigger. Works in EVERY
-   state — controls panel up, fish on, stuck. X next row, A select,
-   B/Y close. */
-var menuTrig={prev:{},holdY:0,holdB:0,fired:{},bothDownAt:-9,bothCount:0,byPress:{},
-  bothWas:false};
+/* A-button fallback: cycle to the next choice in the focused row */
+function vrMenuChange(){
+  var row=VR_MENU_ROWS[vrMenuRow];
+  if(row==="Resume"||row==="Exit dive"||row==="Catch log"||
+     MENU_ROW_SUB[row]&&menuRowOptions(row).length===1){
+    vrMenuSet(row,menuRowOptions(row).length?
+      menuRowOptions(row)[0].value:undefined);return;
+  }
+  if(row==="Spot"||row==="Lead"||row==="Body weight"){
+    vrMenuSet(row,row==="Spot"?1:row==="Lead"?0.5:2);return;
+  }
+  var opts=menuRowOptions(row);
+  var cur=opts.findIndex(function(o){return o.selected});
+  vrMenuSet(row,opts[(cur+1)%opts.length].value);
+}
+/* Menu access (owner 2027-01-02): the menu (≡) button is the way
+   in; hold Y / hold B (~0.9 s, deliberate) is the only fallback.
+   REMOVED as accidental triggers: both-grips double-squeeze (the
+   right grip is held for the gun, so double-squeezing the LEFT grip
+   fired it) and watch-gaze + left-trigger tap (left trigger loads
+   bands / grabs fish — looking at the watch while doing so opened
+   the menu). Grips and triggers now never open the menu. Works in
+   EVERY state. X next row, A select, B/Y tap close. */
+var menuTrig={prev:{},holdY:0,holdB:0,fired:{},byPress:{}};
 function openVRMenu(){
-  menuTrig.bothDownAt=-9;menuTrig.bothCount=0;
   controlsVisible=false;vrPaused=true;vrMenuOpen=true;drawVRMenu();
-  toast("Paused — menu","Point a hand at a row and pull the trigger. Resume and Exit dive are at the bottom.");
+  toast("Paused — menu","Point at an option chip and pull the trigger. Resume and Exit dive are bottom-right.");
   pulseController(0.5,50);
 }
 function closeVRMenu(){
-  menuTrig.bothDownAt=-9;menuTrig.bothCount=0;
   vrMenuOpen=false;vrPaused=false;
   toast("Resumed","");
 }
@@ -7873,34 +8108,17 @@ function pollMenuTriggers(dt,session){
   }
   var fire=false;
   if(edge("left",6)||edge("right",6))fire=true; /* menu button */
-  /* hold Y or hold B 0.6 s (re-arm only after release) */
+  /* hold Y or hold B 0.9 s (re-arm only after release; long enough
+     that a reload tap/hold never trips it by accident) */
   [["left","holdY"],["right","holdB"]].forEach(function(pair){
     var side=pair[0],key=pair[1];
     if(btns[side][5]){
       menuTrig[key]+=dt;
-      if(menuTrig[key]>0.5&&!menuTrig.fired[key]){
+      if(menuTrig[key]>0.9&&!menuTrig.fired[key]){
         menuTrig.fired[key]=true;fire=true;
       }
     }else{menuTrig[key]=0;menuTrig.fired[key]=false}
   });
-  /* both grips double-squeeze */
-  var both=!!(btns.left[1]&&btns.right[1]);
-  if(both&&!menuTrig.bothWas){
-    if(elapsed-menuTrig.bothDownAt<1.6){
-      menuTrig.bothCount++;
-      if(menuTrig.bothCount>=1){fire=true;menuTrig.bothCount=0;
-        menuTrig.bothDownAt=-9}
-    }else menuTrig.bothDownAt=elapsed;
-  }
-  menuTrig.bothWas=both;
-  /* look at the wrist watch + tap left trigger */
-  if(edge("left",0)&&typeof wrist!=="undefined"){
-    var head=new THREE.Vector3();headWorldPos(head);
-    var fwd=new THREE.Vector3();headForward(fwd);
-    var wp=wrist.getWorldPosition(new THREE.Vector3());
-    var toW=wp.clone().sub(head);
-    if(toW.length()<1.0&&toW.normalize().dot(fwd)>0.90)fire=true;
-  }
   if(fire){
     if(vrMenuOpen)closeVRMenu();else openVRMenu();
     return true;
@@ -7941,7 +8159,7 @@ function pollVR(dt){
          B/Y: short tap closes on release; holding B/Y toggles via
          pollMenuTriggers — closing on the press edge made hold-B
          close-then-reopen (menu input felt broken/laggy). */
-      if(src.handedness==="left"&&edge(4)){vrMenuRow=(vrMenuRow+1)%VR_MENU_ROWS.length;drawVRMenu()}
+      if(src.handedness==="left"&&edge(4)){vrMenuRow=(vrMenuRow+1)%VR_MENU_ROWS.length;vrMenuHover=null;drawVRMenu()}
       if(src.handedness==="right"&&edge(4))vrMenuChange();
       if(edge(5))menuTrig.byPress[src.handedness]=elapsed;
       if(!pressed(5)&&menuTrig.byPress[src.handedness]){
@@ -8148,6 +8366,12 @@ $("rBlack").addEventListener("input",function(e){
 $("rAuto").addEventListener("input",function(e){
   SETTINGS.autoReload=+e.target.value>0;
   $("oAuto").textContent=SETTINGS.autoReload?"On":"Off";syncSettings()});
+var SHAFT_STEPS=[1,1.5,2];
+function shaftLabel(){return SETTINGS.shaftPower===1?"1× — realistic":
+  SETTINGS.shaftPower===1.5?"1.5× — strong":"2× — max"}
+$("rShaft").addEventListener("input",function(e){
+  SETTINGS.shaftPower=SHAFT_STEPS[+e.target.value];
+  $("oShaft").textContent=shaftLabel();syncSettings()});
 $("rQual").addEventListener("input",function(e){
   state.quality=+e.target.value;$("oQual").textContent=state.quality?"Best":"Balanced";
   applyQuality()});
@@ -8253,7 +8477,7 @@ function startPlay(vr){
   if(state.phase==="surface"&&state.breath<0.4)state.breath=0.55;
   if(vr){controlsVisible=true;
     setTimeout(function(){if(state.inVR)toast("Menu, any time",
-      "Hold Y or B, double-squeeze both grips, or look at your watch and tap the left trigger. X next row, A select, B/Y close.")},2500);
+      "Menu ≡ button (or hold Y / B) opens settings. Point at an option and pull the trigger; X next row, A change, B/Y tap closes.")},2500);
   }
   hint("breathe",state.spot.name+" — breathe up first",
     vr?"Hold either grip to breathe up, stop in the green zone, then look down + pull the LEFT stick down to duck-dive. You float shallow, go neutral ~"+(state.neutralDepth>=99?"30+":state.neutralDepth.toFixed(0))+" m, then freefall. Grip solid rock to hold/pull/push; open palm on solid structure pushes you off. Sand holds nothing.":
@@ -8356,9 +8580,10 @@ $("dlReadme").addEventListener("click",function(){
 });
 
 /* in-VR surface menu panel */
-var vrMenuCanvas=document.createElement("canvas");vrMenuCanvas.width=640;vrMenuCanvas.height=820;
+var vrMenuCanvas=document.createElement("canvas");vrMenuCanvas.width=1280;vrMenuCanvas.height=940;
 var vrMenuTex=new THREE.CanvasTexture(vrMenuCanvas);vrMenuTex.colorSpace=THREE.SRGBColorSpace;
-var vrMenu=new THREE.Mesh(new THREE.PlaneGeometry(1.02,1.31),
+vrMenuTex.anisotropy=8;
+var vrMenu=new THREE.Mesh(new THREE.PlaneGeometry(1.46,1.07),
   new THREE.MeshBasicMaterial({map:vrMenuTex,transparent:true,
     opacity:0.97,depthTest:false,fog:false}));
 vrMenu.visible=false;vrMenu.renderOrder=90;scene.add(vrMenu);
@@ -8411,21 +8636,30 @@ function updateMenuPointers(){
       ray.dot.visible=true;ray.dot.position.copy(hit.point);
       posAttr.setXYZ(1,hit.point.x,hit.point.y,hit.point.z);
       posAttr.needsUpdate=true;
-      /* canvas layout: row i baseline y=172+i*33 (820 tall) */
-      var py=(1-hit.uv.y)*820;
-      var row=Math.floor((py-146)/33);
-      /* hover only claims the row when the ray actually MOVES to a
-         new row — a resting controller must not fight X-button
-         navigation by resetting the row every frame */
-      var moved=!ray.lastDir||ray.lastDir.angleTo(dir)>0.012;
-      if(row>=0&&row<VR_MENU_ROWS.length&&row!==vrMenuRow&&
-          (moved||ray.lastRow!==row)&&moved){
-        vrMenuRow=row;drawVRMenu();pulseController(0.18,18);
+      /* canvas-space hit test against the drawn cards/chips */
+      var px=hit.uv.x*1280,py=(1-hit.uv.y)*940;
+      var rect=null;
+      for(var hi=menuHitRects.length-1;hi>=0;hi--){
+        var hr=menuHitRects[hi];
+        if(px>=hr.x&&px<=hr.x+hr.w&&py>=hr.y&&py<=hr.y+hr.h){
+          rect=hr;break}
       }
-      ray.lastRow=row;ray.lastDir=dir.clone();
-      if(trig[side]&&!ray.prevTrigger&&
-          row>=0&&row<VR_MENU_ROWS.length){
-        vrMenuRow=row;vrMenuChange();
+      if(rect){
+        var rowIdx=VR_MENU_ROWS.indexOf(rect.row);
+        var hoverKey=rect.row+"|"+rect.value;
+        /* hover claims only when the ray actually MOVES: a resting
+           controller must not fight X-button navigation by resetting
+           the row every frame (exit-dive test stuck on Wetsuit) */
+        var moved=!ray.lastDir||ray.lastDir.angleTo(dir)>0.012;
+        if(moved&&(rowIdx!==vrMenuRow||hoverKey!==vrMenuHover)){
+          vrMenuRow=rowIdx;vrMenuHover=hoverKey;
+          drawVRMenu();pulseController(0.15,14);
+        }
+        ray.lastRow=rowIdx;ray.lastDir=dir.clone();
+        if(trig[side]&&!ray.prevTrigger){
+          if(rect.card)vrMenuChange();
+          else vrMenuSet(rect.row,rect.value);
+        }
       }
     }else ray.dot.visible=false;
     ray.prevTrigger=trig[side];
@@ -8433,44 +8667,117 @@ function updateMenuPointers(){
 }
 function drawVRMenu(){
   var g=vrMenuCanvas.getContext("2d");
-  g.fillStyle="rgba(3,26,36,0.95)";g.fillRect(0,0,640,820);
-  g.strokeStyle="#5eead4";g.lineWidth=5;g.strokeRect(5,5,630,810);
-  g.fillStyle="#fda4af";g.font="900 34px system-ui";
-  g.fillText("❚❚ PAUSED — breath frozen",28,48);
-  g.fillStyle="#fff";g.font="800 30px system-ui";
-  g.fillText(state.spot.name+" · "+state.gear.name,28,92);
+  var W=1280,H=940;
+  menuHitRects=[];
+  /* panel: deep-water gradient, rounded, soft rim */
+  g.clearRect(0,0,W,H);
+  var grad=g.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,"rgba(6,44,60,0.97)");
+  grad.addColorStop(0.55,"rgba(4,32,46,0.97)");
+  grad.addColorStop(1,"rgba(3,22,34,0.97)");
+  g.beginPath();g.roundRect(6,6,W-12,H-12,30);
+  g.fillStyle=grad;g.fill();
+  g.strokeStyle="rgba(94,234,212,0.75)";g.lineWidth=3;g.stroke();
+  /* header */
+  g.fillStyle="#5eead4";
+  g.beginPath();g.roundRect(38,34,54,54,14);g.fill();
+  g.fillStyle="#04303e";g.font="900 30px system-ui";g.textAlign="center";
+  g.fillText("❚❚",65,72);g.textAlign="left";
+  g.fillStyle="#ffffff";g.font="900 42px system-ui";
+  g.fillText("Paused",112,66);
+  g.fillStyle="#9fd4de";g.font="600 25px system-ui";
+  g.fillText(state.spot.name+"  ·  "+state.gear.name+"  ·  shaft "+
+    Math.round(shaftSpeed())+" m/s",112,100,620);
   var neutral=neutralDepthFor(state.bodyKg,state.leadKg,state.suitMm,0.85);
-  g.font="700 24px system-ui";g.fillStyle="#cfeef4";
-  g.fillText("Body "+state.bodyKg+" kg + lead "+state.leadKg.toFixed(1)+
-    " kg · "+state.suitMm+" mm · neutral ≈ "+
-    (neutral>=99?">30":neutral.toFixed(1))+" m",28,128);
   var kg=state.catch.reduce(function(a,c){return a+(c.kg||0)},0);
-  var rowVals={
-    "Call / grunt":attractionState.active==="call"?"active":"amberjack",
-    "Flasher":attractionState.active==="flasher"?"active":"pelagics",
-    "Sanding":attractionState.active==="sanding"?"active":"hogfish",
-    "Chum / burley":attractionState.chumCharges+" charges",
-    "Spot":state.spot.name,"Gun":state.gear.name,
-    "Clarity":state.clar+"%","Breath":SETTINGS.breathSec+" s",
-    "Spookiness":SETTINGS.spook,
-    "Wildlife":SETTINGS.wildlife?"on":"off (rare)",
-    "Lead":state.leadKg.toFixed(1)+" kg","Body weight":state.bodyKg+" kg",
-    "Wetsuit":state.suitMm+" mm","Torch":torchOn?"on":"off",
-    "Auto-reload":SETTINGS.autoReload?"on":"off",
-    "Gun opacity":Math.round(SETTINGS.gunOpacity*100)+"%",
-    "Catch log":state.catch.length+" fish · "+kg.toFixed(1)+" kg",
-    "Resume":"","Exit dive":""};
-  g.font="700 25px system-ui";
-  VR_MENU_ROWS.forEach(function(r,i){
-    var y=172+i*33;
-    if(i===vrMenuRow){g.fillStyle="rgba(94,234,212,0.16)";
-      g.fillRect(16,y-26,608,32)}
-    g.fillStyle=i===vrMenuRow?"#5eead4":"#a8c8d2";
-    g.fillText((i===vrMenuRow?"▶ ":"   ")+r+
-      (rowVals[r]?": "+rowVals[r]:""),28,y);
-  });
-  g.font="600 23px system-ui";g.fillStyle="#8fd4e2";
-  g.fillText("Point + trigger to select · X/A/B-Y also work",28,796);
+  g.textAlign="right";g.fillStyle="#cfeef4";g.font="700 26px system-ui";
+  g.fillText(state.catch.length+" fish · "+kg.toFixed(1)+" kg",W-42,58);
+  g.fillStyle="#8fd4e2";g.font="600 23px system-ui";
+  g.fillText(state.bodyKg+" kg + "+state.leadKg.toFixed(1)+" kg lead · "+
+    state.suitMm+" mm · neutral ≈ "+
+    (neutral>=99?">30":neutral.toFixed(1))+" m",W-42,94);
+  g.textAlign="left";
+  g.strokeStyle="rgba(140,220,235,0.25)";g.lineWidth=2;
+  g.beginPath();g.moveTo(38,122);g.lineTo(W-38,122);g.stroke();
+
+  function chip(x,y,w,h,label,selected,hovered){
+    g.beginPath();g.roundRect(x,y,w,h,h/2);
+    if(selected){g.fillStyle="#5eead4";g.fill()}
+    else{g.fillStyle=hovered?"rgba(94,234,212,0.30)":
+      "rgba(16,70,88,0.85)";g.fill();
+      g.strokeStyle=hovered?"#5eead4":"rgba(140,220,235,0.45)";
+      g.lineWidth=hovered?3:2;g.stroke()}
+    g.fillStyle=selected?"#04303e":"#eaf6f8";
+    g.font="800 24px system-ui";g.textAlign="center";
+    g.fillText(label,x+w/2,y+h/2+9,Math.max(20,w-14));
+    g.textAlign="left";
+  }
+  function drawRow(row,x,y,w){
+    var h=56,focused=VR_MENU_ROWS[vrMenuRow]===row;
+    g.beginPath();g.roundRect(x,y,w,h,16);
+    g.fillStyle=focused?"rgba(20,92,110,0.92)":"rgba(9,48,64,0.72)";
+    g.fill();
+    if(focused){g.strokeStyle="#5eead4";g.lineWidth=3;g.stroke()}
+    g.fillStyle="#ffffff";g.font="800 27px system-ui";
+    g.fillText(row,x+20,y+27,215);
+    g.fillStyle="#8fd4e2";g.font="600 19px system-ui";
+    g.fillText(MENU_ROW_SUB[row]||"",x+20,y+49,215);
+    /* option chips, right-aligned in the card */
+    var opts=menuRowOptions(row);
+    var gap=8,chipH=40,avail=w-252;
+    g.font="800 24px system-ui";
+    var widths=opts.map(function(o){
+      return Math.max(52,g.measureText(o.label).width+34)});
+    var total=widths.reduce(function(a,b){return a+b},0)+gap*(opts.length-1);
+    if(total>avail){
+      var scale=avail/total;
+      widths=widths.map(function(v){return v*scale});total=avail;
+    }
+    var cx=x+w-16-total;
+    opts.forEach(function(o,i){
+      var hovered=vrMenuHover===row+"|"+o.value;
+      chip(cx,y+(h-chipH)/2,widths[i],chipH,o.label,o.selected,hovered);
+      menuHitRects.push({x:cx,y:y,w:widths[i],h:h,row:row,value:o.value});
+      cx+=widths[i]+gap;
+    });
+    /* whole-card fallback hit (cycles via A semantics on trigger
+       only when no chip was hit — chips are pushed after, tested
+       first by reverse scan) */
+    menuHitRects.unshift({x:x,y:y,w:w,h:h,row:row,
+      value:"__cycle",card:true});
+    return h;
+  }
+  function drawCat(cat,x,y,w){
+    g.fillStyle="#38d6e8";g.font="900 25px system-ui";
+    g.fillText(cat.icon+"  "+cat.title.toUpperCase(),x+4,y+24);
+    y+=32;
+    cat.rows.forEach(function(row){
+      y+=drawRow(row,x,y,w)+7;
+    });
+    return y;
+  }
+  var colW=592,yL=136,yR=136;
+  yL=drawCat(VR_MENU_CATS[0],38,yL,colW);
+  yL=drawCat(VR_MENU_CATS[1],38,yL+8,colW);
+  yR=drawCat(VR_MENU_CATS[2],650,yR,colW);
+  yR=drawCat(VR_MENU_CATS[3],650,yR+8,colW);
+  yR=drawCat(VR_MENU_CATS[4],650,yR+8,colW);
+  /* Resume / Exit: big session buttons */
+  [["Resume","#5eead4","#04303e"],["Exit dive","rgba(120,40,52,0.9)","#ffe4e6"]]
+    .forEach(function(b,i){
+      var bw=(colW-12)/2,bx=650+i*(bw+12),by=yR+2,bh=66;
+      var focused=VR_MENU_ROWS[vrMenuRow]===b[0];
+      var hovered=vrMenuHover===b[0]+"|undefined";
+      g.beginPath();g.roundRect(bx,by,bw,bh,18);
+      g.fillStyle=b[1];g.fill();
+      if(focused||hovered){g.strokeStyle="#ffffff";g.lineWidth=4;g.stroke()}
+      g.fillStyle=b[2];g.font="900 30px system-ui";g.textAlign="center";
+      g.fillText(b[0]==="Resume"?"▶  Resume":"Exit dive",bx+bw/2,by+bh/2+11);
+      g.textAlign="left";
+      menuHitRects.push({x:bx,y:by,w:bw,h:bh,row:b[0],value:undefined});
+    });
+  g.fillStyle="#7fb6c4";g.font="600 22px system-ui";
+  g.fillText("Point at an option + pull trigger  ·  X next row  ·  A change  ·  B/Y tap closes  ·  breath frozen",38,H-30);
   vrMenuTex.needsUpdate=true;
 }
 /* in-headset controls panel: shown on entering VR, B/Y or a trigger
@@ -8712,17 +9019,42 @@ function updateFish(dt){
     f.sense=sense;
     var approach=clamp(1-distP/Math.max(2,spookM*1.9),0,1);
     var eyeContact=losVis>0.5?(aimDot>0.94?0.85:aimDot>0.7?0.35:0):0;
+    /* Surface presence (owner 2027-01-02): a floating diver is a big
+       dark silhouette in the Snell window + shadow + splash/fin wash
+       — fish spook from it too, not only from a submerged diver.
+       Silhouette strength falls with fish depth (a fish 15 m down
+       barely reads the surface shape; one at 3 m sees it loom) and
+       with horizontal offset from directly overhead; finning/splash
+       (exertion, closing) carries further. LOS occlusion still
+       applies via sense: rock between fish and the floating body
+       blocks the silhouette. */
+    var atSurface=state.phase==="surface";
+    var horizD=Math.hypot(p.x-tmpV3.x,p.z-tmpV3.z);
+    var fishDepth=Math.max(0,-p.y);
+    var silhouette=atSurface?
+      clamp(1.15-fishDepth*0.055,0.25,1)*
+      clamp(1-horizD/Math.max(4,spookM*1.5),0,1):0;
     var threat=approach*(0.55+player.exertion*0.75+
       clamp(closing,0,2.2)*0.38+eyeContact)
-      *(state.phase==="surface"?0.4:1)*(1-0.38*kelpCover)*sense;
+      *(atSurface?0.45+0.75*silhouette:1)*(1-0.38*kelpCover)*sense;
     var waryF=clamp((f.sp.wary||0.6)/0.75,0.25,1.35)*
       (f.spookMem>0?1.65:1); /* remembered gunshot/blood: much warier */
-    if(state.phase!=="surface"&&distP<spookM*1.25&&sense>0.12){
-      var prox=clamp(1-distP/(spookM*1.25),0,1);
+    /* flee gate: submerged uses 3D distance to the diver; floating
+       uses horizontal distance to the silhouette overhead, scaled by
+       how strongly the fish can read it (depth) + splash. A still
+       floating diver still looms, so stillness calms less than
+       aspetto underwater. */
+    var spookRange=atSurface?spookM*(0.55+0.75*silhouette):spookM*1.25;
+    var spookDist=atSurface?horizD:distP;
+    if(spookDist<spookRange&&sense>0.12&&(!atSurface||silhouette>0.08)){
+      var prox=clamp(1-spookDist/spookRange,0,1);
       var fleeNow=(0.30+prox*1.5+threat*0.9)*waryF*(0.15+0.85*sense);
+      if(atSurface)
+        fleeNow*=0.55+0.65*silhouette+
+          clamp(player.exertion,0,1)*0.35; /* splash/fin wash */
       if(player.exertion<0.12&&closing<0.15&&aimDot<0.7&&!(f.spookMem>0))
-        fleeNow*=0.45; /* aspetto stillness: they settle and inspect —
-                          unless they remember a gunshot */
+        fleeNow*=atSurface?0.7:0.45; /* stillness calms; a floating
+          silhouette still registers — unless they remember a shot */
       raiseFlee(f,clamp(fleeNow,0,2.0),dt);
     }
     /* buddy diver: a second silhouette spooks fish near him —
@@ -8827,6 +9159,12 @@ function updateFish(dt){
     if(f.retarget<=0){
       f.retarget=rand(2.5,6);
       var a=rand(0,6.28),r=(f.sp.schooling>0.7)?rand(6,26):rand(5,38);
+      /* near the world edge, aim the next leg back into the reef —
+         random targets past the boundary pinned fish there turning
+         in place (owner 2027-01-02) */
+      if(Math.hypot(p.x,p.z+4)>46){
+        a=Math.atan2(-4-p.z,-p.x)+rand(-0.7,0.7);r=rand(14,30);
+      }
       var band=f.depthBand||[5,18];
       f.target.set(Math.cos(a)*r,-rand(band[0],band[1]),Math.sin(a)*r-4);
       /* bottom-huggers work the structure; pelagics stay midwater */
@@ -8963,6 +9301,23 @@ function updateFish(dt){
           .add(tmpV2.set(rand(-2,2),rand(-0.6,0.6),rand(-2,2)));
       }
     }
+    /* never steer INTO solid rock: a target inside a collider (home
+       in a boulder, random point in a ledge) made fish press against
+       the surface and vanish into it. Lift the target clear above
+       the solid (hole-up fish still hold beside/under structure —
+       the open gap, not the rock itself). */
+    if(f.retarget>2.2||f.targetDirty){
+      var solidT=pointInSolid(f.target,0.25);
+      if(solidT){
+        f.target.y=(solidT.ell?solidT.y+solidT.ry:
+          solidT.cyl?solidT.y1:solidT.y+solidT.r)+0.7;
+        if(pointInSolid(f.target,0.25)){
+          f.target.x+=rand(-2,2);f.target.z+=rand(-2,2);
+          f.target.y=Math.max(f.target.y,terrainH(f.target.x,f.target.z)+1.2);
+        }
+      }
+      f.targetDirty=false;
+    }
     if(f.kind){
       /* circuit = home-range target generation only; steering, flee,
          spook, turn and inertia below are the shared fish system.
@@ -9043,6 +9398,13 @@ function updateFish(dt){
         desired.y+=clamp((tmpV3.y-p.y)*0.12,-0.25,0.25);
         desired.normalize();
       }
+    }
+    /* soft world edge: steer back toward the reef well before the
+       hard boundary so fish arc home instead of pinning on it */
+    var edgeR=Math.hypot(p.x,p.z+4);
+    if(edgeR>50){
+      var inward=tmpV2.set(-p.x,0,-4-p.z).normalize();
+      desired.lerp(inward,clamp((edgeR-50)/14,0,0.85)).normalize();
     }
     if(f.flee>0.05){
       var away=tmpV2.copy(p).sub(tmpV3).normalize();
@@ -9127,22 +9489,88 @@ function updateFish(dt){
       1.5+(f.sp.burst||0.5)*2.4;
     var newSpd=curSpd+clamp(speed-curSpd,-accelMax*dt,accelMax*dt);
     f.vel.copy(desired).multiplyScalar(Math.max(newSpd,0.001));
-    var prevP=tmpV2.copy(p);
-    p.addScaledVector(f.vel,dt);
-    /* fish NEVER swim through rock/structure (owner playtest):
-       same solid resolver as the diver, body-radius scaled, inward
-       velocity killed so they slide along the surface */
-    if(resolveSolidCollision(p,clamp((f.len||0.6)*0.30,0.10,0.55),
-        f.vel,prevP,true))
-      f.retarget=Math.min(f.retarget,0.35); /* pick a way around */
-    p.addScaledVector(currentState.vec,dt*((f.sp.bottom||0)<0.25?0.16:0.045));
-    var floorY=terrainH(p.x,p.z)+(f.sp.flat?0.16:0.55);
-    if(p.y<floorY)p.y=floorY;
-    var ceilY=f.kind==="dolphin"?0.35:
-      f.kelpLayer==="canopy"?-0.55:-1.2; /* bait up in the mat */
-    if(p.y>ceilY)p.y=ceilY;
-    var rr=Math.hypot(p.x,p.z+4);
-    if(rr>68){p.x*=68/rr;p.z=(p.z+4)*68/rr-4;f.retarget=0}
+    /* Move + collide, substepped so a fleeing fish at low frame
+       rate cannot tunnel through a thin ledge/slab. Current, floor,
+       ceiling and bounds are applied BEFORE the final resolve, so
+       nothing afterwards can shove the centre back inside rock.
+       On contact the tangential speed is PRESERVED (slide around
+       the surface) — killing the whole inward velocity each frame
+       parked fish against rocks, turning in place. */
+    var bodyR=clamp((f.len||0.6)*0.36,0.12,0.60);
+    var steps=f.vel.length()*dt>0.14?3:1;
+    var hitSolid=false;
+    for(var mstep=0;mstep<steps;mstep++){
+      var prevP=tmpV2.copy(p);
+      p.addScaledVector(f.vel,dt/steps);
+      p.addScaledVector(currentState.vec,
+        dt/steps*((f.sp.bottom||0)<0.25?0.16:0.045));
+      var floorY=terrainH(p.x,p.z)+(f.sp.flat?0.16:0.55);
+      if(p.y<floorY)p.y=floorY;
+      var ceilY=f.kind==="dolphin"?0.35:
+        f.kelpLayer==="canopy"?-0.55:-1.2; /* bait up in the mat */
+      if(p.y>ceilY)p.y=ceilY;
+      var rr=Math.hypot(p.x,p.z+4);
+      if(rr>68){p.x*=68/rr;p.z=(p.z+4)*68/rr-4;
+        /* kill only the outward radial velocity; keep swimming
+           tangentially along the boundary, target back inside.
+           (Old code set retarget=0 here EVERY frame, re-rolling a
+           random target per frame — fish at the horizon turned in
+           place forever. Owner 2027-01-02.) */
+        var rvx=p.x/68,rvz=(p.z+4)/68;
+        var vr=f.vel.x*rvx+f.vel.z*rvz;
+        if(vr>0){f.vel.x-=vr*rvx;f.vel.z-=vr*rvz}
+        if(!f.edgeTarget||elapsed-f.edgeTarget>4){
+          f.edgeTarget=elapsed;
+          f.target.set(p.x*0.45,-rand(4,14),(p.z+4)*0.45-4);
+          f.retarget=Math.max(f.retarget,3);
+        }
+      }
+      if(resolveSolidCollision(p,bodyR,f.vel,prevP,true)){
+        hitSolid=true;
+        /* slide: restore tangential speed along the surface */
+        var spNow=f.vel.length();
+        var want=Math.max(newSpd*0.78,styleFloor*0.7);
+        if(spNow>0.08&&spNow<want)
+          f.vel.multiplyScalar(want/spNow);
+        else if(spNow<=0.08){
+          /* head-on: pick a tangent around the rock and go */
+          var nn=lastCollisionNormal;
+          var tx=-nn.z,tz=nn.x;
+          var tl=Math.hypot(tx,tz);
+          if(tl<0.2){tx=1;tz=0;tl=1}
+          var sgn=(desired.x*tx+desired.z*tz)>=0?1:-1;
+          f.vel.set(tx/tl*sgn*want,Math.max(0.12,nn.y*0.3),
+            tz/tl*sgn*want);
+        }
+      }
+    }
+    if(hitSolid&&f.retarget>0.8){
+      /* way around: retarget soon, but not every frame (target
+         churn = rotate-in-place). Bias the new leg along the slide. */
+      f.retarget=0.8;f.targetDirty=true;
+    }
+    /* stuck detector: a swimming fish that has barely translated
+       over ~2.5 s gets a committed escape leg at cruise speed —
+       no rotate-in-place, anywhere (edge, rock, school crush).
+       True resters/wedged/flat/feeding fish are exempt by design. */
+    f.stuckT=(f.stuckT||0)+dt;
+    if(!f.stuckPos)f.stuckPos=p.clone();
+    if(f.stuckT>2.5){
+      var moved=p.distanceTo(f.stuckPos);
+      var exempt=f.sp.rests||f.sp.flat||feeding||
+        (f.sp.wedge&&p.distanceTo(f.home)<1.4)||f.flee>0.05;
+      if(moved<0.4&&!exempt){
+        var escA=Math.atan2(-4-p.z,-p.x)+rand(-0.9,0.9);
+        f.target.set(p.x+Math.cos(escA)*12,
+          clamp(p.y+rand(-1,1),terrainH(p.x,p.z)+0.8,-1.6),
+          p.z+Math.sin(escA)*12);
+        f.retarget=rand(3,5);
+        var escDir=f.target.clone().sub(p).normalize();
+        f.vel.copy(escDir).multiplyScalar(Math.max(cruise,0.8));
+        resolveSolidCollision(p,bodyR,f.vel,null,true);
+      }
+      f.stuckT=0;f.stuckPos.copy(p);
+    }
     /* orient + tail beat */
     orientFish(f,f.vel,dt,turnRate*1.55,
       feeding?-0.22+Math.sin(elapsed*6+f.ph)*0.06:0); /* head-down graze, not vertical */
@@ -9228,8 +9656,14 @@ function classifyHit(f,a,b,dirLocal,impactSpeed){
     b={x:b.x/hs,y:b.y/hs,z:b.z/hs};
   }
   var entry=null,entryKind=null;
-  for(var i=0;i<=10;i++){
-    var t=i/10;
+  /* sample density scales with segment length: at 2x shaft power a
+     frame step spans ~0.8-2 m and 11 fixed samples tunnelled clean
+     through a broadside fish (soft-hit test, 2027-01-02) */
+  var segLen=Math.sqrt(Math.pow(b.x-a.x,2)+Math.pow(b.y-a.y,2)+
+    Math.pow(b.z-a.z,2));
+  var nSamp=Math.max(10,Math.min(90,Math.ceil(segLen/0.018)));
+  for(var i=0;i<=nSamp;i++){
+    var t=i/nSamp;
     var px=lerp(a.x,b.x,t),py=lerp(a.y,b.y,t),pz=lerp(a.z,b.z,t);
     var xf=0.5-px;
     if(xf>=-0.02&&xf<=1.02){
@@ -9390,7 +9824,7 @@ function updateShot(dt){
     shot.flyT=(shot.flyT||0)+dt;
     var lineOut=tipPos.distanceTo(shot.pos);
     /* substep so a fast shaft cannot tunnel through a fish/floor */
-    var subSteps=shot.vel.length()>14?3:2;
+    var subSteps=shot.vel.length()>40?6:shot.vel.length()>14?3:2;
     for(var ss=0;ss<subSteps;ss++)
       shaftStep(shot.pos,shot.vel,dt/subSteps,lineOut,shot.lineLen||24,tipPos);
     shot.dist+=shot.vel.length()*dt;
@@ -9413,8 +9847,10 @@ function updateShot(dt){
       var f=all[i],fp=f.group.position;
       if(f.dead)continue;
       var hitR=Math.max(0.3,(f.len||0.6)*0.85);
-      if(shot.pos.distanceToSquared(fp)>hitR*hitR&&
-         prevPos.distanceToSquared(fp)>hitR*hitR)continue;
+      /* segment-point distance, not endpoints: at 2x shaft power a
+         frame step spans ~2 m and both endpoints can be >hitR from
+         a fish the shaft passed straight through */
+      if(segPointDist(prevPos,shot.pos,fp)>hitR)continue;
       var aL=f.group.worldToLocal(prevPos.clone());
       var bL=f.group.worldToLocal(shot.pos.clone());
       var dirL=bL.clone().sub(aL).normalize();
@@ -11276,7 +11712,9 @@ window.__spearo={wildlife:wildlife,fishList:fishList,shot:shot,state:state,
   structureColliders:structureColliders,updateSurfaceView:updateSurfaceView,
   boat:boat,floatBall:floatBall,floatFlag:floatFlag,knife:knife,
   buddy:buddy,pickups:pickups,fishGroup:fishGroup,
-  openVRMenu:openVRMenu,closeVRMenu:closeVRMenu,
+  openVRMenu:openVRMenu,closeVRMenu:closeVRMenu,drawVRMenu:drawVRMenu,
+  menuHitRects:function(){return menuHitRects},vrMenuSet:vrMenuSet,
+  pointInSolid:pointInSolid,shaftSpeed:shaftSpeed,
   vrMenuChange:vrMenuChange,applyGunOpacity:applyGunOpacity,
   updateLinePhysics:updateLinePhysics,menuRays:menuRays,
   structureColliders:structureColliders,

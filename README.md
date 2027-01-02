@@ -28,12 +28,20 @@ through the artifact builder, then sync the identical files to GitHub.
 - Left stick: turn (smooth; snap 30° comfort option) + lift rise/sink.
 - Right trigger fire; A/X equalize; right stick click torch.
 - B/Y tap full reload (auto-reload ON by default). Pause menu opens
-  via menu (≡) button, hold Y, hold B, both-grips double-squeeze, or
-  look at the wrist watch + tap left trigger — laser-pointer rows:
-  attraction (grunt/flasher/sanding/chum), spot/gun, clarity/breath/
-  spookiness/wildlife (off by default; rare pelagics only), lead/
-  body/wetsuit, torch, auto-reload, gun opacity, catch log, resume,
-  exit. Breath frozen while open. Thumbsticks never change settings.
+  ONLY via the menu (≡) button or hold Y / hold B (~0.9 s) — grips
+  and triggers never open it (double-squeeze/watch-gaze triggers
+  removed 2027-01-02 as accidental). Grouped categories (Attract /
+  Dive / Gun / Weighting / Session) with every choice shown as a
+  selectable chip: point the laser at the option, pull the trigger
+  (X next row, A cycles, B/Y tap closes). Includes shaft power
+  (1×/1.5×/2×, default 2× — reef muzzle 60 m/s, 4 m in ~0.075 s).
+  Breath frozen while open. Thumbsticks never change settings.
+- Fish spook from a floating diver too (silhouette/shadow/splash,
+  depth-scaled; rock LOS occlusion still applies). Rocks are
+  form-shaped ellipsoid colliders matching the visual extents —
+  no fish centre inside solid rock on any spot (probed); fish slide
+  around structure and soft-steer off the world edge instead of
+  turning in place at the horizon.
 - Shooting works at the surface and any depth; legality (MPA/
   protected/undersize) is warning + catch-log readout only, never
   blocks the trigger. Slack line exerts no force until taut.

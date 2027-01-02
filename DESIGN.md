@@ -207,14 +207,23 @@ causes found and fixed in one pass:
   always resolve — no soft-lock.
 - **Always seated:** eye height locked to the diver body; real-world
   vertical head translation ignored entirely (IWER ±0.5 m test).
-- **Menu bulletproof + usable:** menu button, hold Y, hold B,
-  both-grips double-squeeze, watch-gaze + trigger tap — every state.
-  Laser pointers from both controllers, hover highlight, trigger
-  select (instant; B/Y tap-close on release so hold doesn't
-  close-then-reopen), world-anchored lazy-follow panel (deadzone +
-  slow ease, never head-locked), breath frozen, full contextual
-  rows: attraction, spot/gun, clarity/breath/spookiness/wildlife,
-  weights, torch, auto-reload, gun opacity, catch log, resume, exit.
+- **Menu (redesigned 2027-01-02):** opens ONLY via menu button or
+  hold Y/B — both-grips double-squeeze and watch-gaze+trigger were
+  removed as accidental triggers (right grip is held for the gun, so
+  a left double-squeeze fired it). Grouped categories (Attract /
+  Dive / Gun / Weighting / Session), every choice a selectable chip
+  hit-tested in canvas space, laser pointers from both controllers,
+  hover highlight, trigger select (B/Y tap-close on release),
+  world-anchored lazy-follow panel, breath frozen. Shaft power
+  1×/1.5×/2× (default 2×) lives in the Gun category + start screen.
+- **Playtest fixes 2027-01-02:** surface silhouette/shadow/splash
+  spooking (depth-scaled, LOS-gated); form-shaped ellipsoid rock
+  colliders (old 0.82×-scale sphere left most of each displaced
+  boulder/ledge/pinnacle non-solid, coral heads skipped for fish)
+  with slide-preserving contact, substepped fish movement, target
+  sanitising — no fish centre inside rock on any spot; soft edge
+  steering + stuck detector (boundary retarget churn pinned fish
+  turning in place at the horizon). Probe: tests/playtest-probe.mjs.
 - **Surface shooting** allowed at any depth incl. floating; shaft
   air/water drag transition. **Legality never blocks the trigger**
   (MPA/protected = warning + log readout only).

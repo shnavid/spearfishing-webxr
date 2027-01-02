@@ -218,6 +218,9 @@ await test('production page has no IWER/emulator code', async () => {
   assert(!html.includes('camera.add(kelpSnagFronds)'), 'kelp face overlay back');
   assert(!html.includes('Shot confiscated'), 'MPA refusal back');
   assert(html.includes('updateMenuPointers'), 'menu laser missing');
+  assert(!html.includes('menuTrig.bothDownAt'),
+    'grip double-squeeze menu trigger is back');
+  assert(html.includes('shaftPower:2'), 'shaft power default not 2x');
   assert(html.includes('maxPitchSlope'), 'pitch limits missing');
   assert(html.includes('state.breath=1;state.hyper=false'),
     'blackout breath not fully restored');
@@ -1420,6 +1423,13 @@ await test('gun discharge visibly spooks live spot fish', async () => {
 
 await test('speared fish C-starts from its heading, no snap away', async () => {
   await neutralPose();
+  // settle hands/gun at dive depth first: in a chunked run the gun
+  // mesh still sits at its surface pose, and a fish placed on that
+  // stale gun line ceiling-clamps away from the shaft line
+  await ev(() => { const S = window.__spearo;
+    S.rig.position.set(0, -5, 27); S.state.phase = 'diving';
+    S.state.depth = 5; S.gunState.held = true; });
+  await frames(3); await step(0.8);
   let result = null;
   for (let attempt = 0; attempt < 3 && !result; attempt++) {
     result = await ev(() => {
@@ -1452,10 +1462,16 @@ await test('speared fish C-starts from its heading, no snap away', async () => {
       S.loadAnim.active = false;
       const headPos = new THREE.Vector3(); S.headWorldPos(headPos);
       const away = f.group.position.clone().sub(headPos).normalize();
+      const fish0 = f.group.position.toArray().map(x => +x.toFixed(2));
       S.fire();
+      const shot0 = S.shot.pos.toArray().map(x => +x.toFixed(2));
+      const vel0 = S.shot.vel.toArray().map(x => +x.toFixed(1));
       let hooked = false, headAtHook = null, headLater = null;
+      let minDist = 1e9;
       for (let i = 0; i < 90; i++) {
         S.step(1 / 30, 1);
+        minDist = Math.min(minDist,
+          S.shot.pos.distanceTo(f.group.position));
         if (!hooked && ['fight', 'grab', 'dragged'].includes(S.shot.state)) {
           hooked = true;
           headAtHook = new THREE.Vector3(1, 0, 0).applyQuaternion(f.group.quaternion);
@@ -1470,7 +1486,8 @@ await test('speared fish C-starts from its heading, no snap away', async () => {
         dy, solid: solid.length, state: S.shot.state,
         phase: S.state.phase, held: S.gunState.held,
         fishPos: f.group.position.toArray().map(x => +x.toFixed(2)),
-        shotPos: S.shot.pos.toArray().map(x => +x.toFixed(2)) } };
+        shotPos: S.shot.pos.toArray().map(x => +x.toFixed(2)),
+        fish0, shot0, vel0, minDist: +minDist.toFixed(3) } };
       const ang = (a, b) => Math.acos(Math.max(-1, Math.min(1, a.dot(b))));
       return { hookVsAway: headAtHook.dot(away),
         turn022: headLater ? ang(headLater, headAtHook) : 0 };
@@ -1587,11 +1604,13 @@ await test('solid collision: fish and diver never enter rock', async () => {
     f.vel.set(0.5, 0, 0); f.state = 'swim'; f.flee = 0; f.fleeGoal = 0;
     S.step(1 / 30, 30);
     return { r: col.r, diverDist: pos.distanceTo(centre),
-      fishDist: f.group.position.distanceTo(centre) };
+      fishDist: f.group.position.distanceTo(centre),
+      diverIn: !!S.pointInSolid(pos, -0.02),
+      fishIn: !!S.pointInSolid(f.group.position, -0.02) };
   });
   if (r.skip) return 'no rock collider (skipped)';
-  assert(r.diverDist >= r.r * 0.9, 'diver inside rock');
-  assert(r.fishDist >= r.r * 0.75, 'fish inside rock');
+  assert(!r.diverIn, 'diver centre inside solid rock');
+  assert(!r.fishIn, 'fish centre inside solid rock');
   return 'rock r ' + r.r.toFixed(1) + ', pushed out';
 });
 
@@ -1664,13 +1683,26 @@ await test('slip-out resolves hooked state (no soft-lock)', async () => {
   return 'slipped free -> ' + r.state;
 });
 
-await test('menu triggers open paused menu, breath frozen', async () => {
+await test('menu triggers: button/hold-Y open, grips+watch do NOT', async () => {
   await neutralPose();
   const rows = await ev(() => window.__spearo.VR_MENU_ROWS);
   for (const need of ['Call / grunt', 'Flasher', 'Sanding', 'Chum / burley',
-      'Spot', 'Gun', 'Clarity', 'Breath', 'Spookiness', 'Wildlife',
-      'Lead', 'Gun opacity', 'Catch log', 'Resume', 'Exit dive'])
+      'Spot', 'Gun', 'Shaft power', 'Clarity', 'Breath', 'Spookiness',
+      'Wildlife', 'Lead', 'Gun opacity', 'Catch log', 'Resume', 'Exit dive'])
     assert(rows.includes(need), 'menu row missing: ' + need);
+  // chips: every multi-choice row shows its options as hit rects
+  const chips = await ev(() => {
+    const S = window.__spearo; S.openVRMenu();
+    const r = S.menuHitRects().filter(x => !x.card);
+    const byRow = {};
+    for (const c of r) byRow[c.row] = (byRow[c.row] || 0) + 1;
+    S.closeVRMenu();
+    return byRow;
+  });
+  for (const [row, min] of [['Shaft power', 3], ['Gun', 3], ['Breath', 5],
+      ['Clarity', 4], ['Spookiness', 4], ['Wetsuit', 4], ['Spot', 3]])
+    assert((chips[row] || 0) >= min,
+      'menu chips missing for ' + row + ': ' + JSON.stringify(chips));
   async function expectOpen(label) {
     await step(0.3);
     const s = await ev(() => ({ menu: window.__spearo.vrMenuOpen(),
@@ -1684,29 +1716,32 @@ await test('menu triggers open paused menu, breath frozen', async () => {
     await ev(() => window.__spearo.closeVRMenu()); await step(0.2);
     assert(await ev(() => !window.__spearo.vrMenuOpen()), 'menu did not close');
   }
-  await btn('left', 'y-button', 1); await step(0.9);
+  await btn('left', 'y-button', 1); await step(1.2);
   await btn('left', 'y-button', 0);
   await expectOpen('hold Y'); await closeMenu();
+  // owner 2027-01-02: double-squeezing grips must NOT open the menu
+  // (right grip is held for the gun; left double-squeeze fired it)
   await btn('left', 'squeeze', 0); await btn('right', 'squeeze', 0);
   await step(0.35);
   for (let i = 0; i < 3; i++) {
     await btn('left', 'squeeze', 1); await btn('right', 'squeeze', 1);
     await step(0.25);
-    if (await ev(() => window.__spearo.vrMenuOpen())) break;
     await btn('left', 'squeeze', 0); await btn('right', 'squeeze', 0);
     await step(0.25);
+    assert(!(await ev(() => window.__spearo.vrMenuOpen())),
+      'grip double-squeeze opened the menu');
   }
-  await expectOpen('both grips'); await closeMenu();
+  // watch-gaze + left trigger must NOT open it either
   await btn('right', 'squeeze', 1); await step(0.3);
   await setCtrl('left', [-0.12, 1.25, -0.38], [0.4, 0, 0]);
   await frames(3); await step(0.2);
   await setHead([-0.35, 0.25, 0]); await frames(2); await step(0.2);
   await btn('left', 'trigger', 1); await step(0.15);
-  await btn('left', 'trigger', 0);
-  const watchOpened = await ev(() => window.__spearo.vrMenuOpen());
+  await btn('left', 'trigger', 0); await step(0.2);
+  assert(!(await ev(() => window.__spearo.vrMenuOpen())),
+    'watch-gaze + trigger opened the menu');
   await setHead([0, 0, 0]); await neutralPose();
-  if (watchOpened) await closeMenu();
-  return 'hold Y + both grips ok; watch gaze ' + (watchOpened ? 'ok' : 'not in emulation');
+  return 'hold Y opens; grips + watch-gaze do not; chips present';
 });
 
 await test('menu laser hover + trigger select', async () => {
@@ -1722,13 +1757,31 @@ await test('menu laser hover + trigger select', async () => {
   await shot('20-menu-laser');
   const resumeRow = await ev(() =>
     window.__spearo.VR_MENU_ROWS.indexOf('Resume'));
-  let hoverRow = -1;
-  for (let pitch = 0.55; pitch >= -0.35; pitch -= 0.045) {
-    await setCtrl('right', [0.28, 0.95, -0.45], [pitch, -0.18, 0]);
-    await frames(2); await step(0.25);
-    hoverRow = await ev(() => window.__spearo.vrMenuRow());
-    if (hoverRow === resumeRow) break;
-  }
+  // Aim the right controller ray at the Resume button centre
+  // (grouped panel: big button bottom-right). Blind pitch/yaw scans
+  // were flaky in emulation; this still exercises the real laser
+  // hit-test -> hover -> trigger-select path.
+  await ev(() => {
+    const S = window.__spearo;
+    const rect = S.menuHitRects().find(r => r.row === 'Resume');
+    const u = (rect.x + rect.w / 2) / 1280, v = 1 - (rect.y + rect.h / 2) / 940;
+    const local = new THREE.Vector3((u - 0.5) * 1.46, (v - 0.5) * 1.07, 0);
+    S.vrMenu.updateMatrixWorld(true);
+    const target = S.vrMenu.localToWorld(local);
+    const ctrl = S.vrHands.right.ctrl;
+    const origin = new THREE.Vector3(); ctrl.getWorldPosition(origin);
+    const dir = target.sub(origin).normalize();
+    const q = new THREE.Quaternion()
+      .setFromUnitVectors(new THREE.Vector3(0, 0, -1), dir);
+    // IWER controller pose is in rig-local space; rig yaw is ~pi here,
+    // so convert: localQ = rigQ^-1 * worldQ (camOffset identity-ish)
+    const rigQ = S.rig.getWorldQuaternion(new THREE.Quaternion());
+    const localQ = rigQ.invert().multiply(q);
+    const c = window.__iwer.controllers.right;
+    c.quaternion.set(localQ.x, localQ.y, localQ.z, localQ.w);
+  });
+  await frames(3); await step(0.3);
+  let hoverRow = await ev(() => window.__spearo.vrMenuRow());
   await btn('right', 'trigger', 1); await frames(2); await step(0.2);
   await btn('right', 'trigger', 0); await step(0.2);
   const closed = await ev(() => !window.__spearo.vrMenuOpen());
