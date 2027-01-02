@@ -78,7 +78,11 @@ INVARIANTS / GOTCHAS (each cost a playtest round)
   * Rocks/structure are solid (analytic colliders); caverns enterable.
 
 QA: ?view=fish|newfish|wildlife|gun|hands|watch|surface|waterline|kelp|
-    cave|wreck|night|... poses scenes for screenshots. window.__spearo
+    cave|wreck|night|glbpilot|... poses scenes for screenshots.
+    GLB mesh pilot (default OFF): ?glb=1 enables six vinish.dev
+    CC BY meshes re-skinned with our sheets; ?view=glbpilot compares
+    custom vs GLB side by side. See GLB-PILOT.md / CREDITS.md.
+    window.__spearo
     exposes live systems for automated probes. IWER Quest 3 emulation
     tests live in tests/ (test-only injection; never shipped to the
     headset) — run them before every publish. See README.md / DESIGN.md.
@@ -488,7 +492,13 @@ QA: ?view=fish|newfish|wildlife|gun|hands|watch|surface|waterline|kelp|
         and rippled-sand textures are likewise generated, mirror-tiled seamless. The reef/kelp-camo
         wetsuit, glove back/palm and watch-strap textures are also generated
         reference renders, cropped and mapped onto the gloved hands (hands only, no arms). Full file links are
-        in the README download. Seabed/reef/teak: Poly Haven CC0.</p>
+        in the README download. Seabed/reef/teak: Poly Haven CC0.
+        GLB mesh pilot (off by default, <code>?glb=1</code>): "Grouper",
+        "Barracuda", "Lionfish", "Parrotfish", "Bluefin Tuna" and
+        "Atlantic Mackerel" by vinish.dev
+        (https://vinish.dev/free-3d-models/), CC BY 4.0 — decimated,
+        re-oriented and re-skinned with the generated sheets above;
+        full record in CREDITS.md.</p>
     </div>
     <div class="card"><h2>GitHub sync</h2>
       <p class="note" id="ghNote">Synced to <code>shnavid/spearfishing-webxr</code> on GitHub
@@ -4785,10 +4795,15 @@ function updateFishAnim(f,dt,ctx){
     amp*=0.22; /* stiff cetacean body, fluke does the work */
   f.bend.phase.value=f.beatPhase;
   f.bend.amp.value=lerp(f.bend.amp.value,amp,clamp(dt*5,0,1));
-  if(f.tail)f.tail.rotation.y=Math.sin(f.beatPhase-2.15)* /* in phase with body wave at peduncle */
+  var tailAng=Math.sin(f.beatPhase-2.15)* /* in phase with body wave at peduncle */
     (ctx.quiver>0?0.22*ctx.quiver:ctx.dead?0.02:ctx.paralyzed?0.10:
     lerp(style.tailSlow,style.tailFast,speedNorm)*0.68*f.glideF*engage*
     (ctx.grabbed?Math.max(0.1,1-grabProgress):1));
+  if(f.tail)f.tail.rotation.y=tailAng;
+  if(f.glb){ /* GLB pilot: two tail joints share the same beat */
+    if(f.glb.tail1)f.glb.tail1.rotation.y=tailAng*0.55;
+    if(f.glb.tail2)f.glb.tail2.rotation.y=tailAng*0.85;
+  }
   /* pectoral sculling: labriform/hover row when slow, fold at speed
      and in a glide; pelagics mostly fold, scull only to hover/brake */
   f.pecPhase=(f.pecPhase||0)+dt*6.283*
@@ -4801,6 +4816,15 @@ function updateFishAnim(f,dt,ctx){
   f.bend.pecLift.value=Math.cos(f.pecPhase)*0.27*pecAmp;
   f.bend.finAmp.value=style.finAmp*0.55*(0.45+speedNorm)*(f.gliding?0.3:1);
   if(f.fins)f.fins.scale.y=1-clamp(speedNorm-0.55,0,0.45)*0.55*style.glide;
+  if(f.glb){ /* GLB pilot pectorals: node scull from the same pec phase
+       the custom fin shader uses (sweep + lift, mirrored by side) */
+    [f.glb.finL,f.glb.finR].forEach(function(fin){
+      if(!fin)return;
+      var side=fin.position.z>=0?1:-1;
+      fin.rotation.y=side*(0.35+f.bend.pecAngle.value*0.55);
+      fin.rotation.x=side*f.bend.pecLift.value*0.8;
+    });
+  }
   /* breathing: mouth opens, then operculum flares a beat later.
      Rate/depth rise with stress, speed, fighting; feeding nibbles. */
   var breathHz=style.breath*(1+stress*1.7+speedNorm*0.45)*
@@ -4848,12 +4872,146 @@ function updateFishAnim(f,dt,ctx){
   if(ud&&ud.body&&f.kind==="ray")
     ud.body.rotation.x=-Math.PI/2+Math.sin(f.beatPhase)*0.10;
 }
+/* ================= GLB mesh pilot (default OFF) =================
+   Owner ask 2027-01-01: pilot downloaded GLB meshes for a few species
+   and compare side by side before committing. Six vinish.dev models
+   (CC BY 4.0, credit in CREDITS.md + menu) overlapping the roster:
+   grouper, barracuda, lionfish, parrot, tuna (bluefin mesh, yellowfin
+   roster), cero (Atlantic mackerel mesh). Offline pipeline
+   (tools/glb-pilot/process.mjs): decimated ~12k -> ~4.5k tris,
+   axis/scale normalized into game unit space (head +X, snout x=0.512,
+   tail tip at the species totalLen, so sizeCm/hit zones/stoning are
+   unchanged), embedded textures stripped, flank UVs regenerated from
+   body position. At runtime OUR generated sheets go back on through
+   the same triplanar body shader as the custom fish (their UVs would
+   scramble our art), and the same bend/jaw/gill shader + beatPhase
+   drive the Tail_1/Tail_2/Fin_L/Fin_R nodes — spook, fight, tear-out
+   and legality never see a different fish. Enable with ?glb=1 (all
+   six) or ?glb=grouper,tuna; compare lineup at ?view=glbpilot.
+   Default off = zero fetches, gameplay byte-identical. Verdicts and
+   numbers: GLB-PILOT.md. */
+var GLB_PILOT_IDS=["grouper","barracuda","lionfish","parrot","tuna","cero"];
+var GLB_PILOT_ON={};
+(function(){
+  try{
+    var q=new URLSearchParams(location.search);
+    var glb=q.get("glb");
+    if(q.get("view")==="glbpilot")glb="1";
+    if(glb==="1")GLB_PILOT_IDS.forEach(function(id){GLB_PILOT_ON[id]=1});
+    else if(glb)glb.split(",").forEach(function(id){
+      if(GLB_PILOT_IDS.indexOf(id)>=0)GLB_PILOT_ON[id]=1});
+  }catch(e){}
+})();
+var glbPilotCache={};
+function loadGlbPilot(id){
+  if(!glbPilotCache[id]){
+    glbPilotCache[id]=new Promise(function(resolve,reject){
+      new THREE.GLTFLoader().load("assets/glb/"+id+".glb",function(gltf){
+        /* one-time geometry prep on the cached source (clones share
+           geometry): planar UVs on fin membranes so the ray texture
+           lands, and eyes shrunk/seated — the models' eye+iris
+           spheres protrude like balls on stalks at game scale */
+        gltf.scene.traverse(function(node){
+          if(!node.isMesh)return;
+          var name=(node.material&&node.material.name)||"";
+          var geo=node.geometry,pos=geo.attributes.position;
+          geo.computeBoundingBox();
+          var bb=geo.boundingBox;
+          if(name.indexOf("Fin")===0&&!geo.attributes.uv){
+            var size=new THREE.Vector3();bb.getSize(size);
+            var dims=[size.x,size.y,size.z];
+            var order=[0,1,2].sort(function(a,b){return dims[b]-dims[a]});
+            var uv=new Float32Array(pos.count*2);
+            var mn=[bb.min.x,bb.min.y,bb.min.z];
+            for(var i=0;i<pos.count;i++){
+              var p=[pos.getX(i),pos.getY(i),pos.getZ(i)];
+              uv[i*2]=(p[order[0]]-mn[order[0]])/Math.max(1e-5,dims[order[0]]);
+              uv[i*2+1]=(p[order[1]]-mn[order[1]])/Math.max(1e-5,dims[order[1]]);
+            }
+            geo.setAttribute("uv",new THREE.BufferAttribute(uv,2));
+          }else if(name.indexOf("Eye")===0||name.indexOf("Iris")===0){
+            var c=new THREE.Vector3();bb.getCenter(c);
+            geo.translate(-c.x,-c.y,-c.z);
+            geo.scale(0.72,0.72,0.72);
+            geo.translate(c.x,c.y,c.z*0.84);
+          }
+        });
+        resolve(gltf);
+      },undefined,reject);
+    });
+  }
+  return glbPilotCache[id];
+}
+function attachGlbPilot(f){
+  var id=f.id,sp=f.sp,bend=f.bend;
+  loadGlbPilot(id).then(function(gltf){
+    if(!f.group.parent&&fishList.indexOf(f)<0)return; /* despawned */
+    var model=gltf.scene.clone(true);
+    /* accumulated node translation = pivot in unit space; the bend
+       shader needs it as uBendOff because geometry is pivot-local */
+    function walk(node,acc){
+      var p=[acc[0]+node.position.x,acc[1]+node.position.y,
+             acc[2]+node.position.z];
+      if(node.isMesh){
+        var name=(node.material&&node.material.name)||"";
+        var col=node.material&&node.material.color?
+          node.material.color.clone():new THREE.Color(0x8a9494);
+        var mat;
+        if(name.indexOf("Skin")===0){
+          mat=addFishBend(new THREE.MeshStandardMaterial({
+            map:getFishTex(id),roughness:0.38,metalness:0.04,
+            envMapIntensity:0.8}),bend,p[0],"body",{
+            dorsal:new THREE.Color(sp.col2).lerp(new THREE.Color(sp.col),0.25),
+            belly:new THREE.Color(sp.col).lerp(new THREE.Color(0xf2f4ee),0.72),
+            topTex:getViewTex(id,"top"),bottomTex:getViewTex(id,"bottom"),
+            headTex:getViewTex(id,"head")});
+          f.bodyMat=mat;
+        }else if(name.indexOf("Fin")===0){
+          /* model fin colours are flat saturated plastic (pink parrot
+             dorsal, pale lionfish fans): pull toward grey and put the
+             same ray membrane texture on as the custom fins */
+          mat=addFishBend(new THREE.MeshStandardMaterial({
+            color:col.lerp(new THREE.Color(0x8a9494),0.32),map:finTex,
+            transparent:true,opacity:0.90,alphaTest:0.03,
+            side:THREE.DoubleSide,roughness:0.5,envMapIntensity:0.65}),
+            bend,p[0],"body");
+        }else if(name.indexOf("Spine")===0){
+          mat=addFishBend(new THREE.MeshStandardMaterial({
+            color:col,roughness:0.45,envMapIntensity:0.6}),bend,p[0],"body");
+        }else if(name.indexOf("Eye")===0||name.indexOf("Iris")===0){
+          mat=addFishBend(new THREE.MeshPhysicalMaterial({
+            color:col,roughness:0.08,metalness:0,clearcoat:1,
+            clearcoatRoughness:0.1,envMapIntensity:2.0}),bend,p[0],"body");
+        }else{ /* Mouth/Gill/Tooth/Beak keep their model colours */
+          mat=addFishBend(new THREE.MeshStandardMaterial({
+            color:col,roughness:0.55,envMapIntensity:0.5}),bend,p[0],"body");
+        }
+        node.material=mat;
+        node.castShadow=true;
+      }
+      node.children.forEach(function(c){walk(c,p)});
+    }
+    walk(model,[0,0,0]);
+    f.group.add(model);
+    f.glb={model:model,
+      tail1:model.getObjectByName("Tail_1"),
+      tail2:model.getObjectByName("Tail_2"),
+      finL:model.getObjectByName("Fin_L"),
+      finR:model.getObjectByName("Fin_R")};
+    f.glbReady=true;
+  }).catch(function(err){
+    if(window.console)console.warn("GLB pilot load failed",id,err);
+  });
+}
 function makeFish(id,depthBand){
   var sp=SPECIES[id],type=SPECIES_TYPE[id]||"standard";
   var morph=morphFor(id);
   var g=new THREE.Group();
   var swim=swimStyleFor(id);
   var bend=makeBend(swim,id);
+  var glbPilot=!!GLB_PILOT_ON[id];
+  var cavity=null,tailPivot=null,fins=null,bodyMat=null;
+  if(!glbPilot){
   var bodyMat=addFishBend(new THREE.MeshStandardMaterial({
     map:getFishTex(id),roughness:0.38,metalness:0.04,envMapIntensity:0.8}),bend,0,"body",{
     dorsal:new THREE.Color(sp.col2).lerp(new THREE.Color(sp.col),0.25),
@@ -4972,13 +5130,14 @@ function makeFish(id,depthBand){
       });
     }
   }
+  } /* end custom-mesh build (GLB pilot attaches async below) */
   var band=depthBand||[-sp.depth[1],-sp.depth[0]];
   var depthM=rand(band[0],band[1]);
   var depthFrac=clamp((depthM-band[0])/Math.max(1,band[1]-band[0]),0,1);
   var sizeCm=lerp(sp.lo,sp.hi,clamp(depthFrac*0.65+Math.random()*0.45,0,1));
   var len=sizeCm/100;
   var juvenile=sp.min?sizeCm<sp.min*0.85:sizeCm<sp.lo*1.15;
-  if(juvenile)bodyMat.color.lerp(new THREE.Color(0xdfe8ea),0.28);
+  if(juvenile&&bodyMat)bodyMat.color.lerp(new THREE.Color(0xdfe8ea),0.28);
   /* sizeCm is TOTAL length snout->tail tip: unit body spans
      -0.512..0.512 plus the tail fin behind the peduncle pivot.
      (Old scale=len made every fish ~22% longer than its stated cm
@@ -5037,7 +5196,9 @@ function makeFish(id,depthBand){
   /* heading starts aligned with velocity — identity heading with a
      random velocity swam sideways/backwards for the first second */
   orientFish(f,f.vel,10,100);
-  fishList.push(f);return f;
+  fishList.push(f);
+  if(glbPilot)attachGlbPilot(f);
+  return f;
 }
 function disposeFishGroup(g){
   g.traverse(function(o){
@@ -10924,6 +11085,13 @@ window.__spearo={wildlife:wildlife,fishList:fishList,shot:shot,state:state,
   /* studio asset-review handles (tests/studio.mjs): isolate every
      model on a neutral stage and screenshot it individually */
   makeFish:makeFish,SPECIES:SPECIES,WILDLIFE_SP:WILDLIFE_SP,
+  /* GLB pilot handles (tests/glb-pilot.mjs): toggle per species and
+     await loads so studio shots are deterministic */
+  GLB_PILOT_IDS:GLB_PILOT_IDS,GLB_PILOT_ON:GLB_PILOT_ON,
+  setGlbPilot:function(id,on){if(on)GLB_PILOT_ON[id]=1;else delete GLB_PILOT_ON[id]},
+  glbPilotReady:function(){return Promise.all(
+    GLB_PILOT_IDS.filter(function(id){return GLB_PILOT_ON[id]})
+      .map(loadGlbPilot))},
   FISH_TYPES:FISH_TYPES,SPECIES_TYPE:SPECIES_TYPE,
   updateFishAnim:updateFishAnim,clearFish:clearFish,stockFish:stockFish,
   propGroups:propGroups,rockGroup:rockGroup,coralGroup:coralGroup,
@@ -11044,6 +11212,40 @@ if(VIEW)setTimeout(function(){
       f.group.scale.setScalar(L);
     });
     wildlife.forEach(function(w){w.group.visible=false});
+  }else if(VIEW==="glbpilot"){
+    /* GLB pilot comparison lineup: custom mesh (top row) vs GLB mesh
+       with our triplanar sheets (bottom row), same total length,
+       broadside head +x. ?view=glbpilot&sp=grouper for one pair close. */
+    var spOnly=null;
+    try{spOnly=new URLSearchParams(location.search).get("sp")}catch(e){}
+    var pilotIds=spOnly&&GLB_PILOT_IDS.indexOf(spOnly)>=0?[spOnly]:GLB_PILOT_IDS;
+    rig.position.set(0,-5.9,pilotIds.length>1?6.4:2.4);
+    player.yaw=0;player.pitch=-0.02;
+    gun.visible=false;leftHand.visible=false;rightHand.visible=false;
+    fishList.forEach(function(f){f.group.visible=false});
+    wildlife.forEach(function(w){w.group.visible=false});
+    pilotIds.forEach(function(id,idx){
+      var x=pilotIds.length>1?-6.25+idx*2.5:0;
+      delete GLB_PILOT_ON[id];
+      var custom=makeFish(id,[-SPECIES[id].depth[1],-SPECIES[id].depth[0]]);
+      GLB_PILOT_ON[id]=1;
+      var glb=makeFish(id,[-SPECIES[id].depth[1],-SPECIES[id].depth[0]]);
+      [[custom,-5.15],[glb,-6.75]].forEach(function(pair){
+        var f=pair[0];
+        f.group.visible=true;
+        f.group.position.set(x,pair[1],pilotIds.length>1?0.6:-0.6);
+        f.group.rotation.set(0,0,0);
+        f.state="posed";f.flee=0;f.fleeGoal=0;
+        f.group.scale.setScalar(1.25/f.totalLen);
+      });
+    });
+    var lab=document.createElement("div");
+    lab.style.cssText="position:fixed;left:10px;top:8px;z-index:99;"+
+      "font:600 14px ui-monospace,monospace;color:#e8f2f2;"+
+      "background:rgba(10,16,20,.72);padding:6px 10px;border-radius:6px";
+    lab.textContent="GLB pilot — top: custom mesh · bottom: GLB mesh, our textures · "+
+      pilotIds.map(function(id){return SPECIES[id].name}).join(" · ");
+    document.body.appendChild(lab);
   }else if(VIEW==="gun"||VIEW==="hands"){
     rig.position.set(2,-8.2,8.5);player.yaw=0.4;player.pitch=-0.16;
     gun.position.copy(gunFlatPos);

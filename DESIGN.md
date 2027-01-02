@@ -315,3 +315,26 @@ at 2 m still alerts, but a still diver behind cover at 4–5 m is
 invisible and ambush works. Spook memory decays 2.2× faster while
 LOS is broken. IWER test: snapper calm at 5 m behind a boulder
 (flee < 0.35, vis < 0.15), spooks on emerging (flee > 0.55).
+
+## 2027-01-01 — GLB mesh pilot (side-by-side, not committed)
+
+Owner: download GLB meshes instead of custom where available, keep
+our images for texture mapping; then: pilot a few species and compare
+side by side before committing. Six vinish.dev CC BY 4.0 models
+overlapping the roster (grouper, barracuda, lionfish, parrot, tuna
+via bluefin mesh, cero via Atlantic mackerel mesh) were decimated
+~12k → ~4.5k tris, normalized into game unit space (snout x=0.512,
+tail tip at species totalLen — sizeCm, analytic hit zones, stoning,
+spook, legality untouched), embedded textures stripped, flank UVs
+regenerated from body position, and our generated sheets re-applied
+through the same triplanar body shader. Same bend/jaw/gill shader +
+beatPhase drive Tail_1/Tail_2/Fin_L/Fin_R nodes; Swim/Idle clips
+dropped. Behind a default-off flag (`?glb=1`, lineup
+`?view=glbpilot`): no fetches and no gameplay change unless enabled,
+so the owner can A/B in-headset and decide per species. Polyy CC0
+pack was not used: 84 MB itch bundle, 85–170k-tri static meshes, no
+yellowtail/great-white need beyond this pilot's six. Full numbers,
+sheets and per-species recommendations: GLB-PILOT.md; license record
+CREDITS.md; pipeline tools/glb-pilot/process.mjs. Gotcha found by
+screenshot: gltf-transform `prune` strips regenerated UVs as
+"unused" when the file has no material texture — keepAttributes.

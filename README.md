@@ -85,6 +85,19 @@ and in DESIGN.md. The expensive ones:
 - Painted-only kelp species (garibaldi, halfmoon, opaleye, senorita,
   anchovy, rockfish, vermilion, halibut, black seabass, horn shark)
   use the procedural `fishTex()` canvas flank.
+- GLB mesh pilot (2027-01-01, **off by default**): six vinish.dev
+  CC BY 4.0 models (grouper, barracuda, lionfish, parrot, tuna,
+  cero) decimated ~12k → ~4.5k tris, normalized into game unit
+  space, embedded textures stripped and re-skinned with our sheets
+  through the same triplanar shader; same bend/jaw shader and
+  beatPhase drive Tail_1/Tail_2/Fin_L/Fin_R, so hit zones, spook,
+  stoning and legality are unchanged. `?glb=1` (or
+  `?glb=grouper,tuna`) enables in game; `?view=glbpilot`
+  (`&sp=grouper` for one pair) is the custom-vs-GLB lineup.
+  Pipeline `tools/glb-pilot/process.mjs`, credits `CREDITS.md`,
+  comparison + per-species verdicts `GLB-PILOT.md`, studio harness
+  `tests/glb-pilot.mjs` + `tests/glb_pilot_sheet.py`. Default off =
+  no GLB fetches, gameplay unchanged; owner verdict pending.
 - Hands: generated seamless material scans `glove_camo_tex.jpg`
   (reef-camo neoprene) and `glove_grip_tex.jpg` (stippled grip) on a
   jointed glove mesh — hands only, no arms; watch on the left cuff.

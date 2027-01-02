@@ -1,0 +1,10 @@
+{
+  "description": "GLB pilot mesh pipeline (decimate + normalize + strip textures). Build-time only; never shipped to the headset.",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@gltf-transform/core": "^4.0.0",
+    "@gltf-transform/functions": "^4.0.0",
+    "meshoptimizer": "^0.22.0"
+  }
+}
