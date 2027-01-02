@@ -38,6 +38,10 @@ const PAIRS = [
   // alias reuse of adopted meshes with their own sheets
   ['ca_barracuda', 'fish', 'ca_barracuda'], ['king', 'fish', 'king'],
   ['gag', 'fish', 'gag'], ['redgrouper', 'fish', 'redgrouper'],
+  // alias round 2 (owner-approved similar donors only; wahoo/jack/
+  // permit/pompano/hogfish/mahi rejected, stay custom)
+  ['mangrove', 'fish', 'mangrove'], ['cubera', 'fish', 'cubera'],
+  ['tautog', 'fish', 'tautog'], ['calico', 'fish', 'calico'],
   // variant sources for one slot
   ['lionfish-vinish', 'fish', 'lionfish'],
   ['lionfish-polyy', 'fish', 'lionfish', 'lionfish_polyy'],

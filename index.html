@@ -4892,7 +4892,8 @@ function updateFishAnim(f,dt,ctx){
    texture mapping, compare side by side. Owner 2027-01-02: adopt
    the recommended ones by default and hunt for more species.
    Adopted (GLB_ADOPTED): barracuda, tuna, cero, parrot, grouper
-   from the pilot, plus the hunt winners below; custom lionfish
+   from the pilot, plus the hunt winners and the approved alias
+   reuse below; custom lionfish
    kept (GLB candidates stay behind ?glb= for A/B). Sources are
    CC0/CC-BY only — vinish.dev CC BY 4.0, Polyy.AI CC0, Mint CC0 —
    recorded in CREDITS.md and the menu. Offline pipeline
@@ -4913,7 +4914,14 @@ function updateFishAnim(f,dt,ctx){
 var GLB_ADOPTED=["grouper","barracuda","parrot","tuna","cero",
   "yellowtail","snapper","blackseabass","halibut",
   "shark","ray","orca","whale","turtle",
-  "ca_barracuda","king","gag","redgrouper"];
+  "ca_barracuda","king","gag","redgrouper",
+  /* owner 2027-01-02 alias round 2: only the visually similar
+     donors — mangrove/cubera on the mutton (Mint red snapper)
+     mesh, tautog/calico on the grouper mesh. Wahoo, amberjack,
+     permit, African pompano, hogfish and mahi were compared and
+     explicitly rejected: their silhouettes differ too much for a
+     texture swap, so they stay on the custom loft. */
+  "mangrove","cubera","tautog","calico"];
 /* lionfish: owner kept the custom mesh; the Polyy candidate (far
    better than the vinish pilot) ships for ?glb=lionfish A/B */
 var GLB_CANDIDATES=["lionfish"];
@@ -4923,7 +4931,52 @@ var GLB_IDS=GLB_ADOPTED.concat(GLB_CANDIDATES);
    on the Atlantic-mackerel mesh, gag/red grouper on the grouper
    mesh — same body plan, species sheet + size do the rest */
 var GLB_FILE={ca_barracuda:"barracuda",king:"cero",gag:"grouper",
-  redgrouper:"grouper",lionfish:"lionfish_polyy"};
+  redgrouper:"grouper",mangrove:"snapper",cubera:"snapper",
+  tautog:"grouper",calico:"grouper",lionfish:"lionfish_polyy"};
+/* Per-alias morph on the donor mesh (owner: slim the snapper donor
+   and lower its tall spiny dorsal for mangrove/cubera). scale is
+   applied to the cloned model; x also corrects total length —
+   donors are normalized to the DONOR species' totalLen (mutton
+   deepfork 1.182 vs mangrove/cubera truncate 1.118; grouper
+   truncate 1.118 vs tautog round 1.127) and the model is shifted
+   so the snout stays at x=0.512 where hit zones expect it.
+   dorsal/anal (snapper donor only, single Skin mesh with the fins
+   baked in) compress midline fin vertices above/below the body
+   line toward it — geometry is cloned once per alias and cached,
+   the shared donor geometry is never mutated, so mutton itself
+   keeps its tall dorsal. */
+var GLB_ALIAS_MORPH={
+  mangrove:{scale:[0.946,0.87,0.90],dorsal:0.50,anal:0.70},
+  cubera:{scale:[0.946,0.94,1.04],dorsal:0.62,anal:0.80},
+  tautog:{scale:[1.008,1.14,1.02]},
+  calico:{scale:[1.0,1.10,0.90]}
+};
+var glbMorphGeoCache={};
+function glbMorphedGeo(id,geo,pivot){
+  var key=id+":"+geo.uuid;
+  if(glbMorphGeoCache[key])return glbMorphGeoCache[key];
+  var m=GLB_ALIAS_MORPH[id],g=geo.clone();
+  var pos=g.attributes.position;
+  for(var i=0;i<pos.count;i++){
+    /* world-ish unit coords (geometry is pivot-local) */
+    var x=pos.getX(i)+pivot[0],y=pos.getY(i)+pivot[1],
+        z=pos.getZ(i)+pivot[2];
+    if(Math.abs(z)<0.035&&x>-0.48&&x<0.28){
+      /* body top/bottom line of the snapper donor by station;
+         only the fin excess beyond it is compressed, smoothly */
+      var top=0.20-0.10*Math.pow(Math.max(0,-x-0.05)/0.45,2)
+                 -0.05*Math.pow(Math.max(0,x-0.12)/0.16,2);
+      if(y>top)pos.setY(i,(top+(y-top)*m.dorsal)-pivot[1]);
+      var bot=-0.205+0.06*Math.pow(Math.max(0,-x-0.02)/0.46,2);
+      if(y<bot)pos.setY(i,(bot+(y-bot)*m.anal)-pivot[1]);
+    }
+  }
+  pos.needsUpdate=true;
+  g.computeVertexNormals();
+  g.computeBoundingBox();g.computeBoundingSphere();
+  glbMorphGeoCache[key]=g;
+  return g;
+}
 var GLB_ON={};
 (function(){
   GLB_ADOPTED.forEach(function(id){GLB_ON[id]=1});
@@ -5036,10 +5089,20 @@ function attachGlb(f,tex,onReady){
         }
         node.material=mat;
         node.castShadow=true;
+        var morph=GLB_ALIAS_MORPH[id];
+        if(morph&&morph.dorsal!==undefined)
+          node.geometry=glbMorphedGeo(id,node.geometry,p);
       }
       node.children.forEach(function(c){walk(c,p)});
     }
     walk(model,[0,0,0]);
+    var aliasMorph=GLB_ALIAS_MORPH[id];
+    if(aliasMorph){
+      model.scale.set(aliasMorph.scale[0],aliasMorph.scale[1],
+        aliasMorph.scale[2]);
+      /* keep the snout at x=0.512 (analytic hit zones/stoning) */
+      model.position.x=0.512*(1-aliasMorph.scale[0]);
+    }
     f.glb={model:model,
       tail1:model.getObjectByName("Tail_1"),
       tail2:model.getObjectByName("Tail_2"),
@@ -11197,7 +11260,7 @@ window.__spearo={wildlife:wildlife,fishList:fishList,shot:shot,state:state,
      mesh file for variant comparisons, await loads so studio shots
      are deterministic */
   GLB_IDS:GLB_IDS,GLB_ADOPTED:GLB_ADOPTED,GLB_ON:GLB_ON,
-  GLB_FILE:GLB_FILE,
+  GLB_FILE:GLB_FILE,GLB_ALIAS_MORPH:GLB_ALIAS_MORPH,
   setGlb:function(id,on){if(on)GLB_ON[id]=1;else delete GLB_ON[id]},
   setGlbFile:function(id,file){if(file)GLB_FILE[id]=file;
     else delete GLB_FILE[id]},

@@ -69,7 +69,10 @@ async function load(url, route) {
     for (const id of ['grouper', 'barracuda', 'parrot', 'tuna', 'cero',
         'yellowtail', 'snapper', 'blackseabass', 'halibut',
         'ca_barracuda', 'king', 'gag', 'redgrouper',
-        'lionfish', 'mahi', 'anchovy', 'nurse'])
+        'mangrove', 'cubera', 'tautog', 'calico', 'snapper',
+        'lionfish', 'mahi', 'anchovy', 'nurse',
+        // alias round 2 rejects: silhouette too different, custom
+        'wahoo', 'jack', 'permit', 'pompano', 'hogfish'])
       spawned[id] = S.makeFish(id, [5, 6]);
     for (let i = 0; i < 100; i++) {
       if (Object.values(spawned).every(f =>
@@ -81,6 +84,19 @@ async function load(url, route) {
       out[id] = { on: !!S.GLB_ON[id], ready: !!f.glbReady,
         failed: !!f.glbFailed, customKept: !!f.customGroup,
         tailNodes: !!(f.glb && (f.glb.tail1 || f.glb.tail2)) };
+    // alias morph: unit-space bounds (group scale reset to 1)
+    out._morph = {};
+    for (const id of ['snapper', 'mangrove', 'cubera', 'grouper',
+        'tautog', 'calico']) {
+      const f = spawned[id];
+      f.group.scale.setScalar(1); f.group.position.set(0, 0, 0);
+      f.group.rotation.set(0, 0, 0); f.group.updateMatrixWorld(true);
+      const bb = new window.THREE.Box3().setFromObject(f.glb.model);
+      out._morph[id] = { minX: bb.min.x, maxX: bb.max.x,
+        spanX: bb.max.x - bb.min.x, height: bb.max.y - bb.min.y,
+        topY: bb.max.y, totalLen: f.totalLen,
+        scale: f.glb.model.scale.toArray() };
+    }
     out._wild = S.wildlife.map(w => ({ kind: w.kind,
       ready: !!w.glbReady, failed: !!w.glbFailed,
       tail: !!(w.glb && (w.glb.tail1 || w.glb.tail2 ||
@@ -89,12 +105,33 @@ async function load(url, route) {
   });
   for (const id of ['grouper', 'barracuda', 'parrot', 'tuna', 'cero',
       'yellowtail', 'snapper', 'blackseabass', 'halibut',
-      'ca_barracuda', 'king', 'gag', 'redgrouper'])
+      'ca_barracuda', 'king', 'gag', 'redgrouper',
+      'mangrove', 'cubera', 'tautog', 'calico'])
     check(`default GLB ${id}`, r[id].on && r[id].ready &&
       !r[id].customKept && r[id].tailNodes, JSON.stringify(r[id]));
-  for (const id of ['lionfish', 'mahi', 'anchovy', 'nurse'])
+  for (const id of ['lionfish', 'mahi', 'anchovy', 'nurse',
+      'wahoo', 'jack', 'permit', 'pompano', 'hogfish'])
     check(`default custom ${id}`, !r[id].on && !r[id].ready &&
       r[id].customKept, JSON.stringify(r[id]));
+  // morph: snout pinned, span ~= species totalLen, snapper aliases
+  // slimmer + lower dorsal than the mutton donor, tautog deeper
+  // than grouper, calico deeper+narrower (height check only here)
+  const M = r._morph;
+  for (const id of ['mangrove', 'cubera', 'tautog', 'calico'])
+    check(`alias morph ${id} snout/span`,
+      Math.abs(M[id].maxX - 0.512) < 0.02 &&
+      Math.abs(M[id].spanX - M[id].totalLen) < 0.03,
+      JSON.stringify(M[id]));
+  check('mangrove/cubera lower dorsal than mutton donor',
+    M.mangrove.topY < M.snapper.topY - 0.05 &&
+    M.cubera.topY < M.snapper.topY - 0.03 &&
+    M.mangrove.height < M.cubera.height &&
+    M.cubera.height < M.snapper.height,
+    JSON.stringify({ s: M.snapper, m: M.mangrove, c: M.cubera }));
+  check('tautog/calico deeper than grouper donor',
+    M.tautog.height > M.grouper.height + 0.03 &&
+    M.calico.height > M.grouper.height + 0.02,
+    JSON.stringify({ g: M.grouper, t: M.tautog, c: M.calico }));
   check('no candidate fetches by default',
     !glbFetches.some(f => ['lionfish_polyy.glb', 'mahi.glb',
       'anchovy.glb', 'nurse.glb', 'dolphin.glb'].includes(f)),

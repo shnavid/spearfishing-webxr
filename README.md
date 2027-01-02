@@ -89,8 +89,13 @@ and in DESIGN.md. The expensive ones:
   models (vinish.dev CC BY 4.0, Polyy.AI CC0, Mint CC0) for
   grouper, barracuda, parrot, tuna, cero, yellowtail, mutton
   snapper, black seabass, halibut, California barracuda, king
-  mackerel, gag, red grouper, reef shark, stingray, orca, humpback
-  and sea turtle — decimated to ~4.1–5.1k tris, normalized into
+  mackerel, gag, red grouper, mangrove snapper, cubera snapper,
+  tautog, calico bass, reef shark, stingray, orca, humpback
+  and sea turtle (22 of 42 roster slots; alias slots reuse a
+  similar donor mesh with a per-species morph — snapper aliases
+  slimmed with the dorsal lowered, tautog/calico deepened from
+  the grouper donor; wahoo/amberjack/permit/pompano/hogfish/mahi
+  were compared and rejected, custom kept) — decimated to ~4.1–5.1k tris, normalized into
   game unit space, embedded textures stripped and re-skinned with
   our sheets through the same triplanar shader; same bend/jaw
   shader and beatPhase drive the tail/fin nodes, so hit zones,

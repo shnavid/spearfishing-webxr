@@ -18,8 +18,9 @@ adopted/rejected table: `GLB-PILOT.md`. Pipeline:
 
 Sea-fish pack (https://vinish.dev/free-3d-models/sea-fish):
 
-- "Grouper" by vinish.dev — black grouper; also gag and red
-  grouper (same mesh, their own sheets).
+- "Grouper" by vinish.dev — black grouper; also gag, red
+  grouper, tautog and calico bass (same mesh, their own sheets,
+  per-species morph scale).
   Source: https://vinish-models.pages.dev/sea-fish/grouper.glb
   SHA-256 a85d54430c8ae2326119f7e24bf0d78ca2e94ce5bbad9820c44065706f57586c
 - "Barracuda" by vinish.dev — great barracuda; also California
@@ -75,7 +76,9 @@ skinned/rigged sources baked at bind pose, skins/animations dropped:
 
 - "Red Snapper" by Mint
   (https://mint.gg/free-3d-models/red-snapper) — mutton snapper
-  slot (generic snapper body plan, our mutton sheet on top).
+  slot (generic snapper body plan, our mutton sheet on top); also
+  mangrove and cubera snapper (same mesh, their own sheets, slim
+  morph with the dorsal lowered).
   SHA-256 e8f5e1ee7dd1e79cee2c99385c58f26e24b39cc9947b593048616ad18591bf8f
 - "Giant Grouper" by Mint
   (https://mint.gg/free-3d-models/giant-grouper) — giant black

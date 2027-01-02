@@ -273,3 +273,74 @@ Draw calls drop sharply where the GLB is single-mesh (2 draws vs
   (bend shader only, no flipper nodes), orca/whale flukes small.
   Quest frame rate/comfort still need the owner's headset verdict;
   SwiftShader timings are not evidence.
+
+---
+
+# Alias round 2 — similar donors only (2027-01-02)
+
+Owner compared GLB donor renders against target species images and
+approved alias reuse only where the silhouette genuinely matches;
+the rest stay on the custom loft. Adopted by default (own generated
+sheets triplanar, same bend/jaw/hit systems, custom fallback):
+
+| Slot | Donor mesh | Morph |
+|---|---|---|
+| Mangrove snapper | Mint Red Snapper (mutton donor) | slim (y×0.87, z×0.90), dorsal excess compressed ×0.50, anal ×0.70 |
+| Cubera snapper | Mint Red Snapper (mutton donor) | heavier (y×0.94, z×1.04), dorsal ×0.62, anal ×0.80 |
+| Tautog | vinish Grouper | deepened y×1.14, z×1.02 (blunt heavy body, rounded tail reads close) |
+| Calico bass | vinish Grouper | deepened y×1.10, narrowed z×0.90 |
+
+Morph mechanics (`GLB_ALIAS_MORPH` in index.html): model scale per
+alias, with x correcting donor→alias total length (mutton deepfork
+1.182 → mangrove/cubera truncate 1.118; grouper 1.118 → tautog
+round 1.127) and the model shifted so the snout stays at x=0.512
+for the analytic hit zones. The snapper donor is a single Skin mesh
+with fins baked in, so lowering the dorsal is a vertex morph:
+midline fin vertices beyond the body top/bottom line are compressed
+toward it, on a geometry clone cached per alias — the shared donor
+geometry is never mutated, so mutton keeps its tall spiny dorsal.
+Grouper-donor aliases need scale only (articulated Tail/Fin nodes
+ride along; tautog/calico pecs scull from the same beatPhase).
+
+Explicitly rejected after side-by-side comparison (custom kept,
+owner decision): wahoo (much longer, beaked jaw — stretched cero
+still reads mackerel), amberjack (tuna donor too deep, crescent
+tail/finlets), permit + African pompano (deep silver discs with
+scythe fins; parrot donor is a beaked torpedo), hogfish (long
+pointed snout + dorsal streamers absent from snapper donor), mahi
+(blunt forehead + long low dorsal vs tuna torpedo). Also unchanged:
+triggerfish, lionfish (custom by owner call), garibaldi/halfmoon/
+opaleye, lingcod/cabezon, sheephead, white seabass, striped bass,
+rockfish, grunts/perch/señorita/anchovy, horn/nurse shark, dolphin
+and the remaining custom species.
+
+Coverage after this round: 22 of 42 roster slots on GLB meshes
+(14 donor files; 8 alias slots), plus reef shark/stingray/orca/
+humpback/sea turtle wildlife. No new downloads, no new licenses —
+donors already credited in CREDITS.md.
+
+## Verification (alias round 2, 2027-01-02)
+
+- Studio before/after: `tests/glb-pilot.mjs mangrove cubera tautog
+  calico` — side / 3-4 front / top / head closed+open / three swim
+  phases per pair (top custom, bottom GLB), sheets
+  `sheet-{mangrove,cubera,tautog,calico,alias,alias-motion}.png` in
+  `tests/artifacts/glb-pilot/`, inspected frame by frame. Mangrove/
+  cubera dorsal visibly lower than the mutton donor's tall spiny
+  dorsal and bodies slimmer; tautog deep/blunt with rounded tail;
+  calico deepened and narrowed. Residuals: snapper-donor fin
+  membranes carry striped sheet texture (same as mutton), grouper-
+  donor dorsal/anal membranes are grey ray-textured sails, mouths
+  are modelled slits moved by the jaw shader.
+- Functional probe `tests/glb-probe.mjs` ALL PASS: the four aliases
+  attach by default with tail nodes; wahoo/amberjack/permit/
+  pompano/hogfish/mahi stay custom and fetch nothing; morph bounds
+  — snout pinned at x=0.512, span within 0.01 of species totalLen,
+  mangrove topY 0.227 / cubera 0.259 vs mutton donor 0.322,
+  tautog height 0.436 / calico 0.420 vs grouper donor 0.382;
+  `?glb=0` zero fetches; failed fetch keeps visible custom fish;
+  hit zones identical GLB vs custom.
+- IWER Quest 3 suite **45/45** in fresh-process ranges
+  (1-15, 16-30, 31-45; setup tests 2-3 rerun per slice), including
+  outward-winding/normals 65/65 with the morphed geometry live.
+  Quest frame rate/comfort still need the owner's headset verdict.

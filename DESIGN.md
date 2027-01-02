@@ -363,3 +363,18 @@ maps, bind-pose bake for skinned premium models, tail split for
 single-mesh models. IWER suite split into fresh-process ranges
 (SPEARO_TEST_RANGE) with smaller framebuffer after repeated OOM
 kills at 37-39/45; full-suite result in GLB-PILOT.md.
+
+## 2027-01-02 — Alias round 2 (similar donors only)
+
+Owner reviewed donor-vs-target side-by-sides and approved four more
+alias slots: mangrove + cubera snapper on the mutton (Mint red
+snapper) mesh with a slim morph and the tall spiny dorsal lowered
+(vertex compression of midline fin excess on a cached geometry
+clone; donor geometry untouched), tautog + calico bass on the
+grouper mesh deepened/narrowed by model scale. Model x-scale
+corrects donor→alias total length and the snout stays pinned at
+x=0.512 so hit zones/stoning are unchanged. Rejected and left
+custom: wahoo, amberjack, permit, African pompano, hogfish, mahi
+(silhouettes too different for a texture swap) and everything else
+without a close donor. 22 of 42 roster slots now GLB; no new
+downloads or licenses. Table + morph numbers: GLB-PILOT.md.
